@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Tooltip",
-  "description": "Tooltip: inverted colors, small text, 4px/8px inner padding. Shown on hover and focus-visible of its trigger.",
+  "description": "Tooltip: inverted colors, small text, 4px/8px inner padding. Shown on hover and focus-visible of its trigger. No-JS (html/template): the trigger keeps a title attribute, and the same text is available as visually hidden text linked with aria-describedby, so it does not depend on hover.",
   "primitive": "Text",
   "control": true,
   "parts": {

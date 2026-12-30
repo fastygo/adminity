@@ -1,0 +1,252 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "TaxonomyTree",
+  "description": "Taxonomy tree. Reference: ui8kit/svelte-cms TaxonomyView, which lists definitions and terms as flat cards; the hierarchy, expand/collapse and drag handle are specified here. Parts: tree-item (control height, 4x8 inner padding), expand-toggle and drag-handle (32px small controls), label, count, children (each nesting level indents by 24px on the 8 grid), drop-indicator (1px line in color.primary) and move-actions. selected is the current term. No-JS (html/template): each branch is a details/summary element, so expand and collapse work natively and the open state can be kept in the URL; drag and drop is replaced by move-actions, small forms with Move up, Move down, Indent and Outdent submit buttons that post to the server and redirect back.",
+  "primitive": "Box",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "flex",
+        "direction": "column",
+        "gap": 0,
+        "radius": {
+          "$token": "radius.default"
+        },
+        "borderWidth": 1,
+        "borderColor": {
+          "$token": "color.border"
+        },
+        "background": {
+          "$token": "color.card"
+        },
+        "foreground": {
+          "$token": "color.card-foreground"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "tree-item": {
+      "base": {
+        "display": "flex",
+        "align": "center",
+        "gap": 8,
+        "width": "full",
+        "minHeight": {
+          "$token": "density.controlHeight"
+        },
+        "padding": {
+          "block": 4,
+          "inline": 8
+        },
+        "background": {
+          "$token": "color.card"
+        },
+        "foreground": {
+          "$token": "color.card-foreground"
+        },
+        "typography": {
+          "$token": "typography.body"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "default": {},
+        "hover": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 0
+        },
+        "selected": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          },
+          "typography": {
+            "$token": "typography.body-strong"
+          }
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        },
+        "loading": {
+          "opacity": "muted"
+        }
+      }
+    },
+    "expand-toggle": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "justify": "center",
+        "width": {
+          "$token": "density.smallControlHeight"
+        },
+        "height": {
+          "$token": "density.smallControlHeight"
+        },
+        "radius": {
+          "$token": "radius.sm"
+        },
+        "foreground": {
+          "$token": "color.muted-foreground"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "hover": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 2
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        }
+      }
+    },
+    "drag-handle": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "justify": "center",
+        "width": {
+          "$token": "density.smallControlHeight"
+        },
+        "height": {
+          "$token": "density.smallControlHeight"
+        },
+        "foreground": {
+          "$token": "color.muted-foreground"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "hover": {
+          "foreground": {
+            "$token": "color.foreground"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 2
+        },
+        "active": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        }
+      }
+    },
+    "label": {
+      "base": {
+        "grow": true,
+        "overflow": "hidden"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "count": {
+      "base": {
+        "typography": {
+          "$token": "typography.small"
+        },
+        "foreground": {
+          "$token": "color.muted-foreground"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "children": {
+      "base": {
+        "display": "flex",
+        "direction": "column",
+        "padding": {
+          "inlineStart": 24
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "drop-indicator": {
+      "base": {
+        "height": 0,
+        "borderWidth": 1,
+        "borderColor": {
+          "$token": "color.primary"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "move-actions": {
+      "base": {
+        "display": "flex",
+        "align": "center",
+        "gap": 8
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}

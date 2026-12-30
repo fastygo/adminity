@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Combobox",
-  "description": "Combobox for relations, long enums and tags. Parts: root input, chip (multiple mode), list, option, empty. The list padding of 4px is inner control padding.",
+  "description": "Combobox for relations, long enums and tags. Parts: root input, chip (multiple mode), list, option, empty. The list padding of 4px is inner control padding. No-JS (html/template): falls back to a native select (single) or select multiple, filled by the server with the allowed options; belongsTo and manyToMany values submit as normal form fields. Long lists rely on the browser's native option search.",
   "primitive": "Input",
   "control": true,
   "parts": {

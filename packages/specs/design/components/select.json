@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Select",
-  "description": "Native select styled like Input, with a 16px chevron at the inline end.",
+  "description": "Native select styled like Input, with a 16px chevron at the inline end. No-JS (html/template): a native select element; it is also the no-JS fallback for Combobox.",
   "primitive": "Select",
   "control": true,
   "parts": {

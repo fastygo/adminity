@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Table",
-  "description": "Data table. Header 40/32, rows 48/40, cell padding 8x16 comfortable and 8x8 compact. Row separators are 1px in color.border. The sort button is a 32px small control in both densities. Numeric cells are end-aligned.",
+  "description": "Data table. Header 40/32, rows 48/40, cell padding 8x16 comfortable and 8x8 compact. Row separators are 1px in color.border. The sort button is a 32px small control in both densities. Numeric cells are end-aligned. No-JS (html/template): sort buttons are links that toggle ?sort= and ?dir=; row selection uses native checkboxes in a form for bulk actions; the row link opens the record.",
   "primitive": "Box",
   "control": true,
   "parts": {

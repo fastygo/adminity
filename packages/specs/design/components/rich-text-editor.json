@@ -1,0 +1,268 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "RichTextEditor",
+  "description": "Rich text editor for rich-text and markdown fields. Reference: ui8kit/svelte-cms RichText (TipTap StarterKit: bold, italic, strike, heading, bullet and ordered lists, quote) and the Adminity Form toolbar (bold, italic, heading, list, link). Parts: toolbar, toolbar-button (32px small control, 16px icon; selected means the mark is active, aria-pressed), toolbar-separator, content (min height 160, 8px padding, 16px text on mobile) and link-popover (URL input plus apply and remove actions). No-JS (html/template): the content area is a plain textarea holding the HTML or markdown source; the toolbar and link popover are hidden, and markdown fields show a Write / Preview tab pair made of links (?preview=1) with the server-rendered, sanitized preview.",
+  "primitive": "Textarea",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "flex",
+        "direction": "column",
+        "width": "full",
+        "radius": {
+          "$token": "radius.default"
+        },
+        "borderWidth": 1,
+        "borderColor": {
+          "$token": "color.input"
+        },
+        "background": {
+          "$token": "color.background"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        },
+        "shadow": {
+          "$token": "shadow.default"
+        },
+        "overflow": "hidden"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 0
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        },
+        "error": {
+          "borderColor": {
+            "$token": "color.destructive"
+          }
+        },
+        "loading": {
+          "opacity": "muted"
+        }
+      }
+    },
+    "toolbar": {
+      "base": {
+        "display": "flex",
+        "align": "center",
+        "wrap": true,
+        "gap": 8,
+        "padding": 4,
+        "background": {
+          "$token": "color.muted"
+        },
+        "borderColor": {
+          "$token": "color.border"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "toolbar-button": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "justify": "center",
+        "width": {
+          "$token": "density.smallControlHeight"
+        },
+        "height": {
+          "$token": "density.smallControlHeight"
+        },
+        "padding": 0,
+        "radius": {
+          "$token": "radius.sm"
+        },
+        "borderWidth": 0,
+        "background": {
+          "$token": "color.muted"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "default": {},
+        "hover": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 2
+        },
+        "active": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        },
+        "selected": {
+          "background": {
+            "$token": "color.secondary"
+          },
+          "foreground": {
+            "$token": "color.secondary-foreground"
+          }
+        }
+      }
+    },
+    "toolbar-icon": {
+      "base": {
+        "width": {
+          "$token": "density.iconSize"
+        },
+        "height": {
+          "$token": "density.iconSize"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "toolbar-separator": {
+      "base": {
+        "borderWidth": 1,
+        "borderColor": {
+          "$token": "color.border"
+        },
+        "margin": {
+          "inline": 8
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "content": {
+      "base": {
+        "display": "block",
+        "width": "full",
+        "minHeight": 160,
+        "padding": 8,
+        "background": {
+          "$token": "color.background"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        },
+        "typography": {
+          "$token": "typography.mobile.input"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "typography": {
+            "$token": "typography.body"
+          }
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "focus-visible": {
+          "focusWidth": 0
+        },
+        "disabled": {
+          "background": {
+            "$token": "color.muted"
+          },
+          "cursor": "not-allowed"
+        }
+      }
+    },
+    "link-popover": {
+      "base": {
+        "display": "flex",
+        "direction": "column",
+        "gap": 8,
+        "position": "absolute",
+        "minWidth": {
+          "$token": "size.menu-min-width"
+        },
+        "padding": 16,
+        "radius": {
+          "$token": "radius.default"
+        },
+        "borderWidth": 1,
+        "borderColor": {
+          "$token": "color.border"
+        },
+        "background": {
+          "$token": "color.popover"
+        },
+        "foreground": {
+          "$token": "color.popover-foreground"
+        },
+        "shadow": {
+          "$token": "shadow.md"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "link-popover-actions": {
+      "base": {
+        "display": "flex",
+        "justify": "end",
+        "gap": 8
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  },
+  "variants": {
+    "default": {},
+    "markdown": {
+      "content": {
+        "base": {
+          "typography": {
+            "$token": "typography.mono"
+          }
+        }
+      }
+    }
+  }
+}

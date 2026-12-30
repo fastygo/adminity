@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "SidebarNavItem",
-  "description": "Sidebar navigation item inside the 240px sidebar (density.sidebarWidth) or the mobile Sheet. Item height follows density.controlHeight. Padding is 8 all round in comfortable and 4x8 in compact, replacing the current off-contract 4px 8px in comfortable. Navigation icons are density.iconSizeLarge: 24 comfortable, 16 compact. selected is the current page (aria-current). The group label uses 16/8/8 padding instead of the current 8px 12px 4px.",
+  "description": "Sidebar navigation item inside the 240px sidebar (density.sidebarWidth) or the mobile Sheet. Item height follows density.controlHeight. Padding is 8 all round in comfortable and 4x8 in compact, replacing the current off-contract 4px 8px in comfortable. Navigation icons are density.iconSizeLarge: 24 comfortable, 16 compact. selected is the current page (aria-current). The group label uses 16/8/8 padding instead of the current 8px 12px 4px. No-JS (html/template): plain links; the current page is marked with aria-current=page by the server. Collapsible groups use details/summary.",
   "primitive": "Link",
   "control": true,
   "parts": {

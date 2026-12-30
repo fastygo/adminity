@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "CommandPalette",
-  "description": "Ctrl+K command palette. Top offset 64px (size.palette-offset), max width 640px. Parts: input (48px high), group label, item, empty. Group padding is 8px, replacing the current off-grid 8px 12px 4px. selected is the active option.",
+  "description": "Ctrl+K command palette. Top offset 64px (size.palette-offset), max width 640px. Parts: input (48px high), group label, item, empty. Group padding is 8px, replacing the current off-grid 8px 12px 4px. selected is the active option. No-JS (html/template): the search trigger is a link to a search page (/search?q=...) with a GET form; results are rendered by the server grouped by resource, using the same group and item visuals.",
   "primitive": "Dialog",
   "control": true,
   "parts": {

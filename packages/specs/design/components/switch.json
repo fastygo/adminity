@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Switch",
-  "description": "Switch. Track 40x24 comfortable, 32x16 compact; thumb inset 4px on every side (thumb 16px / 8px). selected is the on state. The hit area around the track is at least 48px on touch.",
+  "description": "Switch. Track 40x24 comfortable, 32x16 compact; thumb inset 4px on every side (thumb 16px / 8px). selected is the on state. The hit area around the track is at least 48px on touch. No-JS (html/template): a native checkbox styled as a switch; it submits with the form.",
   "primitive": "Switch",
   "control": true,
   "parts": {

@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Tabs",
-  "description": "Tabs: tab height equals the control height, 40 comfortable / 32 compact. The selected tab is marked by a 2px underline in color.primary and body-strong text; the schema has no property for underline thickness, so the underline is recorded here and the selected state sets the border color. The list scrolls horizontally on mobile. The bottom rule of the tab list is a 1px border in color.border.",
+  "description": "Tabs: tab height equals the control height, 40 comfortable / 32 compact. The selected tab is marked by a 2px underline in color.primary and body-strong text; the schema has no property for underline thickness, so the underline is recorded here and the selected state sets the border color. The list scrolls horizontally on mobile. The bottom rule of the tab list is a 1px border in color.border. No-JS (html/template): tabs are plain links that set a query parameter (for example ?tab=history) or a route; the server renders the selected tab with aria-current and the matching panel. Form tabs submit the form or keep values in hidden inputs.",
   "primitive": "Box",
   "control": true,
   "parts": {

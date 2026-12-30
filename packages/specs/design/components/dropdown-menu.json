@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "DropdownMenu",
-  "description": "Dropdown menu for user menu, notifications, saved views, column picker and row actions. Items are 32px small controls. selected marks checked checkbox or radio items.",
+  "description": "Dropdown menu for user menu, notifications, saved views, column picker and row actions. Items are 32px small controls. selected marks checked checkbox or radio items. No-JS (html/template): a details/summary disclosure; summary is the trigger, and the items are links or submit buttons in a form. It closes when the summary is activated again or another disclosure opens (shared name attribute).",
   "primitive": "Box",
   "control": true,
   "parts": {

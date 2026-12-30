@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "TopBar",
-  "description": "Top bar: 56px comfortable / 48px compact (density.topbarHeight), the current on-grid values. The menu button is shown only below lg (1024px), where navigation is a Sheet. The notification badge sits on the bell action.",
+  "description": "Top bar: 56px comfortable / 48px compact (density.topbarHeight), the current on-grid values. The menu button is shown only below lg (1024px), where navigation is a Sheet. The notification badge sits on the bell action. No-JS (html/template): the menu button is a link that opens the navigation Sheet through ?menu=open; search is a link to the search page; notifications open a details/summary menu.",
   "primitive": "Box",
   "control": false,
   "parts": {

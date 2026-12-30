@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "DateInput",
-  "description": "Date, datetime-local and time inputs. Same height as other controls: density.controlHeight (40/32) in both densities, with no extra vertical padding.",
+  "description": "Date, datetime-local and time inputs. Same height as other controls: density.controlHeight (40/32) in both densities, with no extra vertical padding. No-JS (html/template): native input type=date or datetime-local, which the browser renders and validates without script.",
   "primitive": "Input",
   "control": true,
   "parts": {

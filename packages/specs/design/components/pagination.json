@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Pagination",
-  "description": "Cursor pagination: First, Previous, Next buttons at control height, a range summary and an optional page-size select.",
+  "description": "Cursor pagination: First, Previous, Next buttons at control height, a range summary and an optional page-size select. No-JS (html/template): First, Previous and Next are plain links carrying the cursor (?cursor=...&limit=...); unavailable directions render as disabled text, not links. The page-size select sits in a GET form with a submit button.",
   "primitive": "Box",
   "control": true,
   "parts": {

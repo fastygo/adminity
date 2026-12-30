@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Checkbox",
-  "description": "Checkbox: 16px visual control inside a label hit area of at least 32px (48px on touch). selected is the checked state.",
+  "description": "Checkbox: 16px visual control inside a label hit area of at least 32px (48px on touch). selected is the checked state. No-JS (html/template): a native checkbox; it submits with the form.",
   "primitive": "Checkbox",
   "control": true,
   "parts": {

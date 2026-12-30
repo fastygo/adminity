@@ -1,0 +1,97 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "ThemeToggle",
+  "description": "Theme toggle in the TopBar: an icon button that cycles system, light and dark (icons monitor, sun, moon). Same size as IconButton: control height, 16px icon. The Appearance screen offers the same choice as a radio group. selected marks the explicit light or dark choice. No-JS (html/template): a small form with a submit button (or three submit buttons named theme=system|light|dark) posts to the server, which stores the choice in a cookie and redirects back; the server reads the cookie and writes the theme class on html before sending the page, so there is no flash of the wrong theme (no FOUC).",
+  "primitive": "Button",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "justify": "center",
+        "padding": 0,
+        "width": {
+          "$token": "density.controlHeight"
+        },
+        "height": {
+          "$token": "density.controlHeight"
+        },
+        "radius": {
+          "$token": "radius.default"
+        },
+        "borderWidth": 0,
+        "background": {
+          "$token": "color.background"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "default": {},
+        "hover": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 2
+        },
+        "active": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        }
+      }
+    },
+    "icon": {
+      "base": {
+        "width": {
+          "$token": "density.iconSize"
+        },
+        "height": {
+          "$token": "density.iconSize"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  },
+  "defaultVariant": "system",
+  "variants": {
+    "system": {},
+    "light": {},
+    "dark": {
+      "icon": {
+        "base": {
+          "foreground": {
+            "$token": "color.foreground"
+          }
+        }
+      }
+    }
+  }
+}
