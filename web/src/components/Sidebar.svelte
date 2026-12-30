@@ -11,7 +11,7 @@
 
 <div class="brand"><span class="logo"><Icon name="layers" /></span><span>{app.brand}</span></div>
 <nav class="nav" aria-label={t("menu")}>
-  <a href={href("/")} class={{ active: router.path === "/" }} onclick={onnavigate}><Icon name="dashboard" />{t("dashboard")}</a>
+  <a href={href("/")} class={{ active: router.path === "/" }} aria-current={router.path === "/" ? "page" : undefined} onclick={onnavigate}><Icon name="dashboard" />{t("dashboard")}</a>
   {#each datasets as ds}
     <div class="group">{datasets.length > 1 ? ds : t("resources")}</div>
     {#each app.resources.filter((r) => r.dataset === ds) as r}

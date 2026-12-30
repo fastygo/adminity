@@ -4,6 +4,7 @@ import { getTheme, applyTheme, getSkin, applySkin, getDensity, applyDensity } fr
 import { translate } from "./lib/i18n";
 import Icon, { iconNames, resolveIcon } from "./lib/Icon.svelte";
 import Appearance from "./components/Appearance.svelte";
+import Combobox from "./components/Combobox.svelte";
 
 beforeEach(() => {
   cleanup();
@@ -79,5 +80,25 @@ describe("Appearance", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     await fireEvent.click(getByRole("radio", { name: "Compact" }));
     expect(document.documentElement.dataset.density).toBe("compact");
+  });
+});
+
+describe("Combobox", () => {
+  it("filters and selects options in multiple mode", async () => {
+    let latest: string | string[] = [];
+    const { getByRole, getByText } = render(Combobox, {
+      props: {
+        id: "rel-test",
+        mode: "multiple",
+        value: [],
+        options: [{ id: "c1", label: "Anna Petrova" }, { id: "c2", label: "Ivan Smirnov" }],
+        onchange: (v) => { latest = v; },
+      },
+    });
+    const input = getByRole("combobox");
+    await fireEvent.focus(input);
+    await fireEvent.input(input, { target: { value: "anna" } });
+    await fireEvent.mouseDown(getByText("Anna Petrova"));
+    expect(latest).toEqual(["c1"]);
   });
 });

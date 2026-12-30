@@ -24,7 +24,7 @@
   let hidden = $state<string[]>([]);
   type SavedView = { id: string; name: string; query: string; shared: boolean };
   let views = $state<SavedView[]>([]);
-  let csvInput: HTMLInputElement | null = null;
+  let csvInput = $state<HTMLInputElement | null>(null);
   let importing = $state(false);
 
   const params = $derived(new URLSearchParams(router.search));

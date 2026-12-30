@@ -61,7 +61,7 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 dialog.sheet {
-  margin: 0; height: 100dvh; max-height: 100dvh; width: min(320px, 88vw); max-width: none;
+  margin: 0; height: 100dvh; max-height: 100dvh; width: min(320px, calc(100vw - 48px)); max-width: none;
   border-radius: 0; border-width: 0 1px 0 0; padding: 16px;
 }
 
@@ -94,7 +94,7 @@ dialog.sheet {
 .nav .count { margin-left: auto; font-size: 12px; color: var(--muted-foreground); }
 
 @media (min-width: 1024px) {
-  .shell { grid-template-columns: 256px 1fr; }
+  .shell { grid-template-columns: 240px 1fr; }
   .sidebar {
     display: flex; flex-direction: column; gap: 8px;
     position: sticky; top: 0; height: 100dvh; overflow-y: auto;
@@ -206,3 +206,14 @@ table.data .check { width: 40px; padding-right: 0; }
 .matrix { overflow: auto; }
 .matrix td, .matrix th { text-align: center; }
 .matrix td:first-child, .matrix th:first-child { text-align: left; }
+
+/* Compact density per docs/ui-contract.md */
+:root[data-density="compact"] button:not([role="switch"]),
+:root[data-density="compact"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-density="compact"] select { min-height: 32px; padding: 4px 8px; }
+:root[data-density="compact"] button.icon { width: 32px; }
+:root[data-density="compact"] .topbar { height: 48px; }
+:root[data-density="compact"] .content { padding: 16px; gap: 16px; }
+:root[data-density="compact"] .card-body { padding: 16px; }
+:root[data-density="compact"] table.data th { height: 32px; }
+:root[data-density="compact"] table.data td { padding: 8px; }

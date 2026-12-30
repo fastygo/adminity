@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from "../lib/Icon.svelte";
+  import Combobox from "./Combobox.svelte";
   import { api, ApiError, type Field, type Resource, type Row } from "../lib/api";
   import { t, toast } from "../lib/state.svelte";
   import { navigate, href } from "../lib/router.svelte";
@@ -91,6 +92,11 @@
     if (dirty) e.preventDefault();
   }
   const full = (f: Field) => ["textarea", "json", "manyToMany"].includes(f.control);
+  function wrapRich(name: string, openTag: string, closeTag: string) {
+    const cur = String(values[name] ?? "");
+    values[name] = cur + (cur ? "\n" : "") + openTag + "text" + closeTag;
+    changed();
+  }
   const errText = (code: string) => (code === "required" ? t("required") : code);
 </script>
 
@@ -105,6 +111,15 @@
         <fieldset class={["field", { full: full(f) }]} disabled={f.readonly} style="border:0;margin:0;padding:0;min-width:0">
           {#if f.control !== "toggle"}<label for={"in-" + f.name}>{f.label}{#if f.required} *{/if}</label>{/if}
           {#if f.control === "textarea"}
+            {#if !f.readonly}
+              <div class="row" style="gap: 4px">
+                <button type="button" class="icon ghost sm" aria-label="Bold" onclick={() => wrapRich(f.name, "<strong>", "</strong>")}><Icon name="bold" small /></button>
+                <button type="button" class="icon ghost sm" aria-label="Italic" onclick={() => wrapRich(f.name, "<em>", "</em>")}><Icon name="italic" small /></button>
+                <button type="button" class="icon ghost sm" aria-label="Heading" onclick={() => wrapRich(f.name, "<h3>", "</h3>")}><Icon name="heading" small /></button>
+                <button type="button" class="icon ghost sm" aria-label="List" onclick={() => wrapRich(f.name, "<ul><li>", "</li></ul>")}><Icon name="list" small /></button>
+                <button type="button" class="icon ghost sm" aria-label="Link" onclick={() => wrapRich(f.name, '<a href="https://">', "</a>")}><Icon name="link" small /></button>
+              </div>
+            {/if}
             <textarea id={"in-" + f.name} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined}></textarea>
           {:else if f.control === "json"}
             <textarea id={"in-" + f.name} bind:value={values[f.name]} oninput={changed} style="font-family: var(--font-mono)" aria-invalid={errors[f.name] ? "true" : undefined}></textarea>
@@ -116,15 +131,9 @@
               {#each f.options ?? [] as o}<option value={o}>{o}</option>{/each}
             </select>
           {:else if f.control === "belongsTo" && f.target}
-            <input id={"in-" + f.name} list={"dl-" + f.name} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined} />
-            <datalist id={"dl-" + f.name}>
-              {#each options[f.target] ?? [] as o}<option value={o.id}>{o.label}</option>{/each}
-            </datalist>
-            {#if record?.data[f.name + "__label"]}<span class="hint">{record.data[f.name + "__label"]}</span>{/if}
+            <Combobox id={"in-" + f.name} mode="single" value={String(values[f.name] ?? "")} options={options[f.target] ?? []} disabled={Boolean(f.readonly)} invalid={Boolean(errors[f.name])} onchange={(v) => { values[f.name] = v; changed(); }} />
           {:else if f.control === "manyToMany" && f.target}
-            <select id={"in-" + f.name} multiple bind:value={values[f.name]} onchange={changed}>
-              {#each options[f.target] ?? [] as o}<option value={o.id}>{o.label}</option>{/each}
-            </select>
+            <Combobox id={"in-" + f.name} mode="multiple" value={Array.isArray(values[f.name]) ? values[f.name] : []} options={options[f.target] ?? []} disabled={Boolean(f.readonly)} invalid={Boolean(errors[f.name])} onchange={(v) => { values[f.name] = v; changed(); }} />
           {:else if f.control === "number" || f.control === "money" || f.control === "decimal"}
             <input id={"in-" + f.name} type="number" step={f.control === "number" && f.type === "integer" ? "1" : "any"} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined} />
           {:else if f.control === "date"}
