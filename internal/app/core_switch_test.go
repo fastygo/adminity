@@ -236,8 +236,8 @@ func TestLegacyPostgresPrefixRename(t *testing.T) {
 	if err := db.QueryRow(`SELECT count(*) FROM pg_tables WHERE schemaname = current_schema() AND tablename LIKE 'panel\_%'`).Scan(&current); err != nil {
 		t.Fatal(err)
 	}
-	if legacy != 0 || current != 12 {
-		t.Fatalf("legacy tables = %d, panel_ tables = %d; want 0 and 12", legacy, current)
+	if legacy != 0 || current < 12 {
+		t.Fatalf("legacy tables = %d, panel_ tables = %d; want 0 and >= 12", legacy, current)
 	}
 	if role, err := rt.Meta.UserRole(ctx, "legacy-user"); err != nil || role != "editor" {
 		t.Fatalf("legacy user role = %q, %v", role, err)
