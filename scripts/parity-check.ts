@@ -119,6 +119,10 @@ try {
     { name: "deal-detail", path: `/admin/r/sales/deals/${firstDealId}` },
     { name: "pipeline-board", path: "/admin/r/sales/deals-board" },
     { name: "crm-dashboard", path: "/admin/d/crm" },
+    { name: "deal-form-new", path: "/admin/r/sales/deals/new" },
+    { name: "media", path: "/admin/media" },
+    { name: "roles", path: "/admin/roles" },
+    { name: "profile", path: "/admin/profile" },
   ];
 
   console.log("Launching browser for deal", firstDealId);
@@ -333,4 +337,4 @@ if (issues.length > 0) {
   for (const i of issues) console.error("  -", i);
   process.exit(1);
 }
-console.log("OK: all 5 CRM screens passed Playwright parity check (handwritten vs ?gen=1).");
+console.log("OK: all 9 screens (5 CRM + Form, Media, Roles, Profile) passed strict en/ru Playwright parity check (default generated vs ?gen=0).");
