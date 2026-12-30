@@ -7,9 +7,10 @@ import { basename, dirname, join, resolve } from "node:path";
 type J = any;
 type Issue = { file: string; path: string; message: string };
 type Use =
-  | { kind: "grid"; mode: "layout" | "inner"; value: J; path: string }
+  | { kind: "grid"; mode: "layout" | "inner" | "control-gap"; value: J; path: string }
   | { kind: "type"; type: string; name: string; path: string }
-  | { kind: "icon"; name: string; path: string };
+  | { kind: "icon"; name: string; path: string; allowFile?: boolean }
+  | { kind: "touch"; value: J; path: string };
 
 const isObj = (v: J): v is Record<string, J> => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o: J, k: string) => isObj(o) && Object.prototype.hasOwnProperty.call(o, k);
@@ -31,7 +32,7 @@ const known = new Set([
   "minProperties", "maxProperties", "items", "prefixItems", "minItems", "maxItems", "uniqueItems",
   "oneOf", "anyOf", "allOf", "not", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
   "multipleOf", "minLength", "maxLength", "pattern", "if", "then", "else", "dependentRequired",
-  "x-files", "x-grid", "x-tokenType", "x-icon",
+  "x-files", "x-grid", "x-tokenType", "x-icon", "x-touch",
 ]);
 
 function typeOk(t: string, v: J): boolean {
@@ -175,7 +176,8 @@ class Schemas {
     if (s["x-grid"]) out.uses.push({ kind: "grid", mode: s["x-grid"], value: v, path });
     if (s["x-tokenType"] && isObj(v) && typeof v.$token === "string")
       out.uses.push({ kind: "type", type: s["x-tokenType"], name: v.$token, path });
-    if (s["x-icon"] && typeof v === "string") out.uses.push({ kind: "icon", name: v, path });
+    if (s["x-icon"] && typeof v === "string") out.uses.push({ kind: "icon", name: v, path, allowFile: s["x-icon"] === "registry-or-file" });
+    if (s["x-touch"] === "mobile") out.uses.push({ kind: "touch", value: v, path });
     return out;
   }
 
@@ -242,6 +244,55 @@ function skinHas(map: Map<string, string>, name: string, seen = new Set<string>(
   return true;
 }
 
+// Classify skin variables by their semantic name, following aliases for generic names.
+function namedSkinType(name: string): string | undefined {
+  if (/^--(?:tw-)?shadow(?:-|$)/.test(name)) return "shadow";
+  if (/^--radius(?:-|$)/.test(name)) return "radius";
+  if (/^--font-weight(?:-|$)/.test(name) || /^--tracking(?:-|$)/.test(name)) return "typography";
+  if (/^--font(?:-|$)/.test(name)) return "font";
+  if (/^--(?:spacing|space|gap|padding|margin)(?:-|$)/.test(name)) return "spacing";
+  if (/^--(?:size|control-height|width|height|breakpoint)(?:-|$)/.test(name) || /^--control-(?:width|size)(?:-|$)/.test(name)) return "dimension";
+  if (/^--color-/.test(name)) return "color";
+  return undefined;
+}
+
+function isColor(v: string): boolean {
+  return /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(.*\)|transparent|currentcolor|black|white)$/i.test(v.trim());
+}
+
+function skinType(map: Map<string, string>, name: string, seen = new Set<string>()): string {
+  if (seen.has(name)) return "unknown";
+  const next = new Set(seen).add(name);
+  const named = namedSkinType(name);
+  const v = (map.get(name) ?? "").trim();
+  const alias = /^var\(\s*(--[A-Za-z0-9_-]+)\s*\)$/.exec(v);
+  if (alias) {
+    const target = skinType(map, alias[1], next);
+    if (named && target !== "unknown" && named !== target) return named + " aliasing " + target;
+    return named ?? target;
+  }
+  const actual = isColor(v) ? "color"
+    : /^(?:0|[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|%|vw|vh))$/.test(v) ? "length"
+    : undefined;
+  if (named === "color") return actual === "color" ? "color" : (actual ?? "unknown");
+  if (named === "radius" || named === "spacing" || named === "dimension")
+    return actual === "length" || v.startsWith("calc(") ? named : (actual ?? "unknown");
+  if (named === "shadow" || named === "font") {
+    if (actual === "color") return "color";
+    if (actual === "length") return "length";
+    return named;
+  }
+  if (named) return named;
+  if (actual) return actual;
+  if (/(?:^|\s)(?:inset\s+)?-?\d+(?:\.\d+)?(?:px|rem)?\s+-?\d+(?:\.\d+)?(?:px|rem)?\s+/.test(v)) return "shadow";
+  return "unknown";
+}
+
+function skinTypeMatches(expected: string, actual: string): boolean {
+  if (expected === actual) return true;
+  return (expected === "spacing" || expected === "dimension") && (actual === "spacing" || actual === "dimension");
+}
+
 type Token = { type: string; values: J[] };
 const paddingSides = ["block", "inline", "blockStart", "blockEnd", "inlineStart", "inlineEnd"];
 
@@ -293,6 +344,13 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
         if (!reported.has(key) && !skinHas(skinData[skin][mode], src.$skin)) {
           reported.add(key);
           add("design/tokens.json", p, "skin token " + src.$skin + " is missing or unresolved in " + skin + "/" + mode);
+        } else if (skinHas(skinData[skin][mode], src.$skin)) {
+          const actual = skinType(skinData[skin][mode], src.$skin);
+          const typeKey = key + "/type";
+          if (!skinTypeMatches(t.type, actual) && !reported.has(typeKey)) {
+            reported.add(typeKey);
+            add("design/tokens.json", p, "token type " + t.type + " does not match skin token " + src.$skin + " (" + actual + ") in " + skin + "/" + mode);
+          }
         }
       }
     }
@@ -304,6 +362,10 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
       else if (t.type === "dimension" && t.value % 8 !== 0)
         add("design/tokens.json", p, "dimension " + t.value + " is not a multiple of 8");
     }
+    const prefixTypes: Record<string, string> = { color: "color", radius: "radius", shadow: "shadow", font: "font", space: "spacing", spacing: "spacing" };
+    const prefixType = prefixTypes[name.split(".")[0]];
+    if (prefixType && t.type !== prefixType)
+      add("design/tokens.json", p, 'token "' + name + '" must have type ' + prefixType + ", got " + t.type);
     if (name.startsWith("density.") || name.startsWith("typography."))
       add("design/tokens.json", p, 'token "' + name + '" uses a reserved prefix (density. or typography.)');
     tokens.set(name, { type: t.type, values });
@@ -406,10 +468,35 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
     }
   }
 
+  // Mobile-first: base, density and state values apply on mobile.
+  // Responsive sm and above may use a smaller desktop hit area.
+  for (const [f, d] of docs) if (f.startsWith("design/components/")) {
+    const visit = (v: J, path: string) => {
+      if (!isObj(v)) return;
+      for (const [k, x] of Object.entries(v)) {
+        const p = path + ptr(k);
+        if (k === "touchTargetHeight") {
+          const desktop = /\/responsive\/(?:sm|md|lg|xl|2xl)$/.test(path);
+          if (!desktop) uses.get(f)?.push({ kind: "touch", value: x, path: p });
+        } else visit(x, p);
+      }
+    };
+    visit(d.parts, "/parts");
+    visit(d.variants, "/variants");
+    visit(d.sizes, "/sizes");
+  }
+
   for (const [f, d] of docs) {
     for (const u of uses.get(f) ?? []) {
-      if (u.kind === "icon") {
-        if (iconsFile && !iconNames.has(u.name))
+      if (u.kind === "touch") {
+        for (const leaf of leaves(u.value).values) if (typeof leaf === "number" && leaf < 48)
+          add(f, u.path, "touchTargetHeight " + leaf + " is below the mobile minimum of 48");
+      } else if (u.kind === "icon") {
+        const fileIcon = u.allowFile && ["solid", "regular"].some((folder) => {
+          const p = join(root, "packages/icons", folder, u.name + ".svg");
+          return existsSync(p) && statSync(p).isFile();
+        });
+        if (iconsFile && !iconNames.has(u.name) && !fileIcon)
           add(f, u.path, 'unknown icon "' + u.name + '"; declare it in packages/specs/icons.json');
       } else if (u.kind === "type") {
         const t = tokens.get(u.name);
@@ -422,10 +509,13 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
             add(f, u.path, 'token "' + u.value.$token + '" is ' + t.type + ", expected spacing or dimension");
         }
         for (const leaf of leaves(u.value).values) if (typeof leaf === "number") {
-          if (u.mode === "inner" ? leaf % 4 !== 0 : leaf % 8 !== 0)
+          const valid = u.mode === "inner" ? leaf % 4 === 0
+            : u.mode === "control-gap" ? leaf === 4 || leaf % 8 === 0
+            : leaf % 8 === 0;
+          if (!valid)
             add(f, u.path, u.mode === "inner"
               ? leaf + " violates the grid: inner control padding must be a multiple of 4"
-              : leaf + " violates the grid: expected a multiple of 8; 4px steps are allowed only for inner control padding");
+              : leaf + " violates the grid: expected a multiple of 8; 4px steps are allowed only for inner control padding, and gap 4 only inside controls");
         }
       }
     }
@@ -449,6 +539,11 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
       add(f, "/layout", 'unknown layout "' + d.layout + '"');
 
     const scan = (v: J, path: string) => {
+      if (isObj(v) && f.startsWith("design/components/") && isObj(v.noJs)) {
+        const screen = v.noJs.fallback?.screen;
+        if (typeof screen === "string" && !groups.screens.has(screen))
+          add(f, path + "/noJs/fallback/screen", 'unknown fallback screen "' + screen + '"');
+      }
       if (Array.isArray(v)) { v.forEach((x, i) => scan(x, path + ptr(i))); return; }
       if (!isObj(v)) return;
       if (typeof v.$token === "string") {

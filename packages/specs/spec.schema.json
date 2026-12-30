@@ -807,10 +807,8 @@
         },
         "borderWidth": {
           "type": "integer",
-          "enum": [
-            0,
-            1
-          ]
+          "minimum": 0,
+          "description": "Thickness in logical pixels; exempt from the spacing grid."
         },
         "focusColor": {
           "allOf": [
@@ -871,6 +869,71 @@
             "text",
             "not-allowed"
           ]
+        },
+        "indicator": {
+          "type": "object",
+          "properties": {
+            "thickness": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Thickness in logical pixels; exempt from the spacing grid."
+            },
+            "position": {
+              "enum": [
+                "top",
+                "bottom",
+                "start",
+                "end"
+              ]
+            },
+            "color": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/tokenRef"
+                }
+              ],
+              "x-tokenType": "color"
+            }
+          },
+          "required": [
+            "thickness",
+            "position",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "touchTargetHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "x-icon": "registry-or-file"
+            },
+            "position": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "position"
+          ],
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

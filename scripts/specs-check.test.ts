@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { validateSpecs } from "./specs-check";
@@ -103,8 +103,9 @@ describe("invalid specs", () => {
   test("grid rejects off-grid values and 4px outside control padding", () => {
     setStyle("gap", 6);
     fails(/6 violates the grid/);
-    setStyle("gap", 4);
+    edit(button, (d) => { d.control = false; d.parts.root.base.gap = 4; });
     fails(/4 violates the grid/);
+    edit(button, (d) => { d.control = true; });
     setStyle("gap", 8);
     edit("design/density.json", (d) => { d.densities.compact.pagePadding = 4; });
     fails(/density\.json#.*4 violates the grid/);
@@ -121,7 +122,7 @@ describe("invalid specs", () => {
     edit("design/tokens.json", (d) => { d.tokens["space.inner"] = { type: "spacing", value: 4 }; });
     setStyle("padding", { $token: "space.inner" });
     expect(messages()).toEqual([]);
-    setStyle("gap", { $token: "space.inner" });
+    edit(button, (d) => { d.control = false; d.parts.root.base.gap = { $token: "space.inner" }; });
     fails(/4 violates the grid/);
   });
 
@@ -194,5 +195,122 @@ describe("invalid specs", () => {
     fails(/unknown spec file/);
     writeFileSync(join(root, "packages/specs/fields.json"), "{");
     fails(/invalid JSON/);
+  });
+});
+
+describe("extended design properties", () => {
+  test("controls allow a 4px gap, directly or through a token", () => {
+    setStyle("gap", 4);
+    expect(messages()).toEqual([]);
+    edit("design/tokens.json", (d) => { d.tokens["space.inner"] = { type: "spacing", value: 4 }; });
+    setStyle("gap", { $token: "space.inner" });
+    expect(messages()).toEqual([]);
+    setStyle("gap", 12);
+    fails(/12 violates the grid/);
+  });
+
+  test("borders and indicators are exempt from the spacing grid", () => {
+    setStyle("borderWidth", 2);
+    setStyle("indicator", { thickness: 2, position: "bottom", color: { $token: "color.primary" } });
+    expect(messages()).toEqual([]);
+    setStyle("indicator", { thickness: 2, position: "middle", color: { $token: "color.primary" } });
+    fails(/indicator\/position/);
+    setStyle("indicator", { thickness: -1, position: "bottom", color: { $token: "color.primary" } });
+    fails(/indicator\/thickness/);
+    setStyle("indicator", { thickness: 2, position: "bottom", color: { $token: "radius.default" } });
+    fails(/indicator\/color.*expected color/);
+  });
+
+  test("touch targets are at least 48px on mobile", () => {
+    setStyle("touchTargetHeight", { $token: "density.touchTargetHeight" });
+    expect(messages()).toEqual([]);
+    edit(button, (d) => { d.parts.root.responsive = { md: { touchTargetHeight: 32 } }; });
+    expect(messages()).toEqual([]);
+    setStyle("touchTargetHeight", 40);
+    fails(/touchTargetHeight 40 is below the mobile minimum of 48/);
+    setStyle("touchTargetHeight", 48);
+    edit(button, (d) => { d.parts.root.density.compact.touchTargetHeight = 32; });
+    fails(/density\/compact\/touchTargetHeight.*below the mobile minimum/);
+    edit("design/density.json", (d) => { d.densities.comfortable.touchTargetHeight = 32; });
+    fails(/density\.json#\/densities\/comfortable\/touchTargetHeight.*below the mobile minimum/);
+  });
+
+  test("components and density settings declare custom sizes on the grid", () => {
+    edit(button, (d) => {
+      d.parts.root.density.comfortable.trackWidth = 40;
+      d.parts.root.density.compact.trackWidth = { $token: "density.controlHeight" };
+    });
+    edit("design/density.json", (d) => {
+      d.densities.comfortable.cardGap = 24;
+      d.densities.compact.cardGap = 16;
+    });
+    expect(messages()).toEqual([]);
+    edit(button, (d) => { d.parts.root.density.compact.trackWidth = 6; });
+    fails(/density\/compact\/trackWidth.*6 violates the grid/);
+    edit(button, (d) => { d.parts.root.density.compact.trackWidth = "10px"; });
+    fails(/density\/compact\/trackWidth/);
+    edit(button, (d) => { d.parts.root.density.compact.trackWidth = { $token: "color.primary" }; });
+    fails(/expected spacing or dimension/);
+    edit(button, (d) => { d.parts.root.base.trackWidth = 40; });
+    fails(/unknown property "trackWidth"/);
+    setStyle("style", 8);
+    fails(/unknown property "style"|style/);
+  });
+
+  test("interactive components describe structured no-JS behavior", () => {
+    edit(button, (d) => {
+      d.interactive = true;
+      d.noJs = { element: "dialog", serverParam: ["menu", "filters"], fallback: { behavior: "server-render" } };
+      d.parts.root.noJs = { element: "link", fallback: { screen: "topbar" } };
+    });
+    expect(messages()).toEqual([]);
+    edit(button, (d) => { d.noJs.fallback = { screen: "missing-screen" }; });
+    fails(/unknown fallback screen "missing-screen"/);
+    edit(button, (d) => { d.noJs = { element: "canvas", fallback: { behavior: "native" } }; });
+    fails(/noJs\/element/);
+    edit(button, (d) => { d.noJs = { element: "form" }; });
+    expect(messages().some((m) => m.startsWith("packages/specs/design/components/button.json"))).toBe(true);
+    edit(button, (d) => { delete d.noJs; });
+    expect(messages().some((m) => m.startsWith("packages/specs/design/components/button.json"))).toBe(true);
+  });
+
+  test("component icons come from the icon registry or icon files", () => {
+    const direct = readdirSync(join(root, "packages/icons/solid"))
+      .filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4))
+      .find((f) => !read("icons.json").icons[f]);
+    expect(direct).toBeDefined();
+    edit(button, (d) => {
+      d.parts.root.icon = { name: "search", position: "start" };
+      d.parts.root.base.icon = { name: direct, position: "end" };
+    });
+    expect(messages()).toEqual([]);
+    edit(button, (d) => { d.parts.root.icon = { name: "missing-icon", position: "start" }; });
+    fails(/unknown icon "missing-icon"/);
+    edit(button, (d) => { d.parts.root.icon = { name: "search", position: "top" }; });
+    fails(/icon\/position/);
+  });
+
+  test("token categories match the referenced skin variables", () => {
+    edit("design/tokens.json", (d) => {
+      d.tokens["shadow.default"].value = { $skin: "--shadow-lg" };
+    });
+    expect(messages()).toEqual([]);
+    edit("design/tokens.json", (d) => {
+      d.tokens["shadow.default"].value = { $skin: "--radius" };
+    });
+    fails(/shadow\.default.*token type shadow does not match skin token --radius/);
+    edit("design/tokens.json", (d) => {
+      d.tokens["shadow.default"].value = { $skin: "--shadow" };
+      d.tokens["color.primary"].overrides = { sky: { dark: { $skin: "--radius" } } };
+    });
+    fails(/color\.primary.*token type color does not match skin token --radius.*sky\/dark/);
+    edit("design/tokens.json", (d) => {
+      d.tokens["radius.default"].value = { $skin: "--primary" };
+      d.tokens["font.sans"].value = { $skin: "--shadow" };
+      d.tokens["space.bad"] = { type: "spacing", value: { $skin: "--radius" } };
+    });
+    fails(/radius\.default.*does not match skin token --primary/);
+    fails(/font\.sans.*does not match skin token --shadow/);
+    fails(/space\.bad.*does not match skin token --radius/);
   });
 });

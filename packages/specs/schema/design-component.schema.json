@@ -100,6 +100,12 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
           }
+        },
+        "noJs": {
+          "$ref": "#/$defs/noJs"
+        },
+        "interactive": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
@@ -110,6 +116,25 @@
         "primitive",
         "control",
         "parts"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "interactive": {
+                "const": true
+              }
+            },
+            "required": [
+              "interactive"
+            ]
+          },
+          "then": {
+            "required": [
+              "noJs"
+            ]
+          }
+        }
       ]
     },
     {
@@ -210,6 +235,12 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
           }
+        },
+        "noJs": {
+          "$ref": "#/$defs/noJs"
+        },
+        "interactive": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
@@ -220,6 +251,25 @@
         "primitive",
         "control",
         "parts"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "interactive": {
+                "const": true
+              }
+            },
+            "required": [
+              "interactive"
+            ]
+          },
+          "then": {
+            "required": [
+              "noJs"
+            ]
+          }
+        }
       ]
     }
   ],
@@ -583,7 +633,7 @@
               "$ref": "../spec.schema.json#/$defs/tokenRef"
             }
           ],
-          "x-grid": "layout"
+          "x-grid": "control-gap"
         },
         "radius": {
           "oneOf": [
@@ -633,10 +683,8 @@
         },
         "borderWidth": {
           "type": "integer",
-          "enum": [
-            0,
-            1
-          ]
+          "minimum": 0,
+          "description": "Thickness in logical pixels; exempt from the spacing grid."
         },
         "focusColor": {
           "allOf": [
@@ -697,6 +745,71 @@
             "text",
             "not-allowed"
           ]
+        },
+        "indicator": {
+          "type": "object",
+          "properties": {
+            "thickness": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Thickness in logical pixels; exempt from the spacing grid."
+            },
+            "position": {
+              "enum": [
+                "top",
+                "bottom",
+                "start",
+                "end"
+              ]
+            },
+            "color": {
+              "allOf": [
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-tokenType": "color"
+            }
+          },
+          "required": [
+            "thickness",
+            "position",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "touchTargetHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "x-icon": "registry-or-file"
+            },
+            "position": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "position"
+          ],
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -732,10 +845,10 @@
           "type": "object",
           "properties": {
             "comfortable": {
-              "$ref": "#/$defs/controlStyle"
+              "$ref": "#/$defs/controlDensity"
             },
             "compact": {
-              "$ref": "#/$defs/controlStyle"
+              "$ref": "#/$defs/controlDensity"
             }
           },
           "additionalProperties": false
@@ -769,6 +882,30 @@
             }
           },
           "additionalProperties": false
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "x-icon": "registry-or-file"
+            },
+            "position": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "position"
+          ],
+          "additionalProperties": false
+        },
+        "noJs": {
+          "$ref": "#/$defs/noJs"
         }
       },
       "additionalProperties": false
@@ -1182,10 +1319,8 @@
         },
         "borderWidth": {
           "type": "integer",
-          "enum": [
-            0,
-            1
-          ]
+          "minimum": 0,
+          "description": "Thickness in logical pixels; exempt from the spacing grid."
         },
         "focusColor": {
           "allOf": [
@@ -1246,6 +1381,71 @@
             "text",
             "not-allowed"
           ]
+        },
+        "indicator": {
+          "type": "object",
+          "properties": {
+            "thickness": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Thickness in logical pixels; exempt from the spacing grid."
+            },
+            "position": {
+              "enum": [
+                "top",
+                "bottom",
+                "start",
+                "end"
+              ]
+            },
+            "color": {
+              "allOf": [
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-tokenType": "color"
+            }
+          },
+          "required": [
+            "thickness",
+            "position",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "touchTargetHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "x-icon": "registry-or-file"
+            },
+            "position": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "position"
+          ],
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -1281,10 +1481,10 @@
           "type": "object",
           "properties": {
             "comfortable": {
-              "$ref": "#/$defs/layoutStyle"
+              "$ref": "#/$defs/layoutDensity"
             },
             "compact": {
-              "$ref": "#/$defs/layoutStyle"
+              "$ref": "#/$defs/layoutDensity"
             }
           },
           "additionalProperties": false
@@ -1318,9 +1518,380 @@
             }
           },
           "additionalProperties": false
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "x-icon": "registry-or-file"
+            },
+            "position": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "position"
+          ],
+          "additionalProperties": false
+        },
+        "noJs": {
+          "$ref": "#/$defs/noJs"
         }
       },
       "additionalProperties": false
+    },
+    "noJs": {
+      "type": "object",
+      "description": "Behavior of the html/template runtime when JavaScript is unavailable.",
+      "properties": {
+        "element": {
+          "enum": [
+            "dialog",
+            "details",
+            "select",
+            "link",
+            "form"
+          ]
+        },
+        "serverParam": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "fallback": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "screen": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                }
+              },
+              "required": [
+                "screen"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "behavior": {
+                  "enum": [
+                    "native",
+                    "submit",
+                    "navigate",
+                    "server-render",
+                    "textarea",
+                    "accessible-text"
+                  ]
+                }
+              },
+              "required": [
+                "behavior"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "element",
+        "fallback"
+      ],
+      "additionalProperties": false
+    },
+    "controlDensity": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "$ref": "#/$defs/controlStyle/properties/display"
+        },
+        "direction": {
+          "$ref": "#/$defs/controlStyle/properties/direction"
+        },
+        "wrap": {
+          "$ref": "#/$defs/controlStyle/properties/wrap"
+        },
+        "align": {
+          "$ref": "#/$defs/controlStyle/properties/align"
+        },
+        "justify": {
+          "$ref": "#/$defs/controlStyle/properties/justify"
+        },
+        "columns": {
+          "$ref": "#/$defs/controlStyle/properties/columns"
+        },
+        "span": {
+          "$ref": "#/$defs/controlStyle/properties/span"
+        },
+        "grow": {
+          "$ref": "#/$defs/controlStyle/properties/grow"
+        },
+        "overflow": {
+          "$ref": "#/$defs/controlStyle/properties/overflow"
+        },
+        "position": {
+          "$ref": "#/$defs/controlStyle/properties/position"
+        },
+        "width": {
+          "$ref": "#/$defs/controlStyle/properties/width"
+        },
+        "height": {
+          "$ref": "#/$defs/controlStyle/properties/height"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/controlStyle/properties/minWidth"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/controlStyle/properties/maxWidth"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/controlStyle/properties/minHeight"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/controlStyle/properties/maxHeight"
+        },
+        "padding": {
+          "$ref": "#/$defs/controlStyle/properties/padding"
+        },
+        "margin": {
+          "$ref": "#/$defs/controlStyle/properties/margin"
+        },
+        "gap": {
+          "$ref": "#/$defs/controlStyle/properties/gap"
+        },
+        "radius": {
+          "$ref": "#/$defs/controlStyle/properties/radius"
+        },
+        "background": {
+          "$ref": "#/$defs/controlStyle/properties/background"
+        },
+        "foreground": {
+          "$ref": "#/$defs/controlStyle/properties/foreground"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/controlStyle/properties/borderColor"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/controlStyle/properties/borderWidth"
+        },
+        "focusColor": {
+          "$ref": "#/$defs/controlStyle/properties/focusColor"
+        },
+        "focusWidth": {
+          "$ref": "#/$defs/controlStyle/properties/focusWidth"
+        },
+        "focusOffset": {
+          "$ref": "#/$defs/controlStyle/properties/focusOffset"
+        },
+        "shadow": {
+          "$ref": "#/$defs/controlStyle/properties/shadow"
+        },
+        "typography": {
+          "$ref": "#/$defs/controlStyle/properties/typography"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/controlStyle/properties/textAlign"
+        },
+        "opacity": {
+          "$ref": "#/$defs/controlStyle/properties/opacity"
+        },
+        "cursor": {
+          "$ref": "#/$defs/controlStyle/properties/cursor"
+        },
+        "indicator": {
+          "$ref": "#/$defs/controlStyle/properties/indicator"
+        },
+        "touchTargetHeight": {
+          "$ref": "#/$defs/controlStyle/properties/touchTargetHeight"
+        },
+        "icon": {
+          "$ref": "#/$defs/controlStyle/properties/icon"
+        }
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "$ref": "../spec.schema.json#/$defs/tokenRef"
+          }
+        ],
+        "x-grid": "layout"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$",
+        "not": {
+          "enum": [
+            "class",
+            "className",
+            "style",
+            "css",
+            "selector",
+            "selectors",
+            "constructor",
+            "prototype"
+          ]
+        }
+      }
+    },
+    "layoutDensity": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "$ref": "#/$defs/layoutStyle/properties/display"
+        },
+        "direction": {
+          "$ref": "#/$defs/layoutStyle/properties/direction"
+        },
+        "wrap": {
+          "$ref": "#/$defs/layoutStyle/properties/wrap"
+        },
+        "align": {
+          "$ref": "#/$defs/layoutStyle/properties/align"
+        },
+        "justify": {
+          "$ref": "#/$defs/layoutStyle/properties/justify"
+        },
+        "columns": {
+          "$ref": "#/$defs/layoutStyle/properties/columns"
+        },
+        "span": {
+          "$ref": "#/$defs/layoutStyle/properties/span"
+        },
+        "grow": {
+          "$ref": "#/$defs/layoutStyle/properties/grow"
+        },
+        "overflow": {
+          "$ref": "#/$defs/layoutStyle/properties/overflow"
+        },
+        "position": {
+          "$ref": "#/$defs/layoutStyle/properties/position"
+        },
+        "width": {
+          "$ref": "#/$defs/layoutStyle/properties/width"
+        },
+        "height": {
+          "$ref": "#/$defs/layoutStyle/properties/height"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/layoutStyle/properties/minWidth"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/layoutStyle/properties/maxWidth"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/layoutStyle/properties/minHeight"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/layoutStyle/properties/maxHeight"
+        },
+        "padding": {
+          "$ref": "#/$defs/layoutStyle/properties/padding"
+        },
+        "margin": {
+          "$ref": "#/$defs/layoutStyle/properties/margin"
+        },
+        "gap": {
+          "$ref": "#/$defs/layoutStyle/properties/gap"
+        },
+        "radius": {
+          "$ref": "#/$defs/layoutStyle/properties/radius"
+        },
+        "background": {
+          "$ref": "#/$defs/layoutStyle/properties/background"
+        },
+        "foreground": {
+          "$ref": "#/$defs/layoutStyle/properties/foreground"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/layoutStyle/properties/borderColor"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/layoutStyle/properties/borderWidth"
+        },
+        "focusColor": {
+          "$ref": "#/$defs/layoutStyle/properties/focusColor"
+        },
+        "focusWidth": {
+          "$ref": "#/$defs/layoutStyle/properties/focusWidth"
+        },
+        "focusOffset": {
+          "$ref": "#/$defs/layoutStyle/properties/focusOffset"
+        },
+        "shadow": {
+          "$ref": "#/$defs/layoutStyle/properties/shadow"
+        },
+        "typography": {
+          "$ref": "#/$defs/layoutStyle/properties/typography"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/layoutStyle/properties/textAlign"
+        },
+        "opacity": {
+          "$ref": "#/$defs/layoutStyle/properties/opacity"
+        },
+        "cursor": {
+          "$ref": "#/$defs/layoutStyle/properties/cursor"
+        },
+        "indicator": {
+          "$ref": "#/$defs/layoutStyle/properties/indicator"
+        },
+        "touchTargetHeight": {
+          "$ref": "#/$defs/layoutStyle/properties/touchTargetHeight"
+        },
+        "icon": {
+          "$ref": "#/$defs/layoutStyle/properties/icon"
+        }
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "$ref": "../spec.schema.json#/$defs/tokenRef"
+          }
+        ],
+        "x-grid": "layout"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$",
+        "not": {
+          "enum": [
+            "class",
+            "className",
+            "style",
+            "css",
+            "selector",
+            "selectors",
+            "constructor",
+            "prototype"
+          ]
+        }
+      }
     }
   }
 }

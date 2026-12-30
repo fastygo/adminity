@@ -44,9 +44,9 @@ Structural choices such as `display`, `align` and `direction` use enumerated wor
 no `class` and no `style`.
 
 - Dimensions, margins, gaps and layout padding are multiples of **8**. Zero is allowed.
-- Only **inner padding of controls** may use 4px steps (4, 8, 12, 16, ...). Set `"control": true` on a design component to
+- **Inner padding of controls** may use 4px steps (4, 8, 12, 16, ...). Controls may also use a **gap of 4px**. Set `"control": true` on a design component to
   enable this for its padding. `design/density.json` applies the same exception only to `controlPadding`.
-- Borders are 0 or 1px; focus rings and their offset are 0 or 2px. Corners use the radius tokens or 0, 4, 8, 12, 16.
+- Borders and indicators are non-negative integer pixel thicknesses outside the spacing grid; focus rings and their offset are 0 or 2px. Corners use the radius tokens or 0, 4, 8, 12, 16.
 - Font sizes, line heights and font weights describe typography and are separate from the spacing grid.
 - The preferred form for repeated values is a token.
 
@@ -91,6 +91,43 @@ The root must declare both densities. States are `default`, `hover`, `focus-visi
   }
 }
 ```
+
+## Extended component properties
+
+These properties are available in `design/components/<name>.json`:
+
+- `gap: 4` is allowed when the component has `"control": true`, directly or through a spacing token.
+- `borderWidth` and `indicator.thickness` are non-negative integer logical pixels and are exempt from the spacing grid.
+  An indicator is `{ "thickness": 2, "position": "bottom", "color": { "$token": "color.primary" } }`;
+  positions are `top`, `bottom`, `start` and `end`.
+- `touchTargetHeight` is at least 48px on mobile: in `design/density.json` and in a component's base, density and states.
+  Responsive overrides from `sm` upward may use a smaller value on the grid.
+- Each part's `density.comfortable` and `density.compact` may declare custom size properties in camelCase,
+  such as `"trackWidth": 40`. `design/density.json` also accepts custom sizes, declared in both densities and exposed as
+  `density.<name>`. Custom sizes are integers or token references and follow the 8px grid.
+- `icon` on a part or in its styles is `{ "name": "search", "position": "start" }`. The name must exist in
+  `icons.json` or as `packages/icons/solid/<name>.svg` or `packages/icons/regular/<name>.svg`;
+  `position` is `start` or `end`.
+- `noJs` on a component or part describes its html/template behavior without JavaScript:
+
+```json
+{
+  "interactive": true,
+  "noJs": {
+    "element": "dialog",
+    "serverParam": "menu",
+    "fallback": { "behavior": "server-render" }
+  }
+}
+```
+
+`element` is `dialog`, `details`, `select`, `link` or `form`. `serverParam` is an optional query or form parameter name,
+or a list of names. `fallback` is either `{ "screen": "<screen id>" }` or `{ "behavior": "..." }`, where behavior is
+`native`, `submit`, `navigate`, `server-render`, `textarea` or `accessible-text`.
+Set `"interactive": true` to require the component to declare `noJs`; the field remains optional for existing files.
+
+Every skin reference in `design/tokens.json`, including overrides, must have the same category as the declaring token:
+color, font, radius, shadow, or spacing/dimension. For example, a `shadow` token must reference a `--shadow*` variable.
 
 ## Screens, layouts and components
 

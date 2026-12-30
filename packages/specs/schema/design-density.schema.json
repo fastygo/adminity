@@ -154,7 +154,9 @@
                   "$ref": "../spec.schema.json#/$defs/tokenRef"
                 }
               ],
-              "x-grid": "layout"
+              "x-grid": "layout",
+              "description": "Minimum interactive hit area on mobile; at least 48 logical pixels.",
+              "x-touch": "mobile"
             },
             "iconSize": {
               "oneOf": [
@@ -382,11 +384,37 @@
               "x-grid": "layout"
             }
           },
-          "additionalProperties": false,
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "$ref": "../spec.schema.json#/$defs/tokenRef"
+              }
+            ],
+            "x-grid": "layout"
+          },
           "required": [
             "controlHeight",
             "controlPadding"
-          ]
+          ],
+          "propertyNames": {
+            "pattern": "^[a-z][a-zA-Z0-9]*$",
+            "not": {
+              "enum": [
+                "class",
+                "className",
+                "style",
+                "css",
+                "selector",
+                "selectors",
+                "constructor",
+                "prototype"
+              ]
+            }
+          }
         },
         "compact": {
           "type": "object",
@@ -518,7 +546,9 @@
                   "$ref": "../spec.schema.json#/$defs/tokenRef"
                 }
               ],
-              "x-grid": "layout"
+              "x-grid": "layout",
+              "description": "Minimum interactive hit area on mobile; at least 48 logical pixels.",
+              "x-touch": "mobile"
             },
             "iconSize": {
               "oneOf": [
@@ -746,11 +776,37 @@
               "x-grid": "layout"
             }
           },
-          "additionalProperties": false,
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "$ref": "../spec.schema.json#/$defs/tokenRef"
+              }
+            ],
+            "x-grid": "layout"
+          },
           "required": [
             "controlHeight",
             "controlPadding"
-          ]
+          ],
+          "propertyNames": {
+            "pattern": "^[a-z][a-zA-Z0-9]*$",
+            "not": {
+              "enum": [
+                "class",
+                "className",
+                "style",
+                "css",
+                "selector",
+                "selectors",
+                "constructor",
+                "prototype"
+              ]
+            }
+          }
         }
       },
       "additionalProperties": false,
