@@ -24,6 +24,8 @@ jobs:
         run: bun run generate:check
       - name: Other runtimes generate
         run: bun run verify:runtimes
+      - name: Specs are valid
+        run: bun run specs:check && bun run specs:test
       - run: bun run check:ui
       - run: bun run test:ui
       - name: Build UI

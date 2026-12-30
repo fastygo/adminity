@@ -1,0 +1,31 @@
+{
+  "specVersion": 1,
+  "kind": "density",
+  "default": "comfortable",
+  "densities": {
+    "comfortable": {
+      "controlHeight": 40,
+      "controlPadding": {
+        "block": 8,
+        "inline": 16
+      },
+      "touchTargetHeight": 48,
+      "iconSize": 16,
+      "topbarHeight": 56,
+      "pagePadding": 16,
+      "sectionGap": 24
+    },
+    "compact": {
+      "controlHeight": 32,
+      "controlPadding": {
+        "block": 4,
+        "inline": 8
+      },
+      "touchTargetHeight": 48,
+      "iconSize": 16,
+      "topbarHeight": 48,
+      "pagePadding": 16,
+      "sectionGap": 16
+    }
+  }
+}

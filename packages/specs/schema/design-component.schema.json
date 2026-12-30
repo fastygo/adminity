@@ -1,0 +1,1326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adminity spec: design-component",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "specVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "design-component"
+        },
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "primitive": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "control": {
+          "const": true
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/controlPart"
+          },
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "properties": {
+            "root": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/controlPart"
+                },
+                {
+                  "properties": {
+                    "density": {
+                      "required": [
+                        "comfortable",
+                        "compact"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "density"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "root"
+          ]
+        },
+        "defaultVariant": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/controlPart"
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/controlPart"
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "specVersion",
+        "kind",
+        "name",
+        "primitive",
+        "control",
+        "parts"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "specVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "design-component"
+        },
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "primitive": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "control": {
+          "const": false
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/layoutPart"
+          },
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "properties": {
+            "root": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/layoutPart"
+                },
+                {
+                  "properties": {
+                    "density": {
+                      "required": [
+                        "comfortable",
+                        "compact"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "density"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "root"
+          ]
+        },
+        "defaultVariant": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/layoutPart"
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/layoutPart"
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "specVersion",
+        "kind",
+        "name",
+        "primitive",
+        "control",
+        "parts"
+      ]
+    }
+  ],
+  "$defs": {
+    "controlStyle": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "enum": [
+            "block",
+            "inline",
+            "inline-block",
+            "flex",
+            "inline-flex",
+            "grid",
+            "none"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "row",
+            "column"
+          ]
+        },
+        "wrap": {
+          "type": "boolean"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "baseline"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around"
+          ]
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "grow": {
+          "type": "boolean"
+        },
+        "overflow": {
+          "enum": [
+            "visible",
+            "hidden",
+            "auto",
+            "scroll"
+          ]
+        },
+        "position": {
+          "enum": [
+            "static",
+            "relative",
+            "sticky",
+            "absolute",
+            "fixed"
+          ]
+        },
+        "width": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-grid": "layout"
+            },
+            {
+              "enum": [
+                "auto",
+                "full"
+              ]
+            }
+          ]
+        },
+        "height": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-grid": "layout"
+            },
+            {
+              "enum": [
+                "auto",
+                "full"
+              ]
+            }
+          ]
+        },
+        "minWidth": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "maxWidth": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "minHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "maxHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "padding": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "x-grid": "inner"
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef",
+              "x-grid": "inner",
+              "x-tokenType": "spacing"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "block": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "inner"
+                },
+                "inline": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "inner"
+                },
+                "blockStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "inner"
+                },
+                "blockEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "inner"
+                },
+                "inlineStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "inner"
+                },
+                "inlineEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "inner"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          ]
+        },
+        "margin": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "x-grid": "layout"
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef",
+              "x-grid": "layout",
+              "x-tokenType": "spacing"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "block": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inline": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "blockStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "blockEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inlineStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inlineEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          ]
+        },
+        "gap": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "radius": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                0,
+                4,
+                8,
+                12,
+                16
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-tokenType": "radius"
+            }
+          ]
+        },
+        "background": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "foreground": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "borderColor": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "borderWidth": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "focusColor": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "focusWidth": {
+          "type": "integer",
+          "enum": [
+            0,
+            2
+          ]
+        },
+        "focusOffset": {
+          "type": "integer",
+          "enum": [
+            0,
+            2
+          ]
+        },
+        "shadow": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "shadow"
+        },
+        "typography": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "typography"
+        },
+        "textAlign": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "opacity": {
+          "enum": [
+            "full",
+            "muted",
+            "disabled"
+          ]
+        },
+        "cursor": {
+          "enum": [
+            "default",
+            "pointer",
+            "text",
+            "not-allowed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "controlPart": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/controlStyle"
+        },
+        "responsive": {
+          "type": "object",
+          "properties": {
+            "sm": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "md": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "lg": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "xl": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "2xl": {
+              "$ref": "#/$defs/controlStyle"
+            }
+          },
+          "additionalProperties": false
+        },
+        "density": {
+          "type": "object",
+          "properties": {
+            "comfortable": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "compact": {
+              "$ref": "#/$defs/controlStyle"
+            }
+          },
+          "additionalProperties": false
+        },
+        "states": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "hover": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "focus-visible": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "active": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "disabled": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "error": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "loading": {
+              "$ref": "#/$defs/controlStyle"
+            },
+            "selected": {
+              "$ref": "#/$defs/controlStyle"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "layoutStyle": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "enum": [
+            "block",
+            "inline",
+            "inline-block",
+            "flex",
+            "inline-flex",
+            "grid",
+            "none"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "row",
+            "column"
+          ]
+        },
+        "wrap": {
+          "type": "boolean"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "baseline"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around"
+          ]
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "grow": {
+          "type": "boolean"
+        },
+        "overflow": {
+          "enum": [
+            "visible",
+            "hidden",
+            "auto",
+            "scroll"
+          ]
+        },
+        "position": {
+          "enum": [
+            "static",
+            "relative",
+            "sticky",
+            "absolute",
+            "fixed"
+          ]
+        },
+        "width": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-grid": "layout"
+            },
+            {
+              "enum": [
+                "auto",
+                "full"
+              ]
+            }
+          ]
+        },
+        "height": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-grid": "layout"
+            },
+            {
+              "enum": [
+                "auto",
+                "full"
+              ]
+            }
+          ]
+        },
+        "minWidth": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "maxWidth": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "minHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "maxHeight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "padding": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "x-grid": "layout"
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef",
+              "x-grid": "layout",
+              "x-tokenType": "spacing"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "block": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inline": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "blockStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "blockEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inlineStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inlineEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          ]
+        },
+        "margin": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "x-grid": "layout"
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef",
+              "x-grid": "layout",
+              "x-tokenType": "spacing"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "block": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inline": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "blockStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "blockEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inlineStart": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                },
+                "inlineEnd": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "../spec.schema.json#/$defs/tokenRef"
+                    }
+                  ],
+                  "x-grid": "layout"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          ]
+        },
+        "gap": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-grid": "layout"
+        },
+        "radius": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "enum": [
+                0,
+                4,
+                8,
+                12,
+                16
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "../spec.schema.json#/$defs/tokenRef"
+                }
+              ],
+              "x-tokenType": "radius"
+            }
+          ]
+        },
+        "background": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "foreground": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "borderColor": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "borderWidth": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "focusColor": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "color"
+        },
+        "focusWidth": {
+          "type": "integer",
+          "enum": [
+            0,
+            2
+          ]
+        },
+        "focusOffset": {
+          "type": "integer",
+          "enum": [
+            0,
+            2
+          ]
+        },
+        "shadow": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "shadow"
+        },
+        "typography": {
+          "allOf": [
+            {
+              "$ref": "../spec.schema.json#/$defs/tokenRef"
+            }
+          ],
+          "x-tokenType": "typography"
+        },
+        "textAlign": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "opacity": {
+          "enum": [
+            "full",
+            "muted",
+            "disabled"
+          ]
+        },
+        "cursor": {
+          "enum": [
+            "default",
+            "pointer",
+            "text",
+            "not-allowed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "layoutPart": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/layoutStyle"
+        },
+        "responsive": {
+          "type": "object",
+          "properties": {
+            "sm": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "md": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "lg": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "xl": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "2xl": {
+              "$ref": "#/$defs/layoutStyle"
+            }
+          },
+          "additionalProperties": false
+        },
+        "density": {
+          "type": "object",
+          "properties": {
+            "comfortable": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "compact": {
+              "$ref": "#/$defs/layoutStyle"
+            }
+          },
+          "additionalProperties": false
+        },
+        "states": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "hover": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "focus-visible": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "active": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "disabled": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "error": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "loading": {
+              "$ref": "#/$defs/layoutStyle"
+            },
+            "selected": {
+              "$ref": "#/$defs/layoutStyle"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

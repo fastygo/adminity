@@ -1,0 +1,198 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { validateSpecs } from "./specs-check";
+
+const repo = resolve(import.meta.dir, "..");
+let root: string;
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "adminity-specs-"));
+  for (const p of ["packages/specs", "packages/tokens", "packages/icons", "packages/ui/ui/index.svelte.ts"]) {
+    mkdirSync(dirname(join(root, p)), { recursive: true });
+    cpSync(join(repo, p), join(root, p), { recursive: true });
+  }
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+function read(p: string): any { return JSON.parse(readFileSync(join(root, "packages/specs", p), "utf8")); }
+function write(p: string, v: any): void {
+  const file = join(root, "packages/specs", p);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(v, null, 2));
+}
+function edit(p: string, fn: (v: any) => void): void { const v = read(p); fn(v); write(p, v); }
+function messages(): string[] { return validateSpecs(root).errors.map((e) => e.file + "#" + e.path + ": " + e.message); }
+function fails(pattern: RegExp): void {
+  const m = messages();
+  expect(m.some((x) => pattern.test(x)), m.join("\n")).toBe(true);
+}
+const button = "design/components/button.json";
+const setStyle = (k: string, v: any) => edit(button, (d) => { d.parts.root.base[k] = v; });
+
+describe("valid specs", () => {
+  test("the committed skeleton passes", () => {
+    expect(messages()).toEqual([]);
+  });
+
+  test("every remaining document type passes and composes", () => {
+    write("components/search-button.json", {
+      specVersion: 1, kind: "component", name: "SearchButton", slots: ["extra"], events: ["search"],
+      view: { use: "Button", icon: "search", text: { t: "topbar.search" }, on: { click: "search" },
+        children: [{ slot: "extra" }] },
+    });
+    write("layouts/admin-shell.json", {
+      specVersion: 1, kind: "layout", id: "admin-shell", slots: ["content"],
+      view: { use: "Box", children: [{ use: "SearchButton" }, { slot: "content" }] },
+    });
+    write("screens/list.json", {
+      specVersion: 1, kind: "screen", id: "list", route: "/r/:dataset/:collection", layout: "admin-shell",
+      data: { list: { operation: "listRecords" } },
+      actions: { create: { type: "navigate", route: "/new" } },
+      view: { use: "Box", children: [
+        { use: "Button", variant: "primary", text: { t: "topbar.search" }, icon: { start: "search" },
+          on: { click: "create" }, visible: { permission: "create" } },
+        { when: { exists: { $: "list.records" } },
+          then: { each: { $: "list.records" }, as: "row", key: { $: "row.id" },
+            do: { use: "Text", text: { $: "row.id" } } },
+          else: { use: "Separator" } },
+      ] },
+    });
+    write("resources/contacts.json", {
+      specVersion: 1, kind: "resource", resource: "sales/contacts", icon: "search",
+      fields: { name: { control: "input", cell: "text", label: { t: "topbar.search" } } },
+      list: { columns: ["name"], pageSize: 24 },
+    });
+    write("fixtures/list.json", {
+      specVersion: 1, kind: "fixture", id: "list-default", target: { kind: "screen", id: "list" },
+      locale: "ru", density: "compact", state: "default", data: { list: { records: [{ id: "1" }] } },
+    });
+    expect(messages()).toEqual([]);
+  });
+
+  test("4px and 12px are allowed for inner control padding", () => {
+    setStyle("padding", { block: 4, inline: 12 });
+    expect(messages()).toEqual([]);
+  });
+
+  test("dark mode inherits tokens declared only in the light mode of the same skin", () => {
+    // radius.default is declared only in each skin's light block.
+    expect(read("design/tokens.json").tokens["radius.default"].value.$skin).toBe("--radius");
+    expect(messages()).toEqual([]);
+  });
+});
+
+describe("invalid specs", () => {
+  test("schema rejects CSS and unknown properties", () => {
+    edit("screens/topbar.json", (d) => { d.view.style = "padding: 8px"; });
+    fails(/unknown property "style"/);
+    setStyle("background", "#ff0000");
+    fails(/button\.json#\/parts\/root\/base\/background/);
+  });
+
+  test("schema rejects unknown states, missing density and literal text", () => {
+    edit(button, (d) => { d.parts.root.states.pressed = {}; });
+    fails(/unknown property "pressed"/);
+    edit(button, (d) => { delete d.parts.root.states.pressed; delete d.parts.root.density.compact; });
+    fails(/missing required property "compact"/);
+    edit("screens/topbar.json", (d) => { d.view.text = "Literal text"; });
+    fails(/screens\/topbar\.json/);
+  });
+
+  test("grid rejects off-grid values and 4px outside control padding", () => {
+    setStyle("gap", 6);
+    fails(/6 violates the grid/);
+    setStyle("gap", 4);
+    fails(/4 violates the grid/);
+    setStyle("gap", 8);
+    edit("design/density.json", (d) => { d.densities.compact.pagePadding = 4; });
+    fails(/density\.json#.*4 violates the grid/);
+    setStyle("padding", 2);
+    fails(/2 violates the grid/);
+  });
+
+  test("4px padding is rejected on a non-control component", () => {
+    edit(button, (d) => { d.control = false; d.parts.root.base.padding = 4; });
+    fails(/4 violates the grid/);
+  });
+
+  test("grid follows spacing tokens", () => {
+    edit("design/tokens.json", (d) => { d.tokens["space.inner"] = { type: "spacing", value: 4 }; });
+    setStyle("padding", { $token: "space.inner" });
+    expect(messages()).toEqual([]);
+    setStyle("gap", { $token: "space.inner" });
+    fails(/4 violates the grid/);
+  });
+
+  test("unknown, mistyped and cyclic tokens fail", () => {
+    setStyle("foreground", { $token: "color.missing" });
+    fails(/unknown token "color.missing"/);
+    setStyle("foreground", { $token: "font.sans" });
+    fails(/expected color/);
+    edit("design/tokens.json", (d) => {
+      d.tokens["color.a"] = { type: "color", value: { $token: "color.b" } };
+      d.tokens["color.b"] = { type: "color", value: { $token: "color.a" } };
+    });
+    fails(/cyclic token reference/);
+  });
+
+  test("a token must exist in every skin and mode", () => {
+    const file = join(root, "packages/tokens/skins/grafite.css");
+    let css = readFileSync(file, "utf8");
+    css = css.replace(/--primary\s*:/g, "--removed-primary:");
+    writeFileSync(file, css);
+    fails(/--primary is missing or unresolved in grafite\/light/);
+    fails(/--primary is missing or unresolved in grafite\/dark/);
+  });
+
+  test("a broken alias in one dark skin fails", () => {
+    const file = join(root, "packages/tokens/skins/minimal.css");
+    const css = readFileSync(file, "utf8");
+    const i = css.indexOf('[data-skin="minimal"]:is(.dark');
+    expect(i).toBeGreaterThan(0);
+    writeFileSync(file, css.slice(0, i) + css.slice(i).replace("--ring:", "--ring: var(--absent); --old-ring:"));
+    fails(/--ring is missing or unresolved in minimal\/dark/);
+  });
+
+  test("translations must have matching keys and placeholders", () => {
+    edit("i18n/ru.json", (d) => { delete d["topbar.menu"]; d["extra.key"] = "Ещё"; });
+    fails(/ru\.json.*missing translation for "topbar.menu"/);
+    fails(/en\.json.*missing translation for "extra.key"/);
+    edit("i18n/en.json", (d) => { d["topbar.search"] = "Search {name}"; });
+    fails(/placeholders differ/);
+    edit("screens/topbar.json", (d) => { d.view.text = { t: "unknown.key" }; });
+    fails(/unknown translation key "unknown.key"/);
+  });
+
+  test("icons must exist in the icon registry and on disk", () => {
+    edit("screens/topbar.json", (d) => { d.view.icon = "missing-icon"; });
+    fails(/unknown icon "missing-icon"/);
+    edit("icons.json", (d) => { d.icons.bell.source = "solid/not-an-icon.svg"; });
+    fails(/not-an-icon\.svg does not exist/);
+    edit("icons.json", (d) => { d.icons.bell.source = "../outside.svg"; });
+    fails(/icons\.json#\/icons\/bell\/source/);
+  });
+
+  test("unknown components, variants, actions and compositions cycles fail", () => {
+    edit("screens/topbar.json", (d) => {
+      d.view.children.push({ use: "Unknown" });
+      d.view.children[0].variant = "missing";
+      d.view.children[0].on.click = "missing";
+    });
+    fails(/unknown component "Unknown"/);
+    fails(/unknown variant "missing"/);
+    fails(/unknown action "missing"/);
+    write("components/loop.json", { specVersion: 1, kind: "component", name: "Loop", view: { use: "Loop" } });
+    fails(/cyclic component composition/);
+  });
+
+  test("missing required files, unknown files and malformed JSON fail", () => {
+    unlinkSync(join(root, "packages/specs/i18n/ru.json"));
+    fails(/i18n\/ru\.json.*required file is missing/);
+    write("screesn/typo.json", {});
+    fails(/unknown spec file/);
+    writeFileSync(join(root, "packages/specs/fields.json"), "{");
+    fails(/invalid JSON/);
+  });
+});

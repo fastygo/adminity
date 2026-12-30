@@ -1,0 +1,25 @@
+{
+  "specVersion": 1,
+  "kind": "typography",
+  "default": "body",
+  "styles": {
+    "body": {
+      "fontFamily": {
+        "$token": "font.sans"
+      },
+      "fontSize": 14,
+      "lineHeight": 24,
+      "fontWeight": 400
+    }
+  },
+  "mobile": {
+    "input": {
+      "fontFamily": {
+        "$token": "font.sans"
+      },
+      "fontSize": 16,
+      "lineHeight": 24,
+      "fontWeight": 400
+    }
+  }
+}
