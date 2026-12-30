@@ -334,7 +334,7 @@
               {#each visibleFields as f}
                 <td class={{ num: ["number", "money"].includes(f.column) }}>
                   {#if f.name === resource.titleField && !trash}
-                    <a href={href("/r/" + rk + "/" + row.id)}><strong>{row.data[f.name] ?? row.id}</strong></a>
+                    <a href={href("/r/" + rk + "/" + row.id)}><strong>{row.data[f.name + "__label"] ?? row.data[f.name] ?? row.id}</strong></a>
                   {:else}
                     <Cell {row} field={f} {dataset} ontoggle={(v) => toggle(row, f.name, v)} editable={!trash && can(rk, "update")} />
                   {/if}

@@ -22,14 +22,28 @@
   });
 
   // Line chart of all resources together, drawn as inline SVG (no chart library).
+  // The viewBox matches the rendered width so one unit is one pixel: fixed 240px height, 12px labels.
+  let chartW = $state(640);
+  // Fractional width, so the viewBox matches the rendered box exactly and 12px labels stay 12px.
+  function measure(node: HTMLElement) {
+    const ro = new ResizeObserver(() => { chartW = node.getBoundingClientRect().width; });
+    ro.observe(node);
+    chartW = node.getBoundingClientRect().width;
+    return () => ro.disconnect();
+  }
   const line = $derived.by(() => {
     const n = labels.length;
     const totals = labels.map((_, i) => Object.values(series).reduce((s, arr) => s + (arr[i] ?? 0), 0));
     const max = Math.max(1, ...totals);
-    const w = 640, h = 200, pad = 24;
+    const w = Math.max(240, chartW), h = 240, pad = 40;
     const pts = totals.map((v, i) => [pad + (i * (w - pad * 2)) / Math.max(1, n - 1), h - pad - (v * (h - pad * 2)) / max]);
     return { pts, max, w, h, path: pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ") };
   });
+  function dayLabel(v: string | undefined) {
+    if (!v) return "";
+    const d = new Date(v + (v.length === 10 ? "T00:00:00" : ""));
+    return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString(app.locale, { month: "short", day: "numeric" });
+  }
   const bars = $derived(breakdown[0]);
   const barMax = $derived(Math.max(1, ...(bars?.items ?? []).map((b) => b.count)));
 </script>
@@ -48,16 +62,18 @@
 <div class="charts">
   <section class="card chart">
     <div class="card-head"><h2>{t("byDay")}</h2></div>
-    <div class="card-body">
+    <div class="card-body"><div class="chart-plot" {@attach measure}>
       <svg viewBox={"0 0 " + line.w + " " + line.h} role="img" aria-label={t("byDay")}>
-        <line x1="24" x2={line.w - 24} y1={line.h - 24} y2={line.h - 24} stroke="var(--border)" />
+        <line x1="40" x2={line.w - 40} y1={line.h - 40} y2={line.h - 40} stroke="var(--border)" />
         <path d={line.path} fill="none" stroke="var(--chart-1)" stroke-width="2" />
         {#each line.pts as p}<circle cx={p[0]} cy={p[1]} r="3" fill="var(--chart-2)" />{/each}
-        <text x="24" y="16" fill="var(--muted-foreground)" font-size="12">{line.max}</text>
-        <text x="24" y={line.h - 6} fill="var(--muted-foreground)" font-size="12">{labels[0] ?? ""}</text>
-        <text x={line.w - 24} y={line.h - 6} text-anchor="end" fill="var(--muted-foreground)" font-size="12">{labels[labels.length - 1] ?? ""}</text>
+        <text x="40" y="24" fill="var(--muted-foreground)" font-size="12">{line.max}</text>
+        <text x="40" y={line.h - 16} fill="var(--muted-foreground)" font-size="12">{dayLabel(labels[0])}</text>
+        <text x={line.w - 40} y={line.h - 16} text-anchor="end" fill="var(--muted-foreground)" font-size="12">{dayLabel(labels[labels.length - 1])}</text>
       </svg>
+      </div>
     </div>
+    <div class="chart-legend"><span><span class="swatch" style="background: var(--chart-1)"></span>{t("byDay")}</span></div>
   </section>
   <section class="card">
     <div class="card-head"><h2>{bars ? bars.resource.label + " · " + bars.field : t("resources")}</h2></div>
@@ -79,7 +95,7 @@
         {#each activity as a}
           <tr><td class="muted">{new Date(a.at).toLocaleString(app.locale)}</td><td>{a.actor}</td><td><span class="badge">{a.action}</span></td><td>{a.collection}</td><td>{a.recordId}</td></tr>
         {:else}
-          <tr><td class="empty">{t("none")}</td></tr>
+          <tr><td><div class="empty"><Icon name="history" />{t("noActivity")}</div></td></tr>
         {/each}
       </tbody>
     </table>

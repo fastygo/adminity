@@ -211,6 +211,7 @@ func Resources(dataset string, raw json.RawMessage) ([]Resource, error) {
 					fd.Control, fd.Column = "belongsTo", "belongsTo"
 				}
 			}
+			inferPresentation(&fd, c.Fields)
 			r.Fields = append(r.Fields, fd)
 		}
 		markManaged(&r)
@@ -272,6 +273,36 @@ func markManaged(r *Resource) {
 		switch r.Fields[i].Name {
 		case "stage", "status", "pipeline":
 			r.Fields[i].Readonly = true
+		}
+	}
+}
+
+// inferPresentation refines controls for CRM presets that store dates, categories and
+// amounts as plain strings or numbers: *At strings become datetime, category names become
+// badges, and "amount" becomes money when the collection also has a currency field.
+func inferPresentation(fd *Field, siblings []entity.Field) {
+	if fd.Target != "" {
+		return
+	}
+	if fd.Type == "datetime" || fd.Type == "timestamp" {
+		fd.Column = "datetime"
+		return
+	}
+	if fd.Type == "string" && strings.HasSuffix(fd.Name, "At") && len(fd.Name) > 2 {
+		fd.Control, fd.Column = "datetime", "datetime"
+		return
+	}
+	if fd.Type == "string" && len(fd.Options) == 0 {
+		switch fd.Name {
+		case "kind", "status", "stage", "pipeline", "state", "type":
+			fd.Column = "badge"
+		}
+	}
+	if fd.Name == "amount" && (fd.Type == "number" || fd.Type == "integer" || fd.Type == "decimal") {
+		for _, o := range siblings {
+			if o.Name == "currency" {
+				fd.Column = "money"
+			}
 		}
 	}
 }

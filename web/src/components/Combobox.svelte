@@ -21,15 +21,18 @@
   } = $props();
 
   let query = $state("");
+  let typing = $state(false);
   let open = $state(false);
   let activeIdx = $state(0);
 
   const selectedIds = $derived(mode === "multiple" ? (Array.isArray(value) ? value : []) : (typeof value === "string" && value ? [value] : []));
   const labelFor = (optId: string) => options.find((o) => o.id === optId)?.label ?? optId;
+  // Single mode shows the selected label as normal input text while the user is not typing.
+  const shown = $derived(mode === "single" && !typing && selectedIds[0] ? labelFor(selectedIds[0]) : query);
   const filtered = $derived(
     options.filter((o) => {
       if (mode === "multiple" && selectedIds.includes(o.id)) return false;
-      const q = query.trim().toLowerCase();
+      const q = typing ? query.trim().toLowerCase() : "";
       return !q || o.label.toLowerCase().includes(q) || o.id.toLowerCase().includes(q);
     }).slice(0, 50)
   );
@@ -40,7 +43,8 @@
       query = "";
     } else {
       onchange(opt.id);
-      query = opt.label;
+      query = "";
+      typing = false;
       open = false;
     }
   }
@@ -51,6 +55,7 @@
     } else {
       onchange("");
       query = "";
+      typing = false;
     }
   }
 
@@ -95,11 +100,10 @@
       aria-controls={id + "-list"}
       aria-invalid={invalid ? "true" : undefined}
       {disabled}
-      placeholder={mode === "single" && selectedIds[0] ? labelFor(selectedIds[0]) : ""}
-      bind:value={query}
+      value={shown}
       onfocus={() => { open = true; activeIdx = 0; }}
-      onblur={() => setTimeout(() => { open = false; }, 150)}
-      oninput={() => { open = true; activeIdx = 0; }}
+      onblur={() => setTimeout(() => { open = false; typing = false; query = ""; }, 150)}
+      oninput={(e) => { query = e.currentTarget.value; typing = true; open = true; activeIdx = 0; }}
       onkeydown={onkey}
     />
     {#if mode === "single" && selectedIds[0] && !disabled}

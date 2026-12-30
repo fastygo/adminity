@@ -13,6 +13,20 @@
     if (typeof x === "object") return JSON.stringify(x);
     return String(x);
   }
+  function money(n: number): string {
+    const amount = field.type === "money" ? n / 100 : n;
+    const cur = typeof row.data.currency === "string" && /^[A-Z]{3}$/.test(row.data.currency) ? row.data.currency : "";
+    if (cur) {
+      try { return amount.toLocaleString(app.locale, { style: "currency", currency: cur }); } catch {}
+    }
+    return amount.toLocaleString(app.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtDate(x: string, withTime: boolean): string {
+    // Plain YYYY-MM-DD dates are parsed as local dates to avoid a timezone day shift.
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(x) ? new Date(x + "T00:00:00") : new Date(x);
+    if (Number.isNaN(d.getTime())) return x;
+    return withTime ? d.toLocaleString(app.locale, { dateStyle: "short", timeStyle: "short" }) : d.toLocaleDateString(app.locale);
+  }
   const tone = (x: unknown) => {
     const s = String(x).toLowerCase();
     if (["won", "done", "paid", "active", "published", "closed", "resolved"].includes(s)) return "positive";
@@ -30,11 +44,13 @@
 {:else if field.column === "manyToMany"}
   {fmt(label ?? v)}
 {:else if field.column === "money"}
-  {typeof v === "number" ? (field.type === "money" ? v / 100 : v).toLocaleString(app.locale, { minimumFractionDigits: 2 }) : fmt(v)}
+  {typeof v === "number" ? money(v) : fmt(v)}
 {:else if field.column === "number"}
   {typeof v === "number" ? v.toLocaleString(app.locale) : fmt(v)}
 {:else if field.column === "date"}
-  {v ? new Date(String(v)).toLocaleDateString(app.locale) : t("none")}
+  {v ? fmtDate(String(v), false) : t("none")}
+{:else if field.column === "datetime"}
+  {v ? fmtDate(String(v), true) : t("none")}
 {:else if typeof v === "boolean"}
   {v ? t("yes") : t("no")}
 {:else}

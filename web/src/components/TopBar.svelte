@@ -6,7 +6,7 @@
   import { applyTheme, getTheme, type Theme } from "../lib/prefs";
 
   type Notif = { id: number; title: string; body?: string; url?: string; read: boolean; createdAt: string };
-  let { onmenu, onsearch }: { onmenu: () => void; onsearch: () => void } = $props();
+  let { onmenu, onsearch, menuOpen = false }: { onmenu: () => void; onsearch: () => void; menuOpen?: boolean } = $props();
   let open = $state(false);
   let notifOpen = $state(false);
   let notifs = $state<Notif[]>([]);
@@ -53,14 +53,14 @@
 }} />
 
 <header class="topbar">
-  <button class="icon ghost only-mobile" aria-label={t("menu")} onclick={onmenu}><Icon name="list" /></button>
+  <button class="icon ghost only-mobile" aria-label={t("menu")} aria-expanded={menuOpen} aria-controls="nav-sheet" onclick={onmenu}><Icon name="list" /></button>
   <button class="ghost" onclick={onsearch} aria-label={t("search")}>
     <Icon name="search" /><span class="only-desktop muted">{t("searchAll")}</span>
   </button>
   <div class="spacer"></div>
   <div class="menu notif-menu">
     <button class="icon ghost" aria-label={t("notifications")} aria-haspopup="menu" aria-expanded={notifOpen} onclick={() => { notifOpen = !notifOpen; if (notifOpen) loadNotifs(); }}>
-      <Icon name="bell" />{#if unread > 0}<span class="badge" style="min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px">{unread}</span>{/if}
+      <Icon name="bell" />{#if unread > 0}<span class="badge notif-badge">{unread}</span>{/if}
     </button>
     {#if notifOpen}
       <div class="menu-list" role="menu" style="min-width: 280px; max-height: 360px; overflow: auto">

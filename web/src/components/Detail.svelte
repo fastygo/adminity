@@ -51,7 +51,7 @@
       toast(e instanceof Error ? e.message : String(e), true);
     }
   }
-  const title = $derived(record && resource ? (record.data[resource.titleField] ?? record.id) : "");
+  const title = $derived(record && resource ? (record.data[resource.titleField + "__label"] ?? record.data[resource.titleField] ?? record.id) : "");
 </script>
 
 {#if error}
@@ -99,7 +99,7 @@
             {#each rel.records as row}
               <tr>
                 {#each rel.resource.fields.slice(0, 5) as f, i}
-                  <td>{#if i === 0}<a href={href("/r/" + rel.resource.dataset + "/" + rel.resource.collection + "/" + row.id)}><strong>{row.data[f.name] ?? row.id}</strong></a>{:else}<Cell {row} field={f} dataset={rel.resource.dataset} />{/if}</td>
+                  <td>{#if i === 0}<a href={href("/r/" + rel.resource.dataset + "/" + rel.resource.collection + "/" + row.id)}><strong>{row.data[f.name + "__label"] ?? row.data[f.name] ?? row.id}</strong></a>{:else}<Cell {row} field={f} dataset={rel.resource.dataset} />{/if}</td>
                 {/each}
               </tr>
             {/each}

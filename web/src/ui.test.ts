@@ -102,3 +102,13 @@ describe("Combobox", () => {
     expect(latest).toEqual(["c1"]);
   });
 });
+
+
+describe("visual acceptance fixes", () => {
+  it("shows the selected combobox label as input text", () => {
+    const { getByRole } = render(Combobox, {
+      props: { id: "rel-single", mode: "single", value: "c1", options: [{ id: "c1", label: "Anna Petrova" }], onchange: () => {} },
+    });
+    expect((getByRole("combobox") as HTMLInputElement).value).toBe("Anna Petrova");
+  });
+});

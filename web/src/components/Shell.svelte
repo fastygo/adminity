@@ -11,6 +11,20 @@
   let { children }: { children: Snippet } = $props();
   let sheet = $state<HTMLDialogElement | null>(null);
   let palette = $state(false);
+  let menuOpen = $state(false);
+
+  function openMenu() {
+    sheet?.showModal();
+    menuOpen = true;
+  }
+  $effect(() => {
+    const mq = matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (mq.matches && sheet?.open) sheet.close();
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  });
 
   function onkey(e: KeyboardEvent) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -35,12 +49,12 @@
         <button class="sm" onclick={leave}>{t("leaveImpersonation")}</button>
       </div>
     {/if}
-    <TopBar onmenu={() => sheet?.showModal()} onsearch={() => (palette = true)} />
+    <TopBar onmenu={openMenu} menuOpen={menuOpen} onsearch={() => (palette = true)} />
     <main class="content">{@render children()}</main>
   </div>
 </div>
 
-<dialog class="sheet" bind:this={sheet} aria-label={t("menu")} onclick={(e) => { if (e.target === sheet) sheet?.close(); }}>
+<dialog class="sheet" id="nav-sheet" bind:this={sheet} aria-label={t("menu")} onclose={() => (menuOpen = false)} onclick={(e) => { if (e.target === sheet) sheet?.close(); }}>
   <div class="row" style="justify-content: flex-end">
     <button class="icon ghost" aria-label={t("close")} onclick={() => sheet?.close()}><Icon name="close" /></button>
   </div>
