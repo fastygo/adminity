@@ -15,7 +15,7 @@ Findings below are from fastygo/adminity f2d62e2, fastygo/server 10a6126, fastyg
 
 | Axis | Values | Selected by |
 | --- | --- | --- |
-| Domain module | `crm` (CRM/cabinet, fastygo/crm) or `cms` (content, fastygo/cms) | Go build tags |
+| Domain module | `crm` (CRM/cabinet, fastygo/crm) or `cms` (content, fastygo/cms); later scenario modules use the same contract | Go build tags |
 | UI runtime | `svelte` or `html` (Go `html/template`) | Go build tags |
 | Database | SQLite or PostgreSQL | `ADMINITY_DSN` at startup |
 
@@ -57,6 +57,30 @@ configuration for all axes would put every module and both UIs into every binary
   `panel.db`, preserving tenant columns. Uploads and backups are stored through one storage adapter.
 - **Styling:** one generated stylesheet, the same tokens, fonts and Iconoir icons for both runtimes.
 
+## Core vs modules
+
+Adminity is a flexible admin constructor for PIM, CRM, CMS, Panel, Dashboard and Metrics. It keeps 1:1 feature parity
+with Tungsten and preserves the UI8Kit and Entity v3 contracts.
+
+- **Core** is domain-agnostic and carries Tungsten parity: lists, forms, RBAC, tenancy, trash, import/export, media,
+  notifications, plugins, MCP, saved views and custom dashboards. The core works with any Entity v3 schema and contains
+  no CRM-, CMS- or other domain-specific rules.
+- **Modules** define scenarios. Each module consists of Entity v3 schemas, workflows and screen specifications, described
+  by a module manifest that declares its name, version, default dataset, schemas, actions, required permissions,
+  navigation and screen specs.
+- **Placement rule:** a feature that every scenario needs goes into the core and into `docs/parity-tungsten.md`.
+  A domain-specific feature goes into a module. When a module feature becomes necessary for every scenario, move it
+  into the core as a generic feature.
+
+CRM is the first module extracted from the current core code (audit #9); CMS follows with the same contract.
+Dashboard and Metrics need a generic aggregation API, used by custom dashboards.
+Whether PIM product variants and attribute sets can be expressed with the current Entity v3 schema is unverified [?];
+check this before promising a PIM module.
+
+Shared component design specs live in `packages/specs/design/components/`. Design specs used only by one module live in
+`packages/specs/design/modules/<name>/`. Both locations use the same design-component schema, and both belong to
+Figma Designer.
+
 ## Databases
 
 Current support in fastygo/server `pkg/store/factory`: memory, SQLite (`modernc.org/sqlite`), PostgreSQL (`pgx`) and
@@ -96,15 +120,20 @@ CMS actions are publish, unpublish, transition, rollback, slug.rename, routes.re
 
 The CMS module needs four components:
 
-- **RichText**, sourced from ui8kit/editory.
-- **Media library** (grid and file picker), sourced from ui8kit/editory.
-- **Taxonomy tree**, derived from the current Entity v3 schema.
+- **RichText**, sourced from ui8kit/editory. When EditorY is embedded, theme it with Adminity's tokens, Iconoir icons
+  and the 8+4 scale, replacing its Tabler icons, Istok Web font, 18/1.8 body text and off-grid 3px/28px values.
+- **Media library** (grid and file picker), built on Adminity's own Media screen (`web/src/components/Media.svelte`) and
+  the Entity v3 `media` collection. EditorY has no media library or file picker; it inserts images by URL.
+  The picker passes the selected file's URL and alt text into EditorY's image dialog.
+- **Taxonomy tree**, derived from the current Entity v3 schema. The hierarchy uses `parent` (a self-reference) and
+  `position`. The server must reject cycles, including self-parenting and indirect cycles, on create, update, import
+  and restore, with tests for each write path.
 - **Preview** of the current draft, rendered with sanitized content in an authenticated, non-cached page.
 
-Figma Designer has started the design files for these components in f2d62e2.
+Figma Designer has started the design files for these components in f2d62e2 and aligned them in a9694a7.
 
-Describe RichText and the media library in the shared spec format in `packages/specs/` and bind them to Adminity's API.
-Fields, relations and taxonomies are derived from the current Entity v3 schema, not copied from a source component library.
+Describe these components in the shared spec format in `packages/specs/` and bind them to Adminity's API.
+Fields, relations and taxonomies are derived from the current Entity v3 schema.
 Figma Designer owns their `packages/specs/design/` files.
 
 ## Runtimes
@@ -201,8 +230,8 @@ mark missing profiles as passing.
 | --- | --- |
 | fastygo/server | No required change for the databases and no encryption work now. Optionally expose reusable metadata connection/dialect helpers if `sqlstore.Rebind` is not enough. Add PostgreSQL integration coverage if new shared storage is added. Existing `pkg/mcp` JSON-RPC handler can be mounted by Adminity with the panel's principal. |
 | fastygo/crm | Optionally publish a declarative description of managed fields and workflow inputs. The workflows themselves can already be called through `ExecuteAction`; Adminity can describe them in its own resource specs first. |
-| fastygo/cms | Mounting needs no change. Add a taxonomy collection and field links to the standard site preset, and optionally a read action for draft previews and declarative managed-field metadata. Add PostgreSQL module tests. |
-| ui8kit/editory, codegen-x/ui8kit | Source only. Convert RichText and media from ui8kit/editory into Adminity specs; base `tools/compose` on `codegen-x/ui8kit:packages/compose-gen`. No upstream change is required. |
+| fastygo/cms | Mounting needs no change. Add an Entity v3 taxonomy collection with a self-referencing `parent` and `position`, reject cycles on the server, add field links to the standard site preset, and optionally a read action for draft previews and declarative managed-field metadata. Add PostgreSQL module tests. |
+| ui8kit/editory, codegen-x/ui8kit | Source only. Convert only RichText from ui8kit/editory into Adminity specs and apply Adminity's theme; base `tools/compose` on `codegen-x/ui8kit:packages/compose-gen`. No upstream change is required. |
 
 ## Future options (not planned now)
 
