@@ -10,7 +10,7 @@ import (
 )
 
 // Operations a role can be granted on a resource.
-var Operations = []string{"read", "create", "update", "delete", "restore", "forceDelete", "export"}
+var Operations = []string{"read", "create", "update", "delete", "restore", "forceDelete", "export", "pii"}
 
 var roleName = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,40}$`)
 

@@ -16,7 +16,9 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
+	"os"
 	"path"
 	"strings"
 	"sync"
@@ -46,6 +48,8 @@ type Config struct {
 	DataDir string
 	// Datasets limits the panel to these datasets; empty means every dataset.
 	Datasets []string
+	// Tenancy enables multi-tenancy (workspace switching and strict isolation).
+	Tenancy *Tenancy
 	// Plugins enabled by name; nil enables every built-in plugin.
 	Plugins []string
 	// ExternalPlugins registers additional host plugins.
@@ -110,7 +114,12 @@ func (p *Panel) api(pattern string, h func(w http.ResponseWriter, r *http.Reques
 			writeErr(w, http.StatusForbidden, "csrf", "Missing or invalid CSRF token.")
 			return
 		}
-		h(w, r, s)
+		ctx, status, code, msg := p.resolveTenant(r, s)
+		if status != 0 {
+			writeErr(w, status, code, msg)
+			return
+		}
+		h(w, r.WithContext(ctx), s)
 	})
 }
 
@@ -123,6 +132,7 @@ func (p *Panel) routes() {
 	m.HandleFunc("GET "+base+"/api/auth/options", p.handleAuthOptions)
 
 	p.api("GET "+base+"/api/meta", p.handleMeta)
+	p.api("POST "+base+"/api/tenant", p.handleSwitchTenant)
 	p.api("GET "+base+"/api/resources/{dataset}/{collection}/records", p.handleList)
 	p.api("POST "+base+"/api/resources/{dataset}/{collection}/records", p.handleCreate)
 	p.api("GET "+base+"/api/resources/{dataset}/{collection}/records/{id}", p.handleGet)
@@ -201,7 +211,7 @@ func writeErr(w http.ResponseWriter, status int, code, msg string) {
 // coreErr maps core errors to HTTP responses.
 func coreErr(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, domain.ErrNotFound):
+	case errors.Is(err, domain.ErrNotFound) || errors.Is(err, meta.ErrNotFound) || errors.Is(err, os.ErrNotExist):
 		writeErr(w, http.StatusNotFound, "not_found", "Not found.")
 	case errors.Is(err, domain.ErrValidation):
 		writeErr(w, http.StatusUnprocessableEntity, "validation", strings.TrimPrefix(err.Error(), domain.ErrValidation.Error()+": "))
@@ -219,10 +229,79 @@ func decode(r *http.Request, v any) error {
 	return dec.Decode(v)
 }
 
-// principal is the core principal for a panel session. The panel has already checked the role matrix;
-// the core sees an admin principal scoped by dataset grants.
-func (p *Panel) principal(s meta.Session) domain.Principal {
-	return domain.OfflinePrincipal{}
+// principal builds a real dataset-scoped core principal for the signed-in session.
+// Dataset access is narrowed to Config.Datasets and the active tenant's Datasets;
+// PII access requires the role to hold the "pii" (or "*") grant.
+func (p *Panel) principal(ctx context.Context, s meta.Session) domain.Principal {
+	id := s.UserID
+	if id == "" {
+		id = s.Username
+	}
+	if id == "" {
+		id = "panel"
+	}
+	role := domain.RoleRead
+	pii := false
+	if s.Role == "admin" {
+		role = domain.RoleAdmin
+		pii = true
+	} else if r, ok := p.role(ctx, s.Role); ok {
+		for _, ops := range r.Grants {
+			for _, op := range ops {
+				switch op {
+				case "*":
+					role = domain.RoleWrite
+					pii = true
+				case "pii":
+					pii = true
+				case "create", "update", "delete", "restore", "forceDelete":
+					if role == domain.RoleRead {
+						role = domain.RoleWrite
+					}
+				}
+			}
+		}
+	}
+	datasets := p.allowedDatasets(ctx)
+	if datasets != nil && len(datasets) == 0 {
+		return domain.NewTokenPrincipal(id)
+	}
+	var grants []domain.Grant
+	if datasets == nil {
+		grants = []domain.Grant{{Dataset: domain.AllDatasets, Role: role, PII: pii}}
+	} else {
+		grants = make([]domain.Grant, 0, len(datasets))
+		for _, ds := range datasets {
+			grants = append(grants, domain.Grant{Dataset: ds, Role: role, PII: pii})
+		}
+	}
+	sp, err := domain.NewScopedPrincipal(id, grants...)
+	if err != nil {
+		return domain.NewTokenPrincipal(id)
+	}
+	return sp
+}
+
+// allowedDatasets returns the effective dataset list for ctx, or nil when unrestricted.
+func (p *Panel) allowedDatasets(ctx context.Context) []string {
+	var base []string
+	if len(p.cfg.Datasets) > 0 {
+		base = append(base, p.cfg.Datasets...)
+	}
+	if sc := tenantOf(ctx); sc != nil && len(sc.current.Datasets) > 0 {
+		if base == nil {
+			base = append([]string{}, sc.current.Datasets...)
+		} else {
+			inter := []string{}
+			for _, d := range sc.current.Datasets {
+				if contains(base, d) {
+					inter = append(inter, d)
+				}
+			}
+			base = inter
+		}
+	}
+	return base
 }
 
 func (p *Panel) session(r *http.Request) (meta.Session, bool) {
@@ -231,7 +310,13 @@ func (p *Panel) session(r *http.Request) (meta.Session, bool) {
 		return meta.Session{}, false
 	}
 	s, err := p.meta.Session(r.Context(), hashToken(c.Value))
-	return s, err == nil
+	if err != nil {
+		return meta.Session{}, false
+	}
+	if assigned, err := p.meta.UserRole(r.Context(), s.Username); err == nil && assigned != "" {
+		s.Role = assigned
+	}
+	return s, true
 }
 
 func (p *Panel) handleAuthOptions(w http.ResponseWriter, r *http.Request) {
@@ -272,6 +357,9 @@ func (p *Panel) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ip := r.RemoteAddr
+	if host, _, err := net.SplitHostPort(ip); err == nil && host != "" {
+		ip = host
+	}
 	if p.tooManyAttempts(ip) {
 		writeErr(w, http.StatusTooManyRequests, "rate_limited", "Too many attempts. Wait a minute.")
 		return
@@ -317,16 +405,25 @@ func (p *Panel) handleMe(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
 		return
 	}
-	writeJSON(w, http.StatusOK, p.me(r.Context(), s))
+	ctx, status, code, msg := p.resolveTenant(r, s)
+	if status != 0 {
+		writeErr(w, status, code, msg)
+		return
+	}
+	writeJSON(w, http.StatusOK, p.me(ctx, s))
 }
 
 func (p *Panel) me(ctx context.Context, s meta.Session) map[string]any {
-	return map[string]any{
+	out := map[string]any{
 		"user":         map[string]string{"id": s.UserID, "username": s.Username, "name": s.Name, "role": s.Role},
 		"csrf":         s.CSRF,
 		"impersonator": s.Impersonator,
 		"can":          p.grantsFor(ctx, s.Role),
 	}
+	if tp := p.tenancyPayload(ctx); tp != nil {
+		out["tenancy"] = tp
+	}
+	return out
 }
 
 // resources lists every resource the panel knows, derived from dataset schemas.
@@ -337,7 +434,7 @@ func (p *Panel) resources(ctx context.Context) ([]schema.Resource, error) {
 	}
 	var out []schema.Resource
 	for _, d := range ds {
-		if len(p.cfg.Datasets) > 0 && !contains(p.cfg.Datasets, d.ID) {
+		if !p.datasetAllowed(ctx, d.ID) {
 			continue
 		}
 		if len(d.EntityModel) == 0 {
@@ -347,7 +444,9 @@ func (p *Panel) resources(ctx context.Context) ([]schema.Resource, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, rs...)
+		for _, res := range rs {
+			out = append(out, applyTenantField(ctx, res))
+		}
 	}
 	return out, nil
 }
@@ -386,8 +485,8 @@ func (p *Panel) handleMeta(w http.ResponseWriter, r *http.Request, s meta.Sessio
 			visible = append(visible, res)
 		}
 	}
-	counts, _ := p.meta.TrashCounts(r.Context())
-	writeJSON(w, http.StatusOK, map[string]any{
+	counts, _ := p.meta.TrashCounts(r.Context(), activeTenantID(r.Context()))
+	resp := map[string]any{
 		"brand":     p.cfg.Brand,
 		"path":      p.cfg.Path,
 		"dev":       p.cfg.Dev,
@@ -395,7 +494,11 @@ func (p *Panel) handleMeta(w http.ResponseWriter, r *http.Request, s meta.Sessio
 		"plugins":   p.pluginList(r.Context(), s),
 		"trash":     counts,
 		"me":        p.me(r.Context(), s),
-	})
+	}
+	if tp := p.tenancyPayload(r.Context()); tp != nil {
+		resp["tenancy"] = tp
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func (p *Panel) serveUI(w http.ResponseWriter, r *http.Request) {

@@ -40,6 +40,8 @@ type Resource struct {
 	TabField   string  `json:"tabField,omitempty"`
 	Fields     []Field `json:"fields"`
 	Readonly   bool    `json:"readonly,omitempty"`
+	// TenantField is set by the panel when Tenancy.Column splits this resource.
+	TenantField string `json:"-"`
 }
 
 // Key is "dataset/collection".

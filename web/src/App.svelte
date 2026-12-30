@@ -39,6 +39,7 @@
   <Login />
 {:else}
   <Shell>
+    {#key app.tenantSeq}
     {#if parts.length === 0}
       <Dashboard />
     {:else if parts[0] === "r" && parts.length >= 3}
@@ -64,5 +65,6 @@
     {:else}
       <div class="card empty">{t("empty")}</div>
     {/if}
+    {/key}
   </Shell>
 {/if}

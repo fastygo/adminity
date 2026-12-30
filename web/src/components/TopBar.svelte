@@ -26,7 +26,7 @@
       unread = out.unread ?? 0;
     } catch {}
   }
-  $effect(() => { if (app.me) loadNotifs(); });
+  $effect(() => { void app.tenantSeq; if (app.me) loadNotifs(); });
 
   async function markAllRead() {
     await api("/notifications/read-all", { method: "POST" }).catch(() => {});

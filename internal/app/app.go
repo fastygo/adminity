@@ -110,10 +110,22 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		return nil, err
 	}
 	rt.Svc.RequireMounts()
-	rt.Panel = panel.New(rt.Svc, rt.Meta, panel.Config{
+	cfg := panel.Config{
 		Path: env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
 		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
-	})
+	}
+	if dev && env("ADMINITY_DEMO", "1") == "1" {
+		cfg.Tenancy = &panel.Tenancy{
+			Label: "Workspace",
+			Of: func(_ context.Context, _ meta.Session) []panel.Tenant {
+				return []panel.Tenant{
+					{ID: meta.DefaultTenant, Name: "Acme HQ", Datasets: []string{"sales"}},
+					{ID: "acme-eu", Name: "Acme Europe", Datasets: []string{"sales_eu"}},
+				}
+			},
+		}
+	}
+	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
 	if err := rt.Panel.SeedRoles(ctx); err != nil {
 		rt.Close()
 		return nil, err
@@ -137,7 +149,7 @@ func SeedDemo(ctx context.Context, svc *service.CoreService) error {
 	for _, d := range existing {
 		have[d.ID] = true
 	}
-	for _, p := range []preset{{"sales", sales.EntityModel()}} {
+	for _, p := range []preset{{"sales", sales.EntityModel()}, {"sales_eu", sales.EntityModel()}} {
 		if !have[p.id] {
 			if _, err := svc.CreateDataset(ctx, admin, domain.Dataset{ID: p.id, Name: p.id, EntityModel: p.model}); err != nil {
 				return err
@@ -147,7 +159,10 @@ func SeedDemo(ctx context.Context, svc *service.CoreService) error {
 			return err
 		}
 	}
-	return seedSales(ctx, svc)
+	if err := seedSales(ctx, svc); err != nil {
+		return err
+	}
+	return seedSalesEU(ctx, svc)
 }
 
 // Options returns the Laravel Go application options.

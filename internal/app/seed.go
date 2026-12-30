@@ -63,3 +63,37 @@ func seedSales(ctx context.Context, svc *service.CoreService) error {
 	}
 	return nil
 }
+
+// seedSalesEU adds sample CRM records for the second demo tenant ("Acme Europe") once.
+func seedSalesEU(ctx context.Context, svc *service.CoreService) error {
+	admin := domain.OfflinePrincipal{}
+	existing, err := svc.ListRecords(ctx, admin, "sales_eu", "contacts")
+	if err != nil || len(existing) > 0 {
+		return err
+	}
+	contacts := []map[string]any{
+		{"name": "Sofia Lindqvist", "email": "sofia@nordic.example", "phone": "+46 70 000 0001", "company": "Nordic Cloud"},
+		{"name": "Lukas Weber", "email": "lukas@alpine.example", "phone": "+41 44 000 0002", "company": "Alpine Systems"},
+		{"name": "Claire Moreau", "email": "claire@lumiere.example", "phone": "+33 1 00 00 00 03", "company": "Lumiere Studio"},
+	}
+	ids := []string{}
+	for i, c := range contacts {
+		rec, err := svc.CreateRecord(ctx, admin, "sales_eu", "contacts", fmt.Sprintf("eu-contact-%02d", i+1), c)
+		if err != nil {
+			return err
+		}
+		ids = append(ids, rec.ID)
+	}
+	titles := []string{"Berlin office rollout", "GDPR compliance review", "Nordics enterprise license", "Zurich data sync"}
+	now := time.Now().UTC()
+	for i, t := range titles {
+		_, err := svc.CreateRecord(ctx, admin, "sales_eu", "deals", fmt.Sprintf("eu-deal-%02d", i+1), map[string]any{
+			"title": t, "pipeline": "default", "amount": float64(2400 * (i + 1)), "currency": "EUR",
+			"contactId": ids[i%len(ids)], "lastActivityAt": now.AddDate(0, 0, -i).Format(time.RFC3339),
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

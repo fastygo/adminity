@@ -101,7 +101,8 @@ func (p *Panel) handleImportCSV(w http.ResponseWriter, r *http.Request, s meta.S
 				delete(data, k)
 			}
 		}
-		created, err := p.svc.CreateRecord(r.Context(), p.principal(s), res.Dataset, res.Collection, rawID, data)
+		stampTenant(r.Context(), res, data)
+		created, err := p.svc.CreateRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, rawID, data)
 		if err != nil {
 			failed++
 			rowErrors = append(rowErrors, map[string]any{"row": rowNum, "error": err.Error()})
@@ -111,7 +112,7 @@ func (p *Panel) handleImportCSV(w http.ResponseWriter, r *http.Request, s meta.S
 		imported++
 	}
 	if imported > 0 {
-		_ = p.meta.AddNotification(r.Context(), s.Username,
+		_ = p.meta.AddNotification(r.Context(), activeTenantID(r.Context()), s.Username,
 			fmt.Sprintf("Imported %d %s", imported, res.Label),
 			fmt.Sprintf("%d imported, %d failed.", imported, failed),
 			"/r/"+res.Key())
@@ -253,7 +254,14 @@ func (p *Panel) handleViewsList(w http.ResponseWriter, r *http.Request, s meta.S
 		writeErr(w, http.StatusBadRequest, "bad_request", "resource is required.")
 		return
 	}
-	views, err := p.meta.ListViews(r.Context(), s.Username, resource)
+	if ds, col, ok := strings.Cut(resource, "/"); !ok {
+		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid resource.")
+		return
+	} else if _, err := p.resource(r.Context(), ds, col); err != nil {
+		coreErr(w, err)
+		return
+	}
+	views, err := p.meta.ListViews(r.Context(), activeTenantID(r.Context()), s.Username, resource)
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -275,10 +283,19 @@ func (p *Panel) handleViewCreate(w http.ResponseWriter, r *http.Request, s meta.
 		writeErr(w, http.StatusBadRequest, "bad_request", "resource and name are required.")
 		return
 	}
+	resKey := strings.TrimSpace(body.Resource)
+	if ds, col, ok := strings.Cut(resKey, "/"); !ok {
+		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid resource.")
+		return
+	} else if _, err := p.resource(r.Context(), ds, col); err != nil {
+		coreErr(w, err)
+		return
+	}
 	v := meta.SavedView{
 		ID:       randomToken(8),
+		TenantID: activeTenantID(r.Context()),
 		UserID:   s.Username,
-		Resource: strings.TrimSpace(body.Resource),
+		Resource: resKey,
 		Name:     strings.TrimSpace(body.Name),
 		Query:    strings.TrimPrefix(strings.TrimSpace(body.Query), "?"),
 		Shared:   body.Shared,
@@ -291,7 +308,7 @@ func (p *Panel) handleViewCreate(w http.ResponseWriter, r *http.Request, s meta.
 }
 
 func (p *Panel) handleViewDelete(w http.ResponseWriter, r *http.Request, s meta.Session) {
-	if err := p.meta.DeleteView(r.Context(), r.PathValue("id"), s.Username); err != nil {
+	if err := p.meta.DeleteView(r.Context(), activeTenantID(r.Context()), r.PathValue("id"), s.Username); err != nil {
 		coreErr(w, err)
 		return
 	}
@@ -299,7 +316,11 @@ func (p *Panel) handleViewDelete(w http.ResponseWriter, r *http.Request, s meta.
 }
 
 func (p *Panel) handleUploadsList(w http.ResponseWriter, r *http.Request, s meta.Session) {
-	items, err := p.meta.ListUploads(r.Context())
+	if !p.can(r.Context(), s.Role, "media", "read") {
+		writeErr(w, http.StatusForbidden, "forbidden", "Role cannot list files.")
+		return
+	}
+	items, err := p.meta.ListUploads(r.Context(), activeTenantID(r.Context()))
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -316,17 +337,26 @@ func (p *Panel) handleUploadsList(w http.ResponseWriter, r *http.Request, s meta
 }
 
 func (p *Panel) handleUploadDelete(w http.ResponseWriter, r *http.Request, s meta.Session) {
+	if !p.can(r.Context(), s.Role, "media", "delete") {
+		writeErr(w, http.StatusForbidden, "forbidden", "Role cannot delete files.")
+		return
+	}
 	digest := r.PathValue("digest")
 	if len(digest) != 64 || strings.Trim(digest, "0123456789abcdef") != "" {
 		writeErr(w, http.StatusNotFound, "not_found", "File not found.")
 		return
 	}
-	_ = p.meta.DeleteUploadMeta(r.Context(), digest)
-	if p.cfg.DataDir != "" {
-		_ = os.Remove(filepath.Join(p.cfg.DataDir, "uploads", digest))
+	if err := p.meta.DeleteUploadMeta(r.Context(), activeTenantID(r.Context()), digest); err != nil {
+		coreErr(w, err)
+		return
 	}
-	p.mu.Lock()
-	delete(p.backups, "upload:"+digest)
-	p.mu.Unlock()
+	if refs, err := p.meta.UploadRefCount(r.Context(), digest); err == nil && refs == 0 {
+		if p.cfg.DataDir != "" {
+			_ = os.Remove(filepath.Join(p.cfg.DataDir, "uploads", digest))
+		}
+		p.mu.Lock()
+		delete(p.backups, "upload:"+digest)
+		p.mu.Unlock()
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

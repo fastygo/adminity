@@ -41,9 +41,15 @@ func (p *Panel) handleDashboard(w http.ResponseWriter, r *http.Request, s meta.S
 		if !p.can(ctx, s.Role, res.Key(), "read") {
 			continue
 		}
-		recs, err := p.svc.ListRecords(ctx, p.principal(s), res.Dataset, res.Collection)
+		allRecs, err := p.svc.ListRecords(ctx, p.principal(ctx, s), res.Dataset, res.Collection)
 		if err != nil {
 			continue
+		}
+		recs := make([]domain.Record, 0, len(allRecs))
+		for _, rec := range allRecs {
+			if recordInTenant(ctx, res, rec.Data) {
+				recs = append(recs, rec)
+			}
 		}
 		stat := map[string]any{"resource": res, "count": len(recs)}
 		for _, f := range res.Fields {
@@ -91,11 +97,16 @@ func (p *Panel) handleDashboard(w http.ResponseWriter, r *http.Request, s meta.S
 			breakdown = append(breakdown, map[string]any{"resource": res, "field": res.TabField, "items": items})
 		}
 	}
-	activity, _ := p.meta.RecentActivity(ctx, 8)
+	activity, _ := p.meta.RecentActivity(ctx, activeTenantID(ctx), 8)
+	activity = p.filterActivity(ctx, s, activity)
 	writeJSON(w, http.StatusOK, map[string]any{"stats": stats, "labels": labels, "series": series, "breakdown": breakdown, "activity": activity})
 }
 
 func (p *Panel) handleUpload(w http.ResponseWriter, r *http.Request, s meta.Session) {
+	if !p.can(r.Context(), s.Role, "media", "create") {
+		writeErr(w, http.StatusForbidden, "forbidden", "Role cannot upload files.")
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
 	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		writeErr(w, http.StatusRequestEntityTooLarge, "too_large", "Files are limited to 10 MB.")
@@ -124,14 +135,23 @@ func (p *Panel) handleUpload(w http.ResponseWriter, r *http.Request, s meta.Sess
 		return
 	}
 	_ = p.meta.PutUploadMeta(r.Context(), meta.UploadMeta{
-		Digest: digest, Name: filepath.Base(hdr.Filename), MIME: up.MIME,
+		TenantID: activeTenantID(r.Context()), Digest: digest, Name: filepath.Base(hdr.Filename), MIME: up.MIME,
 		Image: up.Image, Size: len(data), UploadedBy: actor(s),
 	})
 	writeJSON(w, http.StatusCreated, map[string]any{"digest": digest, "mime": up.MIME, "image": up.Image, "name": filepath.Base(hdr.Filename), "size": len(data), "url": p.cfg.Path + "/api/uploads/" + digest})
 }
 
 func (p *Panel) handleUploadGet(w http.ResponseWriter, r *http.Request, s meta.Session) {
-	data, err := p.getUpload(r.PathValue("digest"))
+	if !p.can(r.Context(), s.Role, "media", "read") {
+		writeErr(w, http.StatusForbidden, "forbidden", "Role cannot read files.")
+		return
+	}
+	digest := r.PathValue("digest")
+	if ok, err := p.meta.HasUpload(r.Context(), activeTenantID(r.Context()), digest); err != nil || !ok {
+		writeErr(w, http.StatusNotFound, "not_found", "File not found.")
+		return
+	}
+	data, err := p.getUpload(digest)
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -211,7 +231,10 @@ func (p *Panel) registerPluginRoutes(base string) {
 		ds, _ := p.svc.ListDatasets(r.Context(), domain.OfflinePrincipal{})
 		dead := []domain.Job{}
 		for _, d := range ds {
-			jobs, err := p.svc.DeadJobs(r.Context(), p.principal(s), d.ID)
+			if !p.datasetAllowed(r.Context(), d.ID) {
+				continue
+			}
+			jobs, err := p.svc.DeadJobs(r.Context(), p.principal(r.Context(), s), d.ID)
 			if err == nil {
 				dead = append(dead, jobs...)
 			}
@@ -226,7 +249,11 @@ func (p *Panel) registerPluginRoutes(base string) {
 		if !p.pluginGuard(w, r, s, "queue") {
 			return
 		}
-		if err := p.svc.RetryDeadJob(r.Context(), p.principal(s), r.PathValue("dataset"), r.PathValue("id")); err != nil {
+		if !p.datasetAllowed(r.Context(), r.PathValue("dataset")) {
+			writeErr(w, http.StatusNotFound, "not_found", "Dataset not found.")
+			return
+		}
+		if err := p.svc.RetryDeadJob(r.Context(), p.principal(r.Context(), s), r.PathValue("dataset"), r.PathValue("id")); err != nil {
 			coreErr(w, err)
 			return
 		}
@@ -283,7 +310,7 @@ func (p *Panel) registerPluginRoutes(base string) {
 			return
 		}
 		_ = p.meta.PruneLogs(r.Context(), 14*24*time.Hour)
-		items, err := p.meta.Logs(r.Context(), r.URL.Query().Get("level"), r.URL.Query().Get("q"), 200)
+		items, err := p.meta.Logs(r.Context(), activeTenantID(r.Context()), r.URL.Query().Get("level"), r.URL.Query().Get("q"), 200)
 		if err != nil {
 			coreErr(w, err)
 			return
@@ -294,7 +321,7 @@ func (p *Panel) registerPluginRoutes(base string) {
 		if !p.pluginGuard(w, r, s, "backups") {
 			return
 		}
-		items, err := p.meta.Backups(r.Context())
+		items, err := p.meta.Backups(r.Context(), activeTenantID(r.Context()))
 		if err != nil {
 			coreErr(w, err)
 			return
@@ -317,6 +344,10 @@ func (p *Panel) registerPluginRoutes(base string) {
 			return
 		}
 		name := filepath.Base(r.PathValue("name"))
+		if ok, err := p.meta.HasBackup(r.Context(), activeTenantID(r.Context()), name); err != nil || !ok {
+			writeErr(w, http.StatusNotFound, "not_found", "Backup not found.")
+			return
+		}
 		data, err := p.backupData(name)
 		if err != nil {
 			writeErr(w, http.StatusNotFound, "not_found", "Backup not found.")
@@ -331,13 +362,16 @@ func (p *Panel) registerPluginRoutes(base string) {
 			return
 		}
 		name := filepath.Base(r.PathValue("name"))
+		if err := p.meta.DeleteBackup(r.Context(), activeTenantID(r.Context()), name); err != nil {
+			coreErr(w, err)
+			return
+		}
 		p.mu.Lock()
 		delete(p.backups, name)
 		p.mu.Unlock()
 		if p.cfg.DataDir != "" {
 			_ = os.Remove(filepath.Join(p.cfg.DataDir, "backups", name))
 		}
-		_ = p.meta.DeleteBackup(r.Context(), name)
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 	p.api("GET "+b+"impersonate", func(w http.ResponseWriter, r *http.Request, s meta.Session) {
@@ -424,11 +458,14 @@ func (p *Panel) registerPluginRoutes(base string) {
 			if f := r.URL.Query().Get("field"); f != "" && contains(dateFields, f) {
 				field = f
 			}
-			recs, err := p.svc.ListRecords(r.Context(), p.principal(s), res.Dataset, res.Collection)
+			recs, err := p.svc.ListRecords(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection)
 			if err != nil {
 				continue
 			}
 			for _, rec := range recs {
+				if !recordInTenant(r.Context(), res, rec.Data) {
+					continue
+				}
 				v := str(rec.Data[field])
 				if v == "" && (field == "createdAt") {
 					v = rec.CreatedAt.Format(time.RFC3339)
@@ -465,14 +502,45 @@ func (p *Panel) registerPluginRoutes(base string) {
 	})
 }
 
-// CreateBackup exports every dataset snapshot into one JSON file and keeps the newest seven.
+// CreateBackup exports the active tenant's dataset snapshots into one JSON file and keeps the newest seven per tenant.
 func (p *Panel) CreateBackup(ctx context.Context, kind string) (meta.Backup, error) {
+	tid := activeTenantID(ctx)
 	ds, err := p.svc.ListDatasets(ctx, domain.OfflinePrincipal{})
 	if err != nil {
 		return meta.Backup{}, err
 	}
-	out := map[string]any{"createdAt": time.Now().UTC().Format(time.RFC3339), "datasets": map[string]any{}}
+	out := map[string]any{"tenant": tid, "createdAt": time.Now().UTC().Format(time.RFC3339), "datasets": map[string]any{}}
+	sc := tenantOf(ctx)
 	for _, d := range ds {
+		if !p.datasetAllowed(ctx, d.ID) {
+			continue
+		}
+		if sc != nil && sc.column != "" {
+			// When a shared dataset is split by column, export only records belonging to the active tenant.
+			rs, err := p.resources(ctx)
+			if err != nil {
+				return meta.Backup{}, err
+			}
+			cols := map[string][]Row{}
+			for _, res := range rs {
+				if res.Dataset != d.ID {
+					continue
+				}
+				recs, err := p.svc.ListRecords(ctx, domain.OfflinePrincipal{}, res.Dataset, res.Collection)
+				if err != nil {
+					return meta.Backup{}, err
+				}
+				filtered := []Row{}
+				for _, rec := range recs {
+					if recordInTenant(ctx, res, rec.Data) {
+						filtered = append(filtered, rowOf(rec))
+					}
+				}
+				cols[res.Collection] = filtered
+			}
+			out["datasets"].(map[string]any)[d.ID] = cols
+			continue
+		}
 		snap, err := p.svc.ExportSnapshot(ctx, domain.OfflinePrincipal{}, d.ID, 0)
 		if err != nil {
 			return meta.Backup{}, err
@@ -483,7 +551,7 @@ func (p *Panel) CreateBackup(ctx context.Context, kind string) (meta.Backup, err
 	if err != nil {
 		return meta.Backup{}, err
 	}
-	name := "backup-" + time.Now().UTC().Format("20060102-150405") + ".json"
+	name := "backup-" + time.Now().UTC().Format("20060102-150405") + "-" + randomToken(4) + ".json"
 	if p.cfg.DataDir != "" {
 		dir := filepath.Join(p.cfg.DataDir, "backups")
 		if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -496,13 +564,13 @@ func (p *Panel) CreateBackup(ctx context.Context, kind string) (meta.Backup, err
 	p.mu.Lock()
 	p.backups[name] = data
 	p.mu.Unlock()
-	bk := meta.Backup{Name: name, CreatedAt: time.Now().UTC(), Size: int64(len(data)), Kind: kind}
+	bk := meta.Backup{TenantID: tid, Name: name, CreatedAt: time.Now().UTC(), Size: int64(len(data)), Kind: kind}
 	if err := p.meta.PutBackup(ctx, bk); err != nil {
 		return bk, err
 	}
-	list, _ := p.meta.Backups(ctx)
+	list, _ := p.meta.Backups(ctx, tid)
 	for i := 7; i < len(list); i++ {
-		_ = p.meta.DeleteBackup(ctx, list[i].Name)
+		_ = p.meta.DeleteBackup(ctx, tid, list[i].Name)
 		if p.cfg.DataDir != "" {
 			_ = os.Remove(filepath.Join(p.cfg.DataDir, "backups", list[i].Name))
 		}

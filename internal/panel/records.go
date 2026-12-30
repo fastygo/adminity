@@ -202,10 +202,19 @@ func pushedFilters(res schema.Resource, lq listQuery, includeTab bool) map[strin
 
 // queryAllPushed streams records from the core cursor API with exact filters pushed down.
 func (p *Panel) queryAllPushed(ctx context.Context, s meta.Session, res schema.Resource, filter map[string]string) ([]Row, error) {
-	var out []Row
+	if res.TenantField != "" {
+		merged := map[string]string{res.TenantField: activeTenantID(ctx)}
+		for k, v := range filter {
+			if k != res.TenantField {
+				merged[k] = v
+			}
+		}
+		filter = merged
+	}
+	out := []Row{}
 	cursor := ""
 	for {
-		page, err := p.svc.QueryRecords(ctx, p.principal(s), res.Dataset, res.Collection, domain.Query{
+		page, err := p.svc.QueryRecords(ctx, p.principal(ctx, s), res.Dataset, res.Collection, domain.Query{
 			Filter: filter,
 			Limit:  domain.MaxPageSize,
 			Cursor: cursor,
@@ -214,7 +223,12 @@ func (p *Panel) queryAllPushed(ctx context.Context, s meta.Session, res schema.R
 			return nil, err
 		}
 		for _, rec := range page.Records {
-			out = append(out, rowOf(rec))
+			if !recordInTenant(ctx, res, rec.Data) {
+				continue
+			}
+			row := rowOf(rec)
+			row.Data = p.stripPII(ctx, s, res, row.Data)
+			out = append(out, row)
 		}
 		if page.NextCursor == "" {
 			break
@@ -226,14 +240,14 @@ func (p *Panel) queryAllPushed(ctx context.Context, s meta.Session, res schema.R
 
 func (p *Panel) rows(ctx context.Context, s meta.Session, res schema.Resource, trash bool) ([]Row, error) {
 	if trash {
-		items, err := p.meta.Trash(ctx, res.Dataset, res.Collection)
+		items, err := p.meta.Trash(ctx, activeTenantID(ctx), res.Dataset, res.Collection)
 		if err != nil {
 			return nil, err
 		}
 		out := make([]Row, 0, len(items))
 		for _, t := range items {
 			at := t.DeletedAt
-			out = append(out, Row{ID: t.ID, Version: t.Version, Data: t.Data, DeletedAt: &at, DeletedBy: t.DeletedBy})
+			out = append(out, Row{ID: t.ID, Version: t.Version, Data: p.stripPII(ctx, s, res, t.Data), DeletedAt: &at, DeletedBy: t.DeletedBy})
 		}
 		return out, nil
 	}
@@ -361,7 +375,7 @@ func (p *Panel) handleList(w http.ResponseWriter, r *http.Request, s meta.Sessio
 	}
 	lq := parseList(r, res)
 	trashCount := 0
-	if counts, err := p.meta.TrashCounts(r.Context()); err == nil {
+	if counts, err := p.meta.TrashCounts(r.Context(), activeTenantID(r.Context())); err == nil {
 		trashCount = counts[res.Key()]
 	}
 
@@ -369,7 +383,13 @@ func (p *Panel) handleList(w http.ResponseWriter, r *http.Request, s meta.Sessio
 	fastPath := !lq.Trash && lq.Search == "" && len(lq.Ranges) == 0 && (lq.Sort == "" || (lq.Sort == "id" && !lq.Desc))
 	if fastPath {
 		coreFilter := pushedFilters(res, lq, true)
-		page, err := p.svc.QueryRecords(r.Context(), p.principal(s), res.Dataset, res.Collection, domain.Query{
+		if res.TenantField != "" {
+			if coreFilter == nil {
+				coreFilter = map[string]string{}
+			}
+			coreFilter[res.TenantField] = activeTenantID(r.Context())
+		}
+		page, err := p.svc.QueryRecords(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, domain.Query{
 			Filter: coreFilter,
 			Limit:  lq.PerPage,
 			Cursor: lq.Cursor,
@@ -501,10 +521,13 @@ func (p *Panel) resolveRelationsDepth(ctx context.Context, s meta.Session, res s
 			return m
 		}
 		m := map[string]string{}
-		if tr, err := p.resource(ctx, res.Dataset, target); err == nil {
-			if recs, err := p.svc.ListRecords(ctx, p.principal(s), res.Dataset, target); err == nil {
+		if tr, err := p.resource(ctx, res.Dataset, target); err == nil && p.can(ctx, s.Role, tr.Key(), "read") {
+			if recs, err := p.svc.ListRecords(ctx, p.principal(ctx, s), res.Dataset, target); err == nil {
 				targets := make([]Row, 0, len(recs))
 				for _, rec := range recs {
+					if !recordInTenant(ctx, tr, rec.Data) {
+						continue
+					}
 					targets = append(targets, rowOf(rec))
 				}
 				// A related record may itself be titled by a relation (for example an activity titled by its deal).
@@ -639,7 +662,7 @@ func writeFieldErrs(w http.ResponseWriter, errs map[string]string) {
 }
 
 func (p *Panel) activity(ctx context.Context, s meta.Session, res schema.Resource, id, action string) {
-	_ = p.meta.LogActivity(ctx, meta.Activity{At: time.Now(), Actor: actor(s), Dataset: res.Dataset, Collection: res.Collection, RecordID: id, Action: action})
+	_ = p.meta.LogActivity(ctx, meta.Activity{TenantID: activeTenantID(ctx), At: time.Now(), Actor: actor(s), Dataset: res.Dataset, Collection: res.Collection, RecordID: id, Action: action})
 }
 
 func actor(s meta.Session) string {
@@ -672,7 +695,8 @@ func (p *Panel) handleCreate(w http.ResponseWriter, r *http.Request, s meta.Sess
 			delete(data, k)
 		}
 	}
-	rec, err := p.svc.CreateRecord(r.Context(), p.principal(s), res.Dataset, res.Collection, body.ID, data)
+	stampTenant(r.Context(), res, data)
+	rec, err := p.svc.CreateRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, body.ID, data)
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -687,12 +711,18 @@ func (p *Panel) handleGet(w http.ResponseWriter, r *http.Request, s meta.Session
 		return
 	}
 	id := r.PathValue("id")
-	rec, err := p.svc.GetRecord(r.Context(), p.principal(s), res.Dataset, res.Collection, id)
+	rec, err := p.svc.GetRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, id)
 	if err != nil {
 		coreErr(w, err)
 		return
 	}
-	rows := []Row{rowOf(rec)}
+	if !recordInTenant(r.Context(), res, rec.Data) {
+		writeErr(w, http.StatusNotFound, "not_found", "Not found.")
+		return
+	}
+	row := rowOf(rec)
+	row.Data = p.stripPII(r.Context(), s, res, row.Data)
+	rows := []Row{row}
 	p.resolveRelations(r.Context(), s, res, rows)
 	res = temporalResource(res, rows)
 	related := []map[string]any{}
@@ -705,12 +735,15 @@ func (p *Panel) handleGet(w http.ResponseWriter, r *http.Request, s meta.Session
 			if f.Target != res.Collection || (f.Control != "belongsTo" && f.Control != "manyToMany") {
 				continue
 			}
-			recs, err := p.svc.ListRecords(r.Context(), p.principal(s), other.Dataset, other.Collection)
+			recs, err := p.svc.ListRecords(r.Context(), p.principal(r.Context(), s), other.Dataset, other.Collection)
 			if err != nil {
 				continue
 			}
 			items := []Row{}
 			for _, x := range recs {
+				if !recordInTenant(r.Context(), other, x.Data) {
+					continue
+				}
 				v := x.Data[f.Name]
 				hit := str(v) == id
 				if list, ok := v.([]any); ok {
@@ -719,7 +752,9 @@ func (p *Panel) handleGet(w http.ResponseWriter, r *http.Request, s meta.Session
 					}
 				}
 				if hit {
-					items = append(items, rowOf(x))
+					xr := rowOf(x)
+					xr.Data = p.stripPII(r.Context(), s, other, xr.Data)
+					items = append(items, xr)
 				}
 			}
 			if len(items) > 50 {
@@ -751,7 +786,19 @@ func (p *Panel) handlePatch(w http.ResponseWriter, r *http.Request, s meta.Sessi
 		writeFieldErrs(w, errs)
 		return
 	}
-	rec, err := p.svc.PatchRecord(r.Context(), p.principal(s), res.Dataset, res.Collection, r.PathValue("id"), data, body.Version)
+	if res.TenantField != "" {
+		delete(data, res.TenantField)
+		cur, err := p.svc.GetRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, r.PathValue("id"))
+		if err != nil {
+			coreErr(w, err)
+			return
+		}
+		if !recordInTenant(r.Context(), res, cur.Data) {
+			writeErr(w, http.StatusNotFound, "not_found", "Not found.")
+			return
+		}
+	}
+	rec, err := p.svc.PatchRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, r.PathValue("id"), data, body.Version)
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -762,14 +809,17 @@ func (p *Panel) handlePatch(w http.ResponseWriter, r *http.Request, s meta.Sessi
 
 // softDelete copies the record into the trash, then deletes it from the core.
 func (p *Panel) softDelete(ctx context.Context, s meta.Session, res schema.Resource, id string) error {
-	rec, err := p.svc.GetRecord(ctx, p.principal(s), res.Dataset, res.Collection, id)
+	rec, err := p.svc.GetRecord(ctx, p.principal(ctx, s), res.Dataset, res.Collection, id)
 	if err != nil {
 		return err
 	}
-	if _, err := p.svc.DeleteRecord(ctx, p.principal(s), res.Dataset, res.Collection, id); err != nil {
+	if !recordInTenant(ctx, res, rec.Data) {
+		return domain.ErrNotFound
+	}
+	if _, err := p.svc.DeleteRecord(ctx, p.principal(ctx, s), res.Dataset, res.Collection, id); err != nil {
 		return err
 	}
-	if err := p.meta.PutTrash(ctx, meta.TrashItem{Dataset: res.Dataset, Collection: res.Collection, ID: id, Data: rec.Data, Version: rec.Version, CreatedAt: rec.CreatedAt.Format(time.RFC3339), DeletedAt: time.Now(), DeletedBy: actor(s)}); err != nil {
+	if err := p.meta.PutTrash(ctx, meta.TrashItem{TenantID: activeTenantID(ctx), Dataset: res.Dataset, Collection: res.Collection, ID: id, Data: rec.Data, Version: rec.Version, CreatedAt: rec.CreatedAt.Format(time.RFC3339), DeletedAt: time.Now(), DeletedBy: actor(s)}); err != nil {
 		return err
 	}
 	p.activity(ctx, s, res, id, "deleted")
@@ -777,14 +827,15 @@ func (p *Panel) softDelete(ctx context.Context, s meta.Session, res schema.Resou
 }
 
 func (p *Panel) restore(ctx context.Context, s meta.Session, res schema.Resource, id string) error {
-	t, err := p.meta.TrashItem(ctx, res.Dataset, res.Collection, id)
+	tid := activeTenantID(ctx)
+	t, err := p.meta.TrashItem(ctx, tid, res.Dataset, res.Collection, id)
 	if err != nil {
 		return fmt.Errorf("%w: not in trash", domain.ErrNotFound)
 	}
-	if _, err := p.svc.CreateRecord(ctx, p.principal(s), res.Dataset, res.Collection, id, t.Data); err != nil {
+	if _, err := p.svc.CreateRecord(ctx, p.principal(ctx, s), res.Dataset, res.Collection, id, t.Data); err != nil {
 		return err
 	}
-	if err := p.meta.DropTrash(ctx, res.Dataset, res.Collection, id); err != nil {
+	if err := p.meta.DropTrash(ctx, tid, res.Dataset, res.Collection, id); err != nil {
 		return err
 	}
 	p.activity(ctx, s, res, id, "restored")
@@ -803,7 +854,7 @@ func (p *Panel) handleDelete(w http.ResponseWriter, r *http.Request, s meta.Sess
 	}
 	id := r.PathValue("id")
 	if force {
-		if err := p.meta.DropTrash(r.Context(), res.Dataset, res.Collection, id); err != nil {
+		if err := p.meta.DropTrash(r.Context(), activeTenantID(r.Context()), res.Dataset, res.Collection, id); err != nil {
 			coreErr(w, err)
 			return
 		}
@@ -853,16 +904,25 @@ func (p *Panel) handleBulk(w http.ResponseWriter, r *http.Request, s meta.Sessio
 		case "restore":
 			err = p.restore(r.Context(), s, res, id)
 		case "forceDelete":
-			err = p.meta.DropTrash(r.Context(), res.Dataset, res.Collection, id)
-			p.activity(r.Context(), s, res, id, "deleted forever")
+			err = p.meta.DropTrash(r.Context(), activeTenantID(r.Context()), res.Dataset, res.Collection, id)
+			if err == nil {
+				p.activity(r.Context(), s, res, id, "deleted forever")
+			}
 		case "update":
+			if res.TenantField != "" {
+				delete(patch, res.TenantField)
+			}
 			var cur domain.Record
-			cur, err = p.svc.GetRecord(r.Context(), p.principal(s), res.Dataset, res.Collection, id)
+			cur, err = p.svc.GetRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, id)
 			if err != nil {
 				failed[id] = err.Error()
 				continue
 			}
-			_, err = p.svc.PatchRecord(r.Context(), p.principal(s), res.Dataset, res.Collection, id, patch, cur.Version)
+			if !recordInTenant(r.Context(), res, cur.Data) {
+				failed[id] = domain.ErrNotFound.Error()
+				continue
+			}
+			_, err = p.svc.PatchRecord(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, id, patch, cur.Version)
 			if err == nil {
 				p.activity(r.Context(), s, res, id, "updated")
 			}
@@ -940,7 +1000,7 @@ func (p *Panel) handleOptions(w http.ResponseWriter, r *http.Request, s meta.Ses
 	if !ok {
 		return
 	}
-	recs, err := p.svc.ListRecords(r.Context(), p.principal(s), res.Dataset, res.Collection)
+	recs, err := p.svc.ListRecords(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection)
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -949,6 +1009,9 @@ func (p *Panel) handleOptions(w http.ResponseWriter, r *http.Request, s meta.Ses
 	out := []map[string]string{}
 	optionRows := make([]Row, 0, len(recs))
 	for _, rec := range recs {
+		if !recordInTenant(r.Context(), res, rec.Data) {
+			continue
+		}
 		optionRows = append(optionRows, rowOf(rec))
 	}
 	p.resolvedLabelRows(r.Context(), s, res, optionRows)
@@ -980,10 +1043,13 @@ func (p *Panel) handleSearch(w http.ResponseWriter, r *http.Request, s meta.Sess
 		hit := q != "" && strings.Contains(strings.ToLower(res.Label), q)
 		items := []map[string]string{}
 		if q != "" {
-			recs, err := p.svc.ListRecords(r.Context(), p.principal(s), res.Dataset, res.Collection)
+			recs, err := p.svc.ListRecords(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection)
 			if err == nil {
 				rows := make([]Row, 0, len(recs))
 				for _, rec := range recs {
+					if !recordInTenant(r.Context(), res, rec.Data) {
+						continue
+					}
 					rows = append(rows, rowOf(rec))
 				}
 				p.resolveRelations(r.Context(), s, res, rows)
@@ -1015,11 +1081,54 @@ func (p *Panel) handleSearch(w http.ResponseWriter, r *http.Request, s meta.Sess
 	writeJSON(w, http.StatusOK, map[string]any{"groups": groups})
 }
 
+func (p *Panel) filterActivity(ctx context.Context, s meta.Session, items []meta.Activity) []meta.Activity {
+	out := make([]meta.Activity, 0, len(items))
+	for _, a := range items {
+		if a.Dataset == "" || a.Collection == "" {
+			continue
+		}
+		if !p.datasetAllowed(ctx, a.Dataset) {
+			continue
+		}
+		if !p.can(ctx, s.Role, a.Dataset+"/"+a.Collection, "read") {
+			continue
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
+func (p *Panel) stripPII(ctx context.Context, s meta.Session, res schema.Resource, data map[string]any) map[string]any {
+	if data == nil || p.can(ctx, s.Role, res.Key(), "pii") {
+		return data
+	}
+	hasPII := false
+	for _, f := range res.Fields {
+		if f.PII {
+			hasPII = true
+			break
+		}
+	}
+	if !hasPII {
+		return data
+	}
+	clean := make(map[string]any, len(data))
+	for k, v := range data {
+		clean[k] = v
+	}
+	for _, f := range res.Fields {
+		if f.PII {
+			delete(clean, f.Name)
+		}
+	}
+	return clean
+}
+
 func (p *Panel) handleActivity(w http.ResponseWriter, r *http.Request, s meta.Session) {
-	items, err := p.meta.RecentActivity(r.Context(), 20)
+	items, err := p.meta.RecentActivity(r.Context(), activeTenantID(r.Context()), 20)
 	if err != nil {
 		coreErr(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"activity": items})
+	writeJSON(w, http.StatusOK, map[string]any{"activity": p.filterActivity(r.Context(), s, items)})
 }

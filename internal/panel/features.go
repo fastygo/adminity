@@ -39,9 +39,14 @@ func (p *Panel) RegisterPlugin(pl ExternalPlugin) {
 	p.mu.Unlock()
 }
 
-// Notify adds a notification for a user ("*" broadcasts to all users).
+// Notify adds a notification for a user ("*" broadcasts to all users) in the context's active tenant.
 func (p *Panel) Notify(ctx context.Context, userID, title, body, url string) error {
-	return p.meta.AddNotification(ctx, userID, title, body, url)
+	return p.meta.AddNotification(ctx, activeTenantID(ctx), userID, title, body, url)
+}
+
+// WriteLog writes a log entry scoped to the context's active tenant.
+func (p *Panel) WriteLog(ctx context.Context, level, message string, attrs map[string]any) error {
+	return p.meta.WriteLog(ctx, activeTenantID(ctx), level, message, attrs)
 }
 
 func (p *Panel) handleExtPlugin(w http.ResponseWriter, r *http.Request, s meta.Session) {
@@ -65,7 +70,7 @@ func (p *Panel) handleExtPlugin(w http.ResponseWriter, r *http.Request, s meta.S
 }
 
 func (p *Panel) handleNotificationsList(w http.ResponseWriter, r *http.Request, s meta.Session) {
-	items, unread, err := p.meta.ListNotifications(r.Context(), s.Username, 30)
+	items, unread, err := p.meta.ListNotifications(r.Context(), activeTenantID(r.Context()), s.Username, 30)
 	if err != nil {
 		coreErr(w, err)
 		return
@@ -82,7 +87,7 @@ func (p *Panel) handleNotificationRead(w http.ResponseWriter, r *http.Request, s
 		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid notification id.")
 		return
 	}
-	if err := p.meta.MarkNotificationRead(r.Context(), id, s.Username); err != nil {
+	if err := p.meta.MarkNotificationRead(r.Context(), activeTenantID(r.Context()), id, s.Username); err != nil {
 		coreErr(w, err)
 		return
 	}
@@ -90,7 +95,7 @@ func (p *Panel) handleNotificationRead(w http.ResponseWriter, r *http.Request, s
 }
 
 func (p *Panel) handleNotificationReadAll(w http.ResponseWriter, r *http.Request, s meta.Session) {
-	if err := p.meta.MarkAllNotificationsRead(r.Context(), s.Username); err != nil {
+	if err := p.meta.MarkAllNotificationsRead(r.Context(), activeTenantID(r.Context()), s.Username); err != nil {
 		coreErr(w, err)
 		return
 	}
@@ -144,7 +149,7 @@ func (p *Panel) handleProfilePatch(w http.ResponseWriter, r *http.Request, s met
 		coreErr(w, err)
 		return
 	}
-	_ = p.meta.PutUser(r.Context(), s.Username, name, s.Role)
+	_ = p.meta.UpdateUserName(r.Context(), s.Username, name)
 	s.Name = name
 	_ = p.meta.PutSession(r.Context(), s)
 	writeJSON(w, http.StatusOK, map[string]any{"profile": prof})
@@ -197,7 +202,12 @@ func (p *Panel) handleMCPCall(w http.ResponseWriter, r *http.Request, s meta.Ses
 		if v, ok := num(body.Args["limit"]); ok && int(v) > 0 && int(v) <= 50 {
 			limit = int(v)
 		}
-		page, err := p.svc.QueryRecords(r.Context(), p.principal(s), res.Dataset, res.Collection, domain.Query{
+		var filter map[string]string
+		if res.TenantField != "" {
+			filter = map[string]string{res.TenantField: activeTenantID(r.Context())}
+		}
+		page, err := p.svc.QueryRecords(r.Context(), p.principal(r.Context(), s), res.Dataset, res.Collection, domain.Query{
+			Filter: filter,
 			Limit:  limit,
 			Cursor: str(body.Args["cursor"]),
 		})
@@ -207,7 +217,9 @@ func (p *Panel) handleMCPCall(w http.ResponseWriter, r *http.Request, s meta.Ses
 		}
 		rows := make([]Row, 0, len(page.Records))
 		for _, rec := range page.Records {
-			rows = append(rows, rowOf(rec))
+			row := rowOf(rec)
+			row.Data = p.stripPII(r.Context(), s, res, row.Data)
+			rows = append(rows, row)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"tool": body.Tool,
