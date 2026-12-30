@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import Icon from "@adminity/core-web/lib/Icon.svelte";
+  import { kanbanBoard } from "@adminity/core-web/lib/kanban";
   import { app, t, can } from "@adminity/core-web/lib/state.svelte";
   import { localizeValue } from "@adminity/core-web/lib/i18n";
   import { navigate } from "@adminity/core-web/lib/router.svelte";
@@ -10,6 +11,7 @@
     createScreenRuntime,
     fmtSpecValue,
     getPath,
+    specHref,
   } from "@adminity/core-web/lib/compose";
 
   let { routeParams = {} }: { routeParams?: Record<string, string> } = $props();
@@ -398,6 +400,7 @@
   }
 };
   const screenRoute = "/r/sales/deals-board";
+  const screenDataset = "sales";
 
   let data = $state<Record<string, any>>({});
   let filters = $state<Record<string, any>>({});
@@ -473,8 +476,8 @@
         <button type="button" class="ghost" onclick={() => { runAction("clearFilters", {}); }}>{fmtSpecValue(tr("crm.clear"))}</button>
       </form>
     </div>
-    <div class="spec-kanban-board" style="gap: 16px">
-      <section class="card spec-kanban-column">
+    <div class="spec-kanban-board" style="gap: 16px" use:kanbanBoard={{ dataset: screenDataset, onmoved: () => rt.loadAll() }}>
+      <section class="card spec-kanban-column" data-stage="new">
         <div class="card-body stack" style="gap: 8px">
           <h2>{fmtSpecValue(tr("crm.stage.new"))}</h2>
           <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageNew.total")))}</span>
@@ -487,11 +490,11 @@
             <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
           {/if}
           {#each asList(getPath(ctx(), "stageNew.records")) as deal, i (getPath(deal, "id") ?? i)}
-            <article class="card spec-kanban-card" role="group">
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+            <article class="card spec-kanban-card" role="group" tabindex="0" draggable="true" data-record-id={deal.id}>
+              <a href={specHref("/r/sales/deals/:id", { "id": getPath(deal, "id") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
               <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
               {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
-                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+                <a href={specHref("/r/sales/contacts/:id", { "id": getPath(deal, "data.contactId") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
               {/if}
               <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
             </article>
@@ -501,7 +504,7 @@
           {/if}
         </div>
       </section>
-      <section class="card spec-kanban-column">
+      <section class="card spec-kanban-column" data-stage="qualified">
         <div class="card-body stack" style="gap: 8px">
           <h2>{fmtSpecValue(tr("crm.stage.qualified"))}</h2>
           <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageQualified.total")))}</span>
@@ -514,11 +517,11 @@
             <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
           {/if}
           {#each asList(getPath(ctx(), "stageQualified.records")) as deal, i (getPath(deal, "id") ?? i)}
-            <article class="card spec-kanban-card" role="group">
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+            <article class="card spec-kanban-card" role="group" tabindex="0" draggable="true" data-record-id={deal.id}>
+              <a href={specHref("/r/sales/deals/:id", { "id": getPath(deal, "id") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
               <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
               {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
-                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+                <a href={specHref("/r/sales/contacts/:id", { "id": getPath(deal, "data.contactId") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
               {/if}
               <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
             </article>
@@ -528,7 +531,7 @@
           {/if}
         </div>
       </section>
-      <section class="card spec-kanban-column">
+      <section class="card spec-kanban-column" data-stage="proposal">
         <div class="card-body stack" style="gap: 8px">
           <h2>{fmtSpecValue(tr("crm.stage.proposal"))}</h2>
           <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageProposal.total")))}</span>
@@ -541,11 +544,11 @@
             <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
           {/if}
           {#each asList(getPath(ctx(), "stageProposal.records")) as deal, i (getPath(deal, "id") ?? i)}
-            <article class="card spec-kanban-card" role="group">
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+            <article class="card spec-kanban-card" role="group" tabindex="0" draggable="true" data-record-id={deal.id}>
+              <a href={specHref("/r/sales/deals/:id", { "id": getPath(deal, "id") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
               <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
               {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
-                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+                <a href={specHref("/r/sales/contacts/:id", { "id": getPath(deal, "data.contactId") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
               {/if}
               <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
             </article>
@@ -555,7 +558,7 @@
           {/if}
         </div>
       </section>
-      <section class="card spec-kanban-column">
+      <section class="card spec-kanban-column" data-stage="won">
         <div class="card-body stack" style="gap: 8px">
           <h2>{fmtSpecValue(tr("crm.stage.won"))}</h2>
           <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageWon.total")))}</span>
@@ -568,11 +571,11 @@
             <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
           {/if}
           {#each asList(getPath(ctx(), "stageWon.records")) as deal, i (getPath(deal, "id") ?? i)}
-            <article class="card spec-kanban-card" role="group">
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+            <article class="card spec-kanban-card" role="group" tabindex="0" draggable="true" data-record-id={deal.id}>
+              <a href={specHref("/r/sales/deals/:id", { "id": getPath(deal, "id") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
               <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
               {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
-                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+                <a href={specHref("/r/sales/contacts/:id", { "id": getPath(deal, "data.contactId") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
               {/if}
               <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
             </article>
@@ -582,7 +585,7 @@
           {/if}
         </div>
       </section>
-      <section class="card spec-kanban-column">
+      <section class="card spec-kanban-column" data-stage="lost">
         <div class="card-body stack" style="gap: 8px">
           <h2>{fmtSpecValue(tr("crm.stage.lost"))}</h2>
           <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageLost.total")))}</span>
@@ -595,11 +598,11 @@
             <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
           {/if}
           {#each asList(getPath(ctx(), "stageLost.records")) as deal, i (getPath(deal, "id") ?? i)}
-            <article class="card spec-kanban-card" role="group">
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+            <article class="card spec-kanban-card" role="group" tabindex="0" draggable="true" data-record-id={deal.id}>
+              <a href={specHref("/r/sales/deals/:id", { "id": getPath(deal, "id") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
               <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
               {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
-                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+                <a href={specHref("/r/sales/contacts/:id", { "id": getPath(deal, "data.contactId") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
               {/if}
               <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
             </article>

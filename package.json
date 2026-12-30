@@ -11,7 +11,7 @@
     "test:parity": "bun scripts/parity-check.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#3e8f3a9ab709b224321fc883a8e09bf18d4c9c73"
+    "@fastygo/core-workspace": "github:fastygo/core#8e8e10f2ea0c213e05212bc6a199c737da05304e"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",

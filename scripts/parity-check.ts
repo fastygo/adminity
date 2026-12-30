@@ -82,6 +82,9 @@ type ScreenCapture = {
   kanbanColumns: number;
   emptyStageOnNonEmpty: number;
   dashPlaceholdersInContactCol: number;
+  strict: any;
+  httpErrors: string[];
+  locale?: string;
   compactControlHeights: number[];
   compactRowHeights: number[];
   mobileCardPaddings: number[];
@@ -128,19 +131,41 @@ try {
     const [cookieName, cookieValue] = cookieHeader.split("=");
     await context.addCookies([{ name: cookieName, value: cookieValue, domain: "localhost", path: "/" }]);
 
-    async function capture(path: string, mode: "handwritten" | "generated"): Promise<ScreenCapture> {
+    async function capture(path: string, mode: "handwritten" | "generated", locale = "en"): Promise<ScreenCapture> {
       const page = await context.newPage();
       const url = mode === "generated" ? `${baseUrl}${path}?gen=1` : `${baseUrl}${path}`;
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.addInitScript(() => {
         localStorage.setItem("adminity.density", "comfortable");
-        localStorage.setItem("adminity.locale", "en");
+        localStorage.setItem("adminity.locale", locale);
       });
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 15000 });
       await page.waitForSelector(".content", { timeout: 15000 });
       await page.waitForTimeout(800);
 
+      const httpErrors: string[] = [];
+      page.on("response", (resp) => { if (resp.status() >= 400 && !resp.url().includes("favicon")) httpErrors.push(resp.status() + " " + new URL(resp.url()).pathname); });
       const desktop = await page.evaluate(() => {
+        const mainEl = document.querySelector(".content") ?? document.body;
+        const strict = {
+          h1: Array.from(mainEl.querySelectorAll("h1")).map((e) => (e.textContent ?? "").trim()),
+          h2: Array.from(mainEl.querySelectorAll("h2")).map((e) => (e.textContent ?? "").trim()),
+          tablesByRegion: Array.from(mainEl.querySelectorAll("table")).map((t) => {
+            const region = t.closest('[role="region"], section');
+            const heading = region?.querySelector("h2, h3")?.textContent?.trim() ?? "";
+            return { heading, headers: Array.from(t.querySelectorAll("thead th")).map((th) => (th.textContent ?? "").trim()), rows: t.querySelectorAll("tbody tr").length };
+          }),
+          done: Array.from(mainEl.querySelectorAll('[role="switch"], input[type="checkbox"]')).map((e) => {
+            const el = e as HTMLInputElement;
+            const checked = el.getAttribute("aria-checked") ?? (el.checked ? "true" : "false");
+            return `${el.tagName}:${el.getAttribute("role") ?? el.type}:${checked}:disabled=${el.disabled || el.getAttribute("aria-disabled") === "true"}`;
+          }),
+          breadcrumb: mainEl.querySelectorAll(".crumbs").length,
+          inlineEdit: Array.from(mainEl.querySelectorAll("button")).filter((b) => /^(Edit|Изменить|Редактировать)\s/.test(b.getAttribute("aria-label") ?? "")).length,
+          retry: Array.from(mainEl.querySelectorAll("button")).filter((b) => /^(Retry|Повторить)$/.test((b.textContent ?? "").trim())).length,
+          notFound: /Not found|Не найдено/i.test(mainEl.textContent ?? ""),
+          errors: Array.from(mainEl.querySelectorAll('[role="alert"]')).map((e) => (e.textContent ?? "").replace(/\s+/g, " ").trim()),
+        };
         const main = document.querySelector(".content") ?? document.body;
         const alerts = Array.from(main.querySelectorAll('[role="alert"]'))
           .map((e) => (e.textContent ?? "").trim())
@@ -186,6 +211,7 @@ try {
           }
         }
         return {
+          strict,
           alerts,
           rawI18nKeys,
           headings,
@@ -232,12 +258,34 @@ try {
       });
 
       await page.close();
-      return { route: path, mode, ...desktop, ...compact, ...mobile };
+      return { route: path, mode, httpErrors, ...desktop, ...compact, ...mobile };
     }
 
-    for (const r of routes) {
-      const hw = await capture(r.path, "handwritten");
-      const gen = await capture(r.path, "generated");
+    for (const locale of ["en", "ru"]) for (const r of routes) {
+      const hw = await capture(r.path, "handwritten", locale);
+      const gen = await capture(r.path, "generated", locale);
+      const tag = `${r.name} [${locale}]`;
+      for (const [mode, cap] of [["handwritten", hw], ["generated", gen]] as const) {
+        if (cap.strict.notFound) issues.push(`${tag} (${mode}) shows Not found`);
+        if (cap.httpErrors.length) issues.push(`${tag} (${mode}) had HTTP errors: ${cap.httpErrors.join(", ")}`);
+      }
+      const same = (label: string, a: unknown, b: unknown) => {
+        if (JSON.stringify(a) !== JSON.stringify(b)) issues.push(`${tag}: ${label} diverged (hw=${JSON.stringify(a)} gen=${JSON.stringify(b)})`);
+      };
+      same("h1", hw.strict.h1, gen.strict.h1);
+      same("tables per region", hw.strict.tablesByRegion.map((t: any) => t.heading), gen.strict.tablesByRegion.map((t: any) => t.heading));
+      same("column headers", hw.strict.tablesByRegion.map((t: any) => t.headers), gen.strict.tablesByRegion.map((t: any) => t.headers));
+      same("row counts", hw.strict.tablesByRegion.map((t: any) => t.rows), gen.strict.tablesByRegion.map((t: any) => t.rows));
+      same("Done switch", hw.strict.done, gen.strict.done);
+      same("breadcrumb presence", hw.strict.breadcrumb > 0, gen.strict.breadcrumb > 0);
+      same("inline-edit count", hw.strict.inlineEdit, gen.strict.inlineEdit);
+      same("error text", hw.strict.errors, gen.strict.errors);
+      same("Retry count", hw.strict.retry, gen.strict.retry);
+      if (r.name === "crm-dashboard") {
+        same("dashboard headings", hw.strict.h2, gen.strict.h2);
+        same("dashboard region count", hw.regions, gen.regions);
+      }
+      if (r.name === "pipeline-board") same("board headings", hw.strict.h2, gen.strict.h2);
       console.log(`[${r.name}] hw: alerts=${hw.alerts.length} tables=${hw.tables} rows=${hw.tableRows} charts=${hw.charts} regions=${hw.regions}`);
       console.log(`[${r.name}] gen: alerts=${gen.alerts.length} tables=${gen.tables} rows=${gen.tableRows} charts=${gen.charts} regions=${gen.regions} kanban=${gen.kanbanColumns}`);
 

@@ -10,6 +10,7 @@
     createScreenRuntime,
     fmtSpecValue,
     getPath,
+    specHref,
   } from "@adminity/core-web/lib/compose";
 
   let { routeParams = {} }: { routeParams?: Record<string, string> } = $props();
@@ -284,6 +285,7 @@
   }
 };
   const screenRoute = "/d/crm";
+  const screenDataset = "";
 
   let data = $state<Record<string, any>>({});
   let filters = $state<Record<string, any>>({});
@@ -436,7 +438,7 @@
       <section class="card spec-widget" role="region" aria-labelledby="spec-w-4" data-widget-variant="table">
         <div class="card-body stack" id="spec-w-4">
         <h2>{fmtSpecValue(tr("crm.recentDeals"))}</h2>
-        <a href="#/" onclick={(e) => { e.preventDefault(); runAction("openDeals", {}); }}>{fmtSpecValue(tr("crm.viewAll"))}</a>
+        <a href={specHref("/r/sales/deals", {  })} onclick={(e) => { e.preventDefault(); runAction("openDeals", {}); }}>{fmtSpecValue(tr("crm.viewAll"))}</a>
         {#if getPath(ctx(), "recent.loading")}
           <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
         {/if}
@@ -460,7 +462,7 @@
               <tbody>
                 {#each asList(getPath(ctx(), "recent.rows")) as row, i (getPath(row, "id") ?? i)}
                   <tr>
-                    <td><a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openDeal", { row }); }}>{fmtSpecValue(getPath(row, "data.title"))}</a></td>
+                    <td><a href={specHref("/r/sales/deals/:id", { "id": getPath(row, "id") })} class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openDeal", { row }); }}>{fmtSpecValue(getPath(row, "data.title"))}</a></td>
                     <td><span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(row, "data.stage")))}</span></td>
                     <td class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(row, "data.amount"), "money", getPath(row, "data.currency"))}</td>
                   </tr>

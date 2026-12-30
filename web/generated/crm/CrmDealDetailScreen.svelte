@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import Icon from "@adminity/core-web/lib/Icon.svelte";
   import History from "@adminity/core-web/components/History.svelte";
+  import InlineEdit from "@adminity/core-web/components/InlineEdit.svelte";
   import { app, t, can } from "@adminity/core-web/lib/state.svelte";
   import { localizeValue } from "@adminity/core-web/lib/i18n";
   import { navigate } from "@adminity/core-web/lib/router.svelte";
@@ -11,6 +12,7 @@
     createScreenRuntime,
     fmtSpecValue,
     getPath,
+    specHref,
   } from "@adminity/core-web/lib/compose";
 
   let { routeParams = {} }: { routeParams?: Record<string, string> } = $props();
@@ -414,6 +416,7 @@
   }
 };
   const screenRoute = "/r/sales/deals/:id";
+  const screenDataset = "sales";
 
   let data = $state<Record<string, any>>({});
   let filters = $state<Record<string, any>>({});
@@ -454,11 +457,11 @@
       <div class="skeleton skeleton-block" aria-hidden="true"></div>
     {:else}
       <div class="spec-grid" style="--cols-base: 1">
-        <nav class="row" style="gap: 8px" role="navigation" aria-label={tr("crm.breadcrumb")}>
-          <button type="button" class="ghost sm" onclick={() => { runAction("back", {}); }}>{fmtSpecValue(tr("crm.deals"))}</button>
-          <span aria-hidden={"true"}>{fmtSpecValue(tr("crm.breadcrumbSeparator"))}</span>
-          <span aria-current="page">{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
-        </nav>
+        <div class="crumbs">
+          <a href={specHref("/r/sales/deals", {  })} onclick={(e) => { e.preventDefault(); runAction("back", {}); }}>{fmtSpecValue(tr("crm.deals"))}</a>
+          <span>{fmtSpecValue(tr("crm.breadcrumbSeparator"))}</span>
+          <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
+        </div>
         <header class="row">
           <div class="row">
             <h1>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</h1>
@@ -500,7 +503,9 @@
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.title"))}</dt>
                 <div class="row">
-                  <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
+                  <InlineEdit record={getPath(ctx(), "deal.record")} resource={getPath(ctx(), "deal")?.resource} field="title" label={"title"} onsaved={() => rt.loadAll()}>
+                    <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
+                  </InlineEdit>
                 </div>
               </div>
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
@@ -518,25 +523,31 @@
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.amount"))}</dt>
                 <div class="row">
-                  <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(ctx(), "deal.record.data.amount"), "money", getPath(ctx(), "deal.record.data.currency"))}</span>
+                  <InlineEdit record={getPath(ctx(), "deal.record")} resource={getPath(ctx(), "deal")?.resource} field="amount" label={"amount"} onsaved={() => rt.loadAll()}>
+                    <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(ctx(), "deal.record.data.amount"), "money", getPath(ctx(), "deal.record.data.currency"))}</span>
+                  </InlineEdit>
                 </div>
               </div>
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.currency"))}</dt>
                 <div class="row">
-                  <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.currency"))}</span>
+                  <InlineEdit record={getPath(ctx(), "deal.record")} resource={getPath(ctx(), "deal")?.resource} field="currency" label={"currency"} onsaved={() => rt.loadAll()}>
+                    <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.currency"))}</span>
+                  </InlineEdit>
                 </div>
               </div>
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.contactId"))}</dt>
                 <div class="row">
-                  <a href="#/" onclick={(e) => { e.preventDefault(); runAction("openContact", {}); }}>{fmtSpecValue(getPath(ctx(), "deal.record.data.contactId__label"))}</a>
+                  <a href={specHref("/r/sales/contacts/:id", { "id": getPath(ctx(), "deal.record.data.contactId") })} onclick={(e) => { e.preventDefault(); runAction("openContact", {}); }}>{fmtSpecValue(getPath(ctx(), "deal.record.data.contactId__label"))}</a>
                 </div>
               </div>
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.sourceDatasetId"))}</dt>
                 <div class="row">
-                  <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.sourceDatasetId"))}</span>
+                  <InlineEdit record={getPath(ctx(), "deal.record")} resource={getPath(ctx(), "deal")?.resource} field="sourceDatasetId" label={"sourceDatasetId"} onsaved={() => rt.loadAll()}>
+                    <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.sourceDatasetId"))}</span>
+                  </InlineEdit>
                 </div>
               </div>
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
@@ -548,7 +559,9 @@
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.lastActivityAt"))}</dt>
                 <div class="row">
-                  <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.lastActivityAt"), "datetime")}</span>
+                  <InlineEdit record={getPath(ctx(), "deal.record")} resource={getPath(ctx(), "deal")?.resource} field="lastActivityAt" label={"lastActivityAt"} onsaved={() => rt.loadAll()}>
+                    <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.lastActivityAt"), "datetime")}</span>
+                  </InlineEdit>
                 </div>
               </div>
               <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
@@ -637,9 +650,7 @@
                           <td>{fmtSpecValue(getPath(task, "data.title"))}</td>
                           <td>{fmtSpecValue(getPath(task, "data.dueAt"), "date")}</td>
                           <td>
-                            <div class="spec-node" data-use="Switch" role="switch" aria-label={tr("crm.field.done")} aria-checked={getPath(task, "data.done")} aria-disabled={"true"} aria-readonly={"true"}>
-
-                            </div>
+                            <button type="button" role="switch" aria-checked={Boolean(getPath(task, "data.done")) ? "true" : "false"} disabled aria-label={tr("crm.field.done")} aria-disabled={"true"} aria-readonly={"true"}></button>
                           </td>
                         </tr>
                       {/each}
