@@ -53,6 +53,17 @@
         },
         "collection": "contacts"
       }
+    },
+    "trash": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": "deals",
+        "trash": "1",
+        "limit": 24
+      }
     }
   },
   "actions": {
@@ -145,6 +156,59 @@
     "toggleFilters": {
       "type": "event",
       "event": "toggleFilters"
+    },
+    "submitImportCsv": {
+      "type": "api",
+      "operation": "post_api_resources_dataset_collection_import_csv",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": "deals"
+      }
+    },
+    "cancelImportCsv": {
+      "type": "event",
+      "event": "cancelImportCsv"
+    },
+    "closeTrash": {
+      "type": "event",
+      "event": "closeTrash"
+    },
+    "restoreRecord": {
+      "type": "api",
+      "operation": "post_api_resources_dataset_collection_bulk",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": "deals",
+        "action": "restore",
+        "ids": [
+          {
+            "$": "row.id"
+          }
+        ]
+      }
+    },
+    "purgeRecord": {
+      "type": "api",
+      "operation": "post_api_resources_dataset_collection_bulk",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": "deals",
+        "action": "forceDelete",
+        "ids": [
+          {
+            "$": "row.id"
+          }
+        ]
+      },
+      "confirm": {
+        "t": "crm.confirmPurge"
+      }
     }
   },
   "view": {
@@ -1006,6 +1070,10 @@
                         "source": "deals",
                         "field": "perPage",
                         "mode": "read"
+                      },
+                      "page": {
+                        "$": "filters.page",
+                        "mode": "two-way"
                       }
                     }
                   }
@@ -1014,6 +1082,279 @@
             ]
           }
         }
+      },
+      {
+        "use": "Dialog",
+        "name": "importCsv",
+        "overlayLayer": "modal",
+        "focus": {
+          "trap": true,
+          "initial": "first",
+          "restore": "trigger"
+        },
+        "visible": {
+          "$": "state.importCsv"
+        },
+        "aria": {
+          "role": "dialog",
+          "attributes": {
+            "aria-modal": true,
+            "aria-label": {
+              "t": "crm.importCsv"
+            }
+          }
+        },
+        "children": [
+          {
+            "use": "Text",
+            "as": "h2",
+            "text": {
+              "t": "crm.importCsv"
+            }
+          },
+          {
+            "use": "FormField",
+            "slots": {
+              "label": [
+                {
+                  "use": "Label",
+                  "name": "csvFile",
+                  "text": {
+                    "t": "crm.importFile"
+                  }
+                }
+              ],
+              "control": [
+                {
+                  "use": "Input",
+                  "name": "csvFile",
+                  "label": {
+                    "t": "crm.importFile"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "when": {
+              "exists": {
+                "$": "state.importError"
+              }
+            },
+            "then": {
+              "use": "Text",
+              "name": "importError",
+              "text": {
+                "$": "state.importError"
+              },
+              "aria": {
+                "role": "alert"
+              }
+            }
+          },
+          {
+            "use": "Box",
+            "name": "actions",
+            "children": [
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.cancel"
+                },
+                "on": {
+                  "click": "cancelImportCsv"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "primary",
+                "text": {
+                  "t": "crm.importSubmit"
+                },
+                "on": {
+                  "click": "submitImportCsv"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "use": "Sheet",
+        "name": "trash",
+        "overlayLayer": "modal",
+        "focus": {
+          "trap": true,
+          "initial": "first",
+          "restore": "trigger"
+        },
+        "visible": {
+          "$": "state.openTrash"
+        },
+        "aria": {
+          "role": "dialog",
+          "attributes": {
+            "aria-modal": true,
+            "aria-label": {
+              "t": "crm.trashTitle"
+            }
+          }
+        },
+        "children": [
+          {
+            "use": "Text",
+            "as": "h2",
+            "text": {
+              "t": "crm.trashTitle"
+            }
+          },
+          {
+            "when": {
+              "$": "trash.loading"
+            },
+            "then": {
+              "use": "Skeleton",
+              "variant": "block"
+            }
+          },
+          {
+            "when": {
+              "exists": {
+                "$": "trash.error"
+              }
+            },
+            "then": {
+              "use": "Text",
+              "text": {
+                "$": "trash.error"
+              },
+              "aria": {
+                "role": "alert"
+              }
+            }
+          },
+          {
+            "when": {
+              "all": [
+                {
+                  "not": {
+                    "$": "trash.loading"
+                  }
+                },
+                {
+                  "not": {
+                    "exists": {
+                      "$": "trash.error"
+                    }
+                  }
+                },
+                {
+                  "equals": [
+                    {
+                      "$": "trash.total"
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "use": "EmptyState",
+              "text": {
+                "t": "crm.emptyTrash"
+              }
+            }
+          },
+          {
+            "use": "Table",
+            "bind": {
+              "rows": {
+                "source": "trash",
+                "field": "records",
+                "mode": "read"
+              }
+            },
+            "slots": {
+              "header": [
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.field.title"
+                  }
+                },
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.actions"
+                  }
+                }
+              ],
+              "body": [
+                {
+                  "each": {
+                    "$": "trash.records"
+                  },
+                  "as": "row",
+                  "key": {
+                    "$": "row.id"
+                  },
+                  "do": {
+                    "use": "Box",
+                    "as": "tr",
+                    "children": [
+                      {
+                        "use": "Text",
+                        "as": "td",
+                        "text": {
+                          "$": "row.data.title"
+                        }
+                      },
+                      {
+                        "use": "Box",
+                        "as": "td",
+                        "children": [
+                          {
+                            "use": "Button",
+                            "variant": "outline",
+                            "size": "sm",
+                            "text": {
+                              "t": "crm.restore"
+                            },
+                            "on": {
+                              "click": "restoreRecord"
+                            }
+                          },
+                          {
+                            "use": "Button",
+                            "variant": "destructive",
+                            "size": "sm",
+                            "text": {
+                              "t": "crm.purge"
+                            },
+                            "on": {
+                              "click": "purgeRecord"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "use": "Button",
+            "variant": "outline",
+            "text": {
+              "t": "crm.close"
+            },
+            "on": {
+              "click": "closeTrash"
+            }
+          }
+        ]
       }
     ]
   }

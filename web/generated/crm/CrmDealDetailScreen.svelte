@@ -54,6 +54,18 @@
       "sort": "dueAt",
       "limit": 200
     }
+  },
+  "history": {
+    "operation": "get_api_resources_dataset_collection_records_id_history",
+    "params": {
+      "dataset": {
+        "$": "crm.dataset"
+      },
+      "collection": "deals",
+      "id": {
+        "$": "route.id"
+      }
+    }
   }
 };
   const screenActions = {
@@ -244,12 +256,18 @@
     "crm.addActivity": "Add activity",
     "crm.addTask": "Add task",
     "crm.backToDeals": "Back to deals",
+    "crm.cancel": "Cancel",
     "crm.clear": "Clear",
+    "crm.close": "Close",
     "crm.confirmDelete": "Are you sure you want to delete this record?",
+    "crm.confirmPurge": "Delete this record forever? This cannot be undone.",
     "crm.contacts": "Contacts",
     "crm.count": "Count",
+    "crm.dashboard": "CRM dashboard",
     "crm.deal": "Deal",
     "crm.deals": "Deals",
+    "crm.dealsByStage": "Deals by stage",
+    "crm.dealsCreatedByDay": "Deals created by day",
     "crm.delete": "Delete",
     "crm.details": "Details",
     "crm.edit": "Edit",
@@ -258,6 +276,7 @@
     "crm.emptyDeals": "No deals found",
     "crm.emptyStage": "No deals in this stage",
     "crm.emptyTasks": "No tasks yet",
+    "crm.emptyTrash": "Trash is empty",
     "crm.exportCsv": "Export CSV",
     "crm.exportXlsx": "Export XLSX",
     "crm.field.amount": "Amount",
@@ -280,6 +299,8 @@
     "crm.field.updatedAt": "Updated at",
     "crm.filters": "Filters",
     "crm.importCsv": "Import CSV",
+    "crm.importFile": "CSV file",
+    "crm.importSubmit": "Import",
     "crm.moveTo.lost": "Move to lost",
     "crm.moveTo.new": "Move to new",
     "crm.moveTo.proposal": "Move to proposal",
@@ -287,8 +308,13 @@
     "crm.moveTo.won": "Move to won",
     "crm.new": "New",
     "crm.none": "None",
+    "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
     "crm.pipelineBoard": "Pipeline board",
+    "crm.purge": "Delete forever",
+    "crm.recentDeals": "Recent deals",
     "crm.refreshTimeline": "Refresh timeline",
+    "crm.restore": "Restore",
+    "crm.retry": "Retry",
     "crm.scanStale": "Find stale deals",
     "crm.search": "Search",
     "crm.stage.lost": "Lost",
@@ -299,17 +325,12 @@
     "crm.tasks": "Tasks",
     "crm.total": "Total",
     "crm.trash": "Move to trash",
+    "crm.trashTitle": "Trash",
     "crm.view": "View",
-    "crm.workflow": "Workflow",
-    "crm.dashboard": "CRM dashboard",
-    "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
-    "crm.dealsByStage": "Deals by stage",
-    "crm.dealsCreatedByDay": "Deals created by day",
-    "crm.recentDeals": "Recent deals",
     "crm.viewAll": "View all",
     "crm.widgetEmpty": "No data yet",
     "crm.widgetError": "Could not load this widget",
-    "crm.retry": "Retry"
+    "crm.workflow": "Workflow"
   },
   "ru": {
     "crm.actions": "Действия",
@@ -317,12 +338,18 @@
     "crm.addActivity": "Добавить активность",
     "crm.addTask": "Добавить задачу",
     "crm.backToDeals": "Назад к сделкам",
+    "crm.cancel": "Отмена",
     "crm.clear": "Очистить",
+    "crm.close": "Закрыть",
     "crm.confirmDelete": "Вы уверены, что хотите удалить эту запись?",
+    "crm.confirmPurge": "Удалить эту запись навсегда? Это действие нельзя отменить.",
     "crm.contacts": "Контакты",
     "crm.count": "Количество",
+    "crm.dashboard": "Дашборд CRM",
     "crm.deal": "Сделка",
     "crm.deals": "Сделки",
+    "crm.dealsByStage": "Сделки по стадиям",
+    "crm.dealsCreatedByDay": "Сделки по дням создания",
     "crm.delete": "Удалить",
     "crm.details": "Подробности",
     "crm.edit": "Изменить",
@@ -331,6 +358,7 @@
     "crm.emptyDeals": "Сделки не найдены",
     "crm.emptyStage": "На этом этапе нет сделок",
     "crm.emptyTasks": "Задач пока нет",
+    "crm.emptyTrash": "Корзина пуста",
     "crm.exportCsv": "Экспорт в CSV",
     "crm.exportXlsx": "Экспорт в XLSX",
     "crm.field.amount": "Сумма",
@@ -353,6 +381,8 @@
     "crm.field.updatedAt": "Дата обновления",
     "crm.filters": "Фильтры",
     "crm.importCsv": "Импорт из CSV",
+    "crm.importFile": "Файл CSV",
+    "crm.importSubmit": "Импортировать",
     "crm.moveTo.lost": "Переместить в проигранные",
     "crm.moveTo.new": "Переместить в новые",
     "crm.moveTo.proposal": "Переместить в предложение",
@@ -360,8 +390,13 @@
     "crm.moveTo.won": "Переместить в выигранные",
     "crm.new": "Создать",
     "crm.none": "Нет",
+    "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
     "crm.pipelineBoard": "Доска воронки",
+    "crm.purge": "Удалить навсегда",
+    "crm.recentDeals": "Недавние сделки",
     "crm.refreshTimeline": "Обновить хронологию",
+    "crm.restore": "Восстановить",
+    "crm.retry": "Повторить",
     "crm.scanStale": "Найти неактивные сделки",
     "crm.search": "Поиск",
     "crm.stage.lost": "Проиграна",
@@ -372,17 +407,12 @@
     "crm.tasks": "Задачи",
     "crm.total": "Итого",
     "crm.trash": "Переместить в корзину",
+    "crm.trashTitle": "Корзина",
     "crm.view": "Просмотр",
-    "crm.workflow": "Рабочий процесс",
-    "crm.dashboard": "Дашборд CRM",
-    "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
-    "crm.dealsByStage": "Сделки по стадиям",
-    "crm.dealsCreatedByDay": "Сделки по дням создания",
-    "crm.recentDeals": "Недавние сделки",
     "crm.viewAll": "Смотреть все",
     "crm.widgetEmpty": "Пока нет данных",
     "crm.widgetError": "Не удалось загрузить виджет",
-    "crm.retry": "Повторить"
+    "crm.workflow": "Рабочий процесс"
   }
 };
   const screenRoute = "/r/sales/deals/:id";
@@ -606,6 +636,9 @@
             {/if}
           </div>
         </section>
+        <div class="spec-node" data-use="History" role="region" aria-label={tr("history.title")}>
+
+        </div>
       </div>
     {/if}
   </section>

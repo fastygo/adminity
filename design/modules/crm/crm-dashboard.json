@@ -6,7 +6,7 @@
   "title": {
     "t": "crm.dashboard"
   },
-  "description": "CRM dashboard at /d/crm. The deals stat renders KpiTile directly, without a second card. Pipeline amount by currency and deals by stage use the DashboardWidget chart variant; deals created by day uses the trend variant; recent deals uses the table variant. Each widget loads, empties and fails on its own: loading shows a skeleton, an empty result shows a message, and an error shows an alert with retry. Money uses format money with currencyField and tabular numerals; trend bucket keys use format date. The widget grid uses gap density.cardGap (24 comfortable, 16 compact). Screen nodes cannot declare responsive columns, so the one-column layout below 1024px is left to the runtime grid.",
+  "description": "CRM dashboard at /d/crm. The deals stat renders KpiTile directly, without a second card. Pipeline amount by currency and deals by stage use the DashboardWidget chart variant with a Chart node that has plot and legend parts; deals created by day uses the trend variant with the same Chart structure; recent deals uses the table variant and a Table node. Each widget loads, empties and fails on its own: loading shows a skeleton, an empty result shows a message, and an error shows an alert with retry. Money uses format money with currencyField and tabular numerals; trend bucket keys use format date. The widget grid uses gap density.cardGap (24 comfortable, 16 compact) and columns {base: 1, lg: 2}.",
   "data": {
     "deals": {
       "operation": "get_api_dashboards_id_widgets_widget",
@@ -281,10 +281,20 @@
                   ]
                 },
                 "then": {
-                  "use": "Box",
+                  "use": "Chart",
+                  "variant": "series-1",
+                  "aria": {
+                    "role": "figure",
+                    "attributes": {
+                      "aria-label": {
+                        "t": "crm.pipelineAmountByCurrency"
+                      }
+                    }
+                  },
                   "children": [
                     {
                       "use": "Box",
+                      "name": "plot",
                       "aria": {
                         "role": "img",
                         "attributes": {
@@ -316,10 +326,10 @@
                                 "text": {
                                   "$": "bucket.value"
                                 },
-                                "format": "money",
-                                "currencyField": "bucket.key",
                                 "align": "end",
-                                "fontVariantNumeric": "tabular-nums"
+                                "fontVariantNumeric": "tabular-nums",
+                                "format": "money",
+                                "currencyField": "bucket.key"
                               }
                             ]
                           }
@@ -328,6 +338,7 @@
                     },
                     {
                       "use": "Box",
+                      "name": "legend",
                       "children": [
                         {
                           "each": {
@@ -339,9 +350,20 @@
                           },
                           "do": {
                             "use": "Box",
+                            "name": "legend-item",
                             "children": [
                               {
+                                "use": "Box",
+                                "name": "swatch",
+                                "aria": {
+                                  "attributes": {
+                                    "aria-hidden": true
+                                  }
+                                }
+                              },
+                              {
                                 "use": "Text",
+                                "name": "legend-label",
                                 "text": {
                                   "$": "bucket.key"
                                 }
@@ -483,10 +505,20 @@
                   ]
                 },
                 "then": {
-                  "use": "Box",
+                  "use": "Chart",
+                  "variant": "series-1",
+                  "aria": {
+                    "role": "figure",
+                    "attributes": {
+                      "aria-label": {
+                        "t": "crm.dealsByStage"
+                      }
+                    }
+                  },
                   "children": [
                     {
                       "use": "Box",
+                      "name": "plot",
                       "aria": {
                         "role": "img",
                         "attributes": {
@@ -528,6 +560,7 @@
                     },
                     {
                       "use": "Box",
+                      "name": "legend",
                       "children": [
                         {
                           "each": {
@@ -539,9 +572,20 @@
                           },
                           "do": {
                             "use": "Box",
+                            "name": "legend-item",
                             "children": [
                               {
+                                "use": "Box",
+                                "name": "swatch",
+                                "aria": {
+                                  "attributes": {
+                                    "aria-hidden": true
+                                  }
+                                }
+                              },
+                              {
                                 "use": "Text",
+                                "name": "legend-label",
                                 "text": {
                                   "$": "bucket.key"
                                 }
@@ -683,10 +727,20 @@
                   ]
                 },
                 "then": {
-                  "use": "Box",
+                  "use": "Chart",
+                  "variant": "series-1",
+                  "aria": {
+                    "role": "figure",
+                    "attributes": {
+                      "aria-label": {
+                        "t": "crm.dealsCreatedByDay"
+                      }
+                    }
+                  },
                   "children": [
                     {
                       "use": "Box",
+                      "name": "plot",
                       "aria": {
                         "role": "img",
                         "attributes": {
@@ -729,6 +783,7 @@
                     },
                     {
                       "use": "Box",
+                      "name": "legend",
                       "children": [
                         {
                           "each": {
@@ -740,12 +795,24 @@
                           },
                           "do": {
                             "use": "Box",
+                            "name": "legend-item",
                             "children": [
                               {
+                                "use": "Box",
+                                "name": "swatch",
+                                "aria": {
+                                  "attributes": {
+                                    "aria-hidden": true
+                                  }
+                                }
+                              },
+                              {
                                 "use": "Text",
+                                "name": "legend-label",
                                 "text": {
                                   "$": "bucket.key"
-                                }
+                                },
+                                "format": "date"
                               }
                             ]
                           }
@@ -893,94 +960,96 @@
                   ]
                 },
                 "then": {
-                  "use": "Box",
-                  "as": "table",
-                  "label": {
-                    "t": "crm.recentDeals"
-                  },
-                  "children": [
-                    {
-                      "use": "Box",
-                      "as": "tr",
-                      "children": [
-                        {
-                          "use": "Text",
-                          "as": "th",
-                          "text": {
-                            "t": "crm.field.title"
-                          }
-                        },
-                        {
-                          "use": "Text",
-                          "as": "th",
-                          "text": {
-                            "t": "crm.field.stage"
-                          }
-                        },
-                        {
-                          "use": "Text",
-                          "as": "th",
-                          "text": {
-                            "t": "crm.field.amount"
-                          },
-                          "align": "end"
-                        }
-                      ]
-                    },
-                    {
-                      "each": {
-                        "$": "recent.rows"
-                      },
-                      "as": "row",
-                      "key": {
-                        "$": "row.id"
-                      },
-                      "do": {
-                        "use": "Box",
-                        "as": "tr",
-                        "children": [
-                          {
-                            "use": "Link",
-                            "as": "td",
-                            "text": {
-                              "$": "row.data.title"
-                            },
-                            "truncate": {
-                              "ellipsis": true,
-                              "lines": 1
-                            },
-                            "on": {
-                              "click": "openDeal"
-                            }
-                          },
-                          {
-                            "use": "Badge",
-                            "as": "td",
-                            "variant": "neutral",
-                            "text": {
-                              "$": "row.data.stage"
-                            }
-                          },
-                          {
-                            "use": "Text",
-                            "as": "td",
-                            "text": {
-                              "$": "row.data.amount"
-                            },
-                            "format": "money",
-                            "currencyField": "row.data.currency",
-                            "align": "end",
-                            "fontVariantNumeric": "tabular-nums"
-                          }
-                        ]
+                  "use": "Table",
+                  "aria": {
+                    "attributes": {
+                      "aria-label": {
+                        "t": "crm.recentDeals"
                       }
                     }
-                  ]
+                  },
+                  "slots": {
+                    "header": [
+                      {
+                        "use": "Text",
+                        "text": {
+                          "t": "crm.field.title"
+                        }
+                      },
+                      {
+                        "use": "Text",
+                        "text": {
+                          "t": "crm.field.stage"
+                        }
+                      },
+                      {
+                        "use": "Text",
+                        "text": {
+                          "t": "crm.field.amount"
+                        },
+                        "align": "end"
+                      }
+                    ],
+                    "body": [
+                      {
+                        "each": {
+                          "$": "recent.rows"
+                        },
+                        "as": "row",
+                        "key": {
+                          "$": "row.id"
+                        },
+                        "do": {
+                          "use": "Box",
+                          "as": "tr",
+                          "children": [
+                            {
+                              "use": "Link",
+                              "as": "td",
+                              "text": {
+                                "$": "row.data.title"
+                              },
+                              "truncate": {
+                                "ellipsis": true,
+                                "lines": 1
+                              },
+                              "on": {
+                                "click": "openDeal"
+                              }
+                            },
+                            {
+                              "use": "Badge",
+                              "as": "td",
+                              "variant": "neutral",
+                              "text": {
+                                "$": "row.data.stage"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "as": "td",
+                              "text": {
+                                "$": "row.data.amount"
+                              },
+                              "format": "money",
+                              "currencyField": "row.data.currency",
+                              "align": "end",
+                              "fontVariantNumeric": "tabular-nums"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             ]
           }
-        ]
+        ],
+        "columns": {
+          "base": 1,
+          "lg": 2
+        }
       }
     ]
   }

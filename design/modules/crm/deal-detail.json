@@ -47,6 +47,18 @@
         "sort": "dueAt",
         "limit": 200
       }
+    },
+    "history": {
+      "operation": "get_api_resources_dataset_collection_records_id_history",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": "deals",
+        "id": {
+          "$": "route.id"
+        }
+      }
     }
   },
   "actions": {
@@ -1155,6 +1167,36 @@
                     }
                   }
                 ]
+              }
+            },
+            {
+              "use": "History",
+              "name": "history",
+              "variant": "default",
+              "bind": {
+                "entries": {
+                  "source": "history",
+                  "field": "history",
+                  "mode": "read"
+                }
+              },
+              "flags": {
+                "empty": {
+                  "equals": [
+                    {
+                      "$": "history.history.length"
+                    },
+                    0
+                  ]
+                }
+              },
+              "aria": {
+                "role": "region",
+                "attributes": {
+                  "aria-label": {
+                    "t": "history.title"
+                  }
+                }
               }
             }
           ]

@@ -45,6 +45,17 @@
         "$": "filters.company"
       }
     }
+  },
+  "trash": {
+    "operation": "get_api_resources_dataset_collection_records",
+    "params": {
+      "dataset": {
+        "$": "crm.dataset"
+      },
+      "collection": "contacts",
+      "trash": "1",
+      "limit": 24
+    }
   }
 };
   const screenActions = {
@@ -133,6 +144,59 @@
   "toggleFilters": {
     "type": "event",
     "event": "toggleFilters"
+  },
+  "submitImportCsv": {
+    "type": "api",
+    "operation": "post_api_resources_dataset_collection_import_csv",
+    "params": {
+      "dataset": {
+        "$": "crm.dataset"
+      },
+      "collection": "contacts"
+    }
+  },
+  "cancelImportCsv": {
+    "type": "event",
+    "event": "cancelImportCsv"
+  },
+  "closeTrash": {
+    "type": "event",
+    "event": "closeTrash"
+  },
+  "restoreRecord": {
+    "type": "api",
+    "operation": "post_api_resources_dataset_collection_bulk",
+    "params": {
+      "dataset": {
+        "$": "crm.dataset"
+      },
+      "collection": "contacts",
+      "action": "restore",
+      "ids": [
+        {
+          "$": "row.id"
+        }
+      ]
+    }
+  },
+  "purgeRecord": {
+    "type": "api",
+    "operation": "post_api_resources_dataset_collection_bulk",
+    "params": {
+      "dataset": {
+        "$": "crm.dataset"
+      },
+      "collection": "contacts",
+      "action": "forceDelete",
+      "ids": [
+        {
+          "$": "row.id"
+        }
+      ]
+    },
+    "confirm": {
+      "t": "crm.confirmPurge"
+    }
   }
 };
   const screenI18n: Record<string, Record<string, string>> = {
@@ -142,12 +206,18 @@
     "crm.addActivity": "Add activity",
     "crm.addTask": "Add task",
     "crm.backToDeals": "Back to deals",
+    "crm.cancel": "Cancel",
     "crm.clear": "Clear",
+    "crm.close": "Close",
     "crm.confirmDelete": "Are you sure you want to delete this record?",
+    "crm.confirmPurge": "Delete this record forever? This cannot be undone.",
     "crm.contacts": "Contacts",
     "crm.count": "Count",
+    "crm.dashboard": "CRM dashboard",
     "crm.deal": "Deal",
     "crm.deals": "Deals",
+    "crm.dealsByStage": "Deals by stage",
+    "crm.dealsCreatedByDay": "Deals created by day",
     "crm.delete": "Delete",
     "crm.details": "Details",
     "crm.edit": "Edit",
@@ -156,6 +226,7 @@
     "crm.emptyDeals": "No deals found",
     "crm.emptyStage": "No deals in this stage",
     "crm.emptyTasks": "No tasks yet",
+    "crm.emptyTrash": "Trash is empty",
     "crm.exportCsv": "Export CSV",
     "crm.exportXlsx": "Export XLSX",
     "crm.field.amount": "Amount",
@@ -178,6 +249,8 @@
     "crm.field.updatedAt": "Updated at",
     "crm.filters": "Filters",
     "crm.importCsv": "Import CSV",
+    "crm.importFile": "CSV file",
+    "crm.importSubmit": "Import",
     "crm.moveTo.lost": "Move to lost",
     "crm.moveTo.new": "Move to new",
     "crm.moveTo.proposal": "Move to proposal",
@@ -185,8 +258,13 @@
     "crm.moveTo.won": "Move to won",
     "crm.new": "New",
     "crm.none": "None",
+    "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
     "crm.pipelineBoard": "Pipeline board",
+    "crm.purge": "Delete forever",
+    "crm.recentDeals": "Recent deals",
     "crm.refreshTimeline": "Refresh timeline",
+    "crm.restore": "Restore",
+    "crm.retry": "Retry",
     "crm.scanStale": "Find stale deals",
     "crm.search": "Search",
     "crm.stage.lost": "Lost",
@@ -197,17 +275,12 @@
     "crm.tasks": "Tasks",
     "crm.total": "Total",
     "crm.trash": "Move to trash",
+    "crm.trashTitle": "Trash",
     "crm.view": "View",
-    "crm.workflow": "Workflow",
-    "crm.dashboard": "CRM dashboard",
-    "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
-    "crm.dealsByStage": "Deals by stage",
-    "crm.dealsCreatedByDay": "Deals created by day",
-    "crm.recentDeals": "Recent deals",
     "crm.viewAll": "View all",
     "crm.widgetEmpty": "No data yet",
     "crm.widgetError": "Could not load this widget",
-    "crm.retry": "Retry"
+    "crm.workflow": "Workflow"
   },
   "ru": {
     "crm.actions": "Действия",
@@ -215,12 +288,18 @@
     "crm.addActivity": "Добавить активность",
     "crm.addTask": "Добавить задачу",
     "crm.backToDeals": "Назад к сделкам",
+    "crm.cancel": "Отмена",
     "crm.clear": "Очистить",
+    "crm.close": "Закрыть",
     "crm.confirmDelete": "Вы уверены, что хотите удалить эту запись?",
+    "crm.confirmPurge": "Удалить эту запись навсегда? Это действие нельзя отменить.",
     "crm.contacts": "Контакты",
     "crm.count": "Количество",
+    "crm.dashboard": "Дашборд CRM",
     "crm.deal": "Сделка",
     "crm.deals": "Сделки",
+    "crm.dealsByStage": "Сделки по стадиям",
+    "crm.dealsCreatedByDay": "Сделки по дням создания",
     "crm.delete": "Удалить",
     "crm.details": "Подробности",
     "crm.edit": "Изменить",
@@ -229,6 +308,7 @@
     "crm.emptyDeals": "Сделки не найдены",
     "crm.emptyStage": "На этом этапе нет сделок",
     "crm.emptyTasks": "Задач пока нет",
+    "crm.emptyTrash": "Корзина пуста",
     "crm.exportCsv": "Экспорт в CSV",
     "crm.exportXlsx": "Экспорт в XLSX",
     "crm.field.amount": "Сумма",
@@ -251,6 +331,8 @@
     "crm.field.updatedAt": "Дата обновления",
     "crm.filters": "Фильтры",
     "crm.importCsv": "Импорт из CSV",
+    "crm.importFile": "Файл CSV",
+    "crm.importSubmit": "Импортировать",
     "crm.moveTo.lost": "Переместить в проигранные",
     "crm.moveTo.new": "Переместить в новые",
     "crm.moveTo.proposal": "Переместить в предложение",
@@ -258,8 +340,13 @@
     "crm.moveTo.won": "Переместить в выигранные",
     "crm.new": "Создать",
     "crm.none": "Нет",
+    "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
     "crm.pipelineBoard": "Доска воронки",
+    "crm.purge": "Удалить навсегда",
+    "crm.recentDeals": "Недавние сделки",
     "crm.refreshTimeline": "Обновить хронологию",
+    "crm.restore": "Восстановить",
+    "crm.retry": "Повторить",
     "crm.scanStale": "Найти неактивные сделки",
     "crm.search": "Поиск",
     "crm.stage.lost": "Проиграна",
@@ -270,17 +357,12 @@
     "crm.tasks": "Задачи",
     "crm.total": "Итого",
     "crm.trash": "Переместить в корзину",
+    "crm.trashTitle": "Корзина",
     "crm.view": "Просмотр",
-    "crm.workflow": "Рабочий процесс",
-    "crm.dashboard": "Дашборд CRM",
-    "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
-    "crm.dealsByStage": "Сделки по стадиям",
-    "crm.dealsCreatedByDay": "Сделки по дням создания",
-    "crm.recentDeals": "Недавние сделки",
     "crm.viewAll": "Смотреть все",
     "crm.widgetEmpty": "Пока нет данных",
     "crm.widgetError": "Не удалось загрузить виджет",
-    "crm.retry": "Повторить"
+    "crm.workflow": "Рабочий процесс"
   }
 };
   const screenRoute = "/r/sales/contacts";
@@ -418,5 +500,55 @@
           </div>
         </div>
       {/if}
+    {/if}
+    {#if getPath(uiState, "importCsv")}
+      <div class="spec-node" data-use="Dialog" role="dialog" aria-modal={"true"} aria-label={tr("crm.importCsv")}>
+        <h2>{fmtSpecValue(tr("crm.importCsv"))}</h2>
+        <div class="field">
+          <label class="spec-label" for="f-csvFile">{fmtSpecValue(tr("crm.importFile"))}</label>
+          <input type="text" id="f-csvFile" placeholder={tr("crm.importFile")} />
+        </div>
+        {#if ({ "exists": getPath(uiState, "importError") })}
+          <span role="alert">{fmtSpecValue(getPath(uiState, "importError"))}</span>
+        {/if}
+        <div class="row">
+          <button type="button" onclick={() => { runAction("cancelImportCsv", {}); }}>{fmtSpecValue(tr("crm.cancel"))}</button>
+          <button type="button" class="primary" onclick={() => { runAction("submitImportCsv", {}); }}>{fmtSpecValue(tr("crm.importSubmit"))}</button>
+        </div>
+      </div>
+    {/if}
+    {#if getPath(uiState, "openTrash")}
+      <div class="spec-node" data-use="Sheet" role="dialog" aria-modal={"true"} aria-label={tr("crm.trashTitle")}>
+        <h2>{fmtSpecValue(tr("crm.trashTitle"))}</h2>
+        {#if getPath(ctx(), "trash.loading")}
+          <div class="skeleton skeleton-block" aria-hidden="true"></div>
+        {/if}
+        {#if ({ "exists": getPath(ctx(), "trash.error") })}
+          <span role="alert">{fmtSpecValue(getPath(ctx(), "trash.error"))}</span>
+        {/if}
+        {#if (!(getPath(ctx(), "trash.loading")) && !(({ "exists": getPath(ctx(), "trash.error") })) && (getPath(ctx(), "trash.total") === 0))}
+          <div class="empty"><span>{fmtSpecValue(tr("crm.emptyTrash"))}</span></div>
+        {/if}
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr>
+                <th><span>{fmtSpecValue(tr("crm.field.name"))}</span></th>
+                <th><span>{fmtSpecValue(tr("crm.actions"))}</span></th>
+            </tr></thead>
+            <tbody>
+              {#each asList(getPath(ctx(), "trash.records")) as row, i (getPath(row, "id") ?? i)}
+                <tr>
+                  <td>{fmtSpecValue(getPath(row, "data.name"))}</td>
+                  <td>
+                    <button type="button" class="sm" onclick={() => { runAction("restoreRecord", { row }); }}>{fmtSpecValue(tr("crm.restore"))}</button>
+                    <button type="button" class="danger sm" onclick={() => { runAction("purgeRecord", { row }); }}>{fmtSpecValue(tr("crm.purge"))}</button>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <button type="button" onclick={() => { runAction("closeTrash", {}); }}>{fmtSpecValue(tr("crm.close"))}</button>
+      </div>
     {/if}
   </section>

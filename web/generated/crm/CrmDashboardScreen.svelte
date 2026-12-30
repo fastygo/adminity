@@ -108,12 +108,18 @@
     "crm.addActivity": "Add activity",
     "crm.addTask": "Add task",
     "crm.backToDeals": "Back to deals",
+    "crm.cancel": "Cancel",
     "crm.clear": "Clear",
+    "crm.close": "Close",
     "crm.confirmDelete": "Are you sure you want to delete this record?",
+    "crm.confirmPurge": "Delete this record forever? This cannot be undone.",
     "crm.contacts": "Contacts",
     "crm.count": "Count",
+    "crm.dashboard": "CRM dashboard",
     "crm.deal": "Deal",
     "crm.deals": "Deals",
+    "crm.dealsByStage": "Deals by stage",
+    "crm.dealsCreatedByDay": "Deals created by day",
     "crm.delete": "Delete",
     "crm.details": "Details",
     "crm.edit": "Edit",
@@ -122,6 +128,7 @@
     "crm.emptyDeals": "No deals found",
     "crm.emptyStage": "No deals in this stage",
     "crm.emptyTasks": "No tasks yet",
+    "crm.emptyTrash": "Trash is empty",
     "crm.exportCsv": "Export CSV",
     "crm.exportXlsx": "Export XLSX",
     "crm.field.amount": "Amount",
@@ -144,6 +151,8 @@
     "crm.field.updatedAt": "Updated at",
     "crm.filters": "Filters",
     "crm.importCsv": "Import CSV",
+    "crm.importFile": "CSV file",
+    "crm.importSubmit": "Import",
     "crm.moveTo.lost": "Move to lost",
     "crm.moveTo.new": "Move to new",
     "crm.moveTo.proposal": "Move to proposal",
@@ -151,8 +160,13 @@
     "crm.moveTo.won": "Move to won",
     "crm.new": "New",
     "crm.none": "None",
+    "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
     "crm.pipelineBoard": "Pipeline board",
+    "crm.purge": "Delete forever",
+    "crm.recentDeals": "Recent deals",
     "crm.refreshTimeline": "Refresh timeline",
+    "crm.restore": "Restore",
+    "crm.retry": "Retry",
     "crm.scanStale": "Find stale deals",
     "crm.search": "Search",
     "crm.stage.lost": "Lost",
@@ -163,17 +177,12 @@
     "crm.tasks": "Tasks",
     "crm.total": "Total",
     "crm.trash": "Move to trash",
+    "crm.trashTitle": "Trash",
     "crm.view": "View",
-    "crm.workflow": "Workflow",
-    "crm.dashboard": "CRM dashboard",
-    "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
-    "crm.dealsByStage": "Deals by stage",
-    "crm.dealsCreatedByDay": "Deals created by day",
-    "crm.recentDeals": "Recent deals",
     "crm.viewAll": "View all",
     "crm.widgetEmpty": "No data yet",
     "crm.widgetError": "Could not load this widget",
-    "crm.retry": "Retry"
+    "crm.workflow": "Workflow"
   },
   "ru": {
     "crm.actions": "Действия",
@@ -181,12 +190,18 @@
     "crm.addActivity": "Добавить активность",
     "crm.addTask": "Добавить задачу",
     "crm.backToDeals": "Назад к сделкам",
+    "crm.cancel": "Отмена",
     "crm.clear": "Очистить",
+    "crm.close": "Закрыть",
     "crm.confirmDelete": "Вы уверены, что хотите удалить эту запись?",
+    "crm.confirmPurge": "Удалить эту запись навсегда? Это действие нельзя отменить.",
     "crm.contacts": "Контакты",
     "crm.count": "Количество",
+    "crm.dashboard": "Дашборд CRM",
     "crm.deal": "Сделка",
     "crm.deals": "Сделки",
+    "crm.dealsByStage": "Сделки по стадиям",
+    "crm.dealsCreatedByDay": "Сделки по дням создания",
     "crm.delete": "Удалить",
     "crm.details": "Подробности",
     "crm.edit": "Изменить",
@@ -195,6 +210,7 @@
     "crm.emptyDeals": "Сделки не найдены",
     "crm.emptyStage": "На этом этапе нет сделок",
     "crm.emptyTasks": "Задач пока нет",
+    "crm.emptyTrash": "Корзина пуста",
     "crm.exportCsv": "Экспорт в CSV",
     "crm.exportXlsx": "Экспорт в XLSX",
     "crm.field.amount": "Сумма",
@@ -217,6 +233,8 @@
     "crm.field.updatedAt": "Дата обновления",
     "crm.filters": "Фильтры",
     "crm.importCsv": "Импорт из CSV",
+    "crm.importFile": "Файл CSV",
+    "crm.importSubmit": "Импортировать",
     "crm.moveTo.lost": "Переместить в проигранные",
     "crm.moveTo.new": "Переместить в новые",
     "crm.moveTo.proposal": "Переместить в предложение",
@@ -224,8 +242,13 @@
     "crm.moveTo.won": "Переместить в выигранные",
     "crm.new": "Создать",
     "crm.none": "Нет",
+    "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
     "crm.pipelineBoard": "Доска воронки",
+    "crm.purge": "Удалить навсегда",
+    "crm.recentDeals": "Недавние сделки",
     "crm.refreshTimeline": "Обновить хронологию",
+    "crm.restore": "Восстановить",
+    "crm.retry": "Повторить",
     "crm.scanStale": "Найти неактивные сделки",
     "crm.search": "Поиск",
     "crm.stage.lost": "Проиграна",
@@ -236,17 +259,12 @@
     "crm.tasks": "Задачи",
     "crm.total": "Итого",
     "crm.trash": "Переместить в корзину",
+    "crm.trashTitle": "Корзина",
     "crm.view": "Просмотр",
-    "crm.workflow": "Рабочий процесс",
-    "crm.dashboard": "Дашборд CRM",
-    "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
-    "crm.dealsByStage": "Сделки по стадиям",
-    "crm.dealsCreatedByDay": "Сделки по дням создания",
-    "crm.recentDeals": "Недавние сделки",
     "crm.viewAll": "Смотреть все",
     "crm.widgetEmpty": "Пока нет данных",
     "crm.widgetError": "Не удалось загрузить виджет",
-    "crm.retry": "Повторить"
+    "crm.workflow": "Рабочий процесс"
   }
 };
   const screenRoute = "/d/crm";
@@ -313,7 +331,7 @@
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
         {#if (!(getPath(ctx(), "amount.loading")) && !(({ "exists": getPath(ctx(), "amount.error") })) && !((getPath(ctx(), "amount.result.count") === 0)))}
-          <div class="row">
+          <div class="spec-node" data-use="Chart" role="figure" aria-label={tr("crm.pipelineAmountByCurrency")}>
             <div class="row" role="img" aria-label={tr("crm.pipelineAmountByCurrency")}>
               {#each asList(getPath(ctx(), "amount.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
                 <div class="row">
@@ -325,6 +343,9 @@
             <div class="row">
               {#each asList(getPath(ctx(), "amount.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
                 <div class="row">
+                  <div class="row" aria-hidden={"true"}>
+
+                  </div>
                   <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
                 </div>
               {/each}
@@ -349,7 +370,7 @@
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
         {#if (!(getPath(ctx(), "byStage.loading")) && !(({ "exists": getPath(ctx(), "byStage.error") })) && !((getPath(ctx(), "byStage.result.count") === 0)))}
-          <div class="row">
+          <div class="spec-node" data-use="Chart" role="figure" aria-label={tr("crm.dealsByStage")}>
             <div class="row" role="img" aria-label={tr("crm.dealsByStage")}>
               {#each asList(getPath(ctx(), "byStage.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
                 <div class="row">
@@ -361,6 +382,9 @@
             <div class="row">
               {#each asList(getPath(ctx(), "byStage.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
                 <div class="row">
+                  <div class="row" aria-hidden={"true"}>
+
+                  </div>
                   <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
                 </div>
               {/each}
@@ -385,7 +409,7 @@
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
         {#if (!(getPath(ctx(), "created.loading")) && !(({ "exists": getPath(ctx(), "created.error") })) && !((getPath(ctx(), "created.result.count") === 0)))}
-          <div class="row">
+          <div class="spec-node" data-use="Chart" role="figure" aria-label={tr("crm.dealsCreatedByDay")}>
             <div class="row" role="img" aria-label={tr("crm.dealsCreatedByDay")}>
               {#each asList(getPath(ctx(), "created.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
                 <div class="row">
@@ -397,7 +421,10 @@
             <div class="row">
               {#each asList(getPath(ctx(), "created.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
                 <div class="row">
-                  <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
+                  <div class="row" aria-hidden={"true"}>
+
+                  </div>
+                  <span>{fmtSpecValue(getPath(bucket, "key"), "date")}</span>
                 </div>
               {/each}
             </div>
@@ -422,22 +449,24 @@
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
         {#if (!(getPath(ctx(), "recent.loading")) && !(({ "exists": getPath(ctx(), "recent.error") })) && !((getPath(ctx(), "recent.rows.length") === 0)))}
-          <table class="data">
-            <tbody>
-            <tr>
-              <th>{fmtSpecValue(tr("crm.field.title"))}</th>
-              <th>{fmtSpecValue(tr("crm.field.stage"))}</th>
-              <th class="spec-align-end">{fmtSpecValue(tr("crm.field.amount"))}</th>
-            </tr>
-            {#each asList(getPath(ctx(), "recent.rows")) as row, i (getPath(row, "id") ?? i)}
-              <tr>
-                <td><a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openDeal", { row }); }}>{fmtSpecValue(getPath(row, "data.title"))}</a></td>
-                <td><span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(row, "data.stage")))}</span></td>
-                <td class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(row, "data.amount"), "money", getPath(row, "data.currency"))}</td>
-              </tr>
-            {/each}
-            </tbody>
-          </table>
+          <div class="table-wrap" aria-label={tr("crm.recentDeals")}>
+            <table class="data">
+              <thead><tr>
+                  <th><span>{fmtSpecValue(tr("crm.field.title"))}</span></th>
+                  <th><span>{fmtSpecValue(tr("crm.field.stage"))}</span></th>
+                  <th class="num"><span class="spec-align-end">{fmtSpecValue(tr("crm.field.amount"))}</span></th>
+              </tr></thead>
+              <tbody>
+                {#each asList(getPath(ctx(), "recent.rows")) as row, i (getPath(row, "id") ?? i)}
+                  <tr>
+                    <td><a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openDeal", { row }); }}>{fmtSpecValue(getPath(row, "data.title"))}</a></td>
+                    <td><span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(row, "data.stage")))}</span></td>
+                    <td class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(row, "data.amount"), "money", getPath(row, "data.currency"))}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
         {/if}
         </div>
       </section>
