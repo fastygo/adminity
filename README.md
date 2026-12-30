@@ -49,3 +49,9 @@ Design tokens live in `packages/tokens/`, skins in `packages/tokens/skins/{sky,m
 - [Tungsten](https://github.com/tungstengo/tungsten) (MIT) for the admin panel this project matches in capabilities and user experience.
 - [Iconoir](https://iconoir.com/) (MIT) for the solid icon set.
 - [UI8Kit](https://github.com/ui8kit) for the component primitives and codegen engine.
+
+## Benchmark
+
+```sh
+go test ./internal/panel -bench . -benchtime=1s
+```

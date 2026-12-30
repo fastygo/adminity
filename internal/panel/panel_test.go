@@ -23,13 +23,13 @@ import (
 )
 
 type client struct {
-	t      *testing.T
+	t      testing.TB
 	h      http.Handler
 	cookie *http.Cookie
 	csrf   string
 }
 
-func setup(t *testing.T, dev bool) (*client, *panel.Panel) {
+func setup(t testing.TB, dev bool) (*client, *panel.Panel) {
 	t.Helper()
 	ctx := context.Background()
 	st, err := factory.Open(ctx, "sqlite://"+t.TempDir()+"/core.db")
