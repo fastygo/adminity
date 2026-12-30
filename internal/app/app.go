@@ -177,7 +177,8 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	}
 	if dev && env("ADMINITY_DEMO", "1") == "1" {
 		cfg.Tenancy = &panel.Tenancy{
-			Label: "Workspace",
+			Label:        "Workspace",
+			TenantScoped: profileTenantScoped(),
 			Of: func(_ context.Context, _ meta.Session) []panel.Tenant {
 				return profileTenants()
 			},

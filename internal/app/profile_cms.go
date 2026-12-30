@@ -205,3 +205,7 @@ func profileTenants() []panel.Tenant {
 		{ID: meta.DefaultTenant, Name: "Site", Datasets: []string{"site"}},
 	}
 }
+
+// profileTenantScoped declares no shared CMS collections: under column tenancy every
+// CMS collection is tenant-scoped.
+func profileTenantScoped() map[string]bool { return nil }

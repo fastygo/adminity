@@ -71,3 +71,5 @@ func profileTenants() []panel.Tenant {
 		{ID: "acme-eu", Name: "Acme Europe", Datasets: []string{"sales_eu"}},
 	}
 }
+
+func profileTenantScoped() map[string]bool { return crm.ColumnTenancyPolicy() }
