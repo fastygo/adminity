@@ -12,7 +12,7 @@
     "test:browser": "bun scripts/browser-smoke.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#8557675fcec262a0e794d1acd85c19c941995dc5"
+    "@fastygo/core-workspace": "github:fastygo/core#507e5cc4959960d67eb9f5bd97a21d60c50361bc"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
