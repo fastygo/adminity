@@ -1,0 +1,17 @@
+{
+  "name": "adminity",
+  "private": true,
+  "workspaces": ["web"],
+  "scripts": {
+    "generate": "bun scripts/generate.ts",
+    "generate:check": "bun scripts/generate.ts --check",
+    "verify:runtimes": "bun scripts/generate.ts --verify-runtimes",
+    "build:ui": "bun run --cwd web build",
+    "check:ui": "bun run --cwd web check",
+    "test:ui": "bun run --cwd web test"
+  },
+  "devDependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
+  }
+}

@@ -1,0 +1,169 @@
+// Package app wires Adminity as a Laravel Go application: the fastygo/server core with the
+// fastygo/crm module, the panel, and the adminity:* commands.
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"github.com/fastygo/crm/pkg/crm"
+	"github.com/fastygo/crm/pkg/presets/sales"
+	"github.com/fastygo/server/pkg/domain"
+	"github.com/fastygo/server/pkg/mount"
+	"github.com/fastygo/server/pkg/service"
+	"github.com/fastygo/server/pkg/store/factory"
+
+	"github.com/fastygo/adminity/internal/meta"
+	"github.com/fastygo/adminity/internal/panel"
+)
+
+// Version is the Adminity version.
+const Version = "0.1.0-dev"
+
+// Runtime holds the opened core and panel store.
+type Runtime struct {
+	Svc   *service.CoreService
+	Meta  *meta.Store
+	Panel *panel.Panel
+	close []func() error
+}
+
+// Close releases databases.
+func (rt *Runtime) Close() error {
+	for _, c := range rt.close {
+		_ = c()
+	}
+	return nil
+}
+
+func env(key, def string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return def
+}
+
+// DevMode reports whether development mode is on: ADMINITY_ENV=dev|development|local, or APP_ENV the same.
+// Production is the default, so the test login is off unless development is asked for explicitly.
+func DevMode() bool {
+	v := strings.ToLower(env("ADMINITY_ENV", env("APP_ENV", "production")))
+	return v == "dev" || v == "development" || v == "local"
+}
+
+// DataDir is where databases, uploads and backups live.
+func DataDir() string { return env("ADMINITY_DATA", "data") }
+
+// OpenStores opens the core store and the panel store and registers the CRM module.
+func OpenStores(ctx context.Context) (*Runtime, error) {
+	dataDir := DataDir()
+	if err := os.MkdirAll(dataDir, 0o750); err != nil {
+		return nil, err
+	}
+	st, err := factory.Open(ctx, env("ADMINITY_DSN", "sqlite://"+filepath.Join(dataDir, "adminity.db")))
+	if err != nil {
+		return nil, err
+	}
+	svc := service.NewCoreService(st, st, st, st, st)
+	m, err := meta.Open(ctx, filepath.Join(dataDir, "panel.db"))
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	rt := &Runtime{Svc: svc, Meta: m, close: []func() error{st.Close, m.Close}}
+	mod, err := crm.NewModule(svc, sales.Profile())
+	if err != nil {
+		rt.Close()
+		return nil, err
+	}
+	if err := svc.RegisterModule(mod); err != nil {
+		rt.Close()
+		return nil, err
+	}
+	return rt, nil
+}
+
+// Open opens the stores, seeds the demo datasets in development and builds the panel.
+func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
+	rt, err := OpenStores(ctx)
+	if err != nil {
+		return nil, err
+	}
+	dev := DevMode()
+	if dev && env("ADMINITY_DEMO", "1") == "1" {
+		if err := SeedDemo(ctx, rt.Svc); err != nil {
+			rt.Close()
+			return nil, fmt.Errorf("seed demo: %w", err)
+		}
+	}
+	if err := mount.CheckMounts(ctx, rt.Svc); err != nil {
+		rt.Close()
+		return nil, err
+	}
+	rt.Svc.RequireMounts()
+	rt.Panel = panel.New(rt.Svc, rt.Meta, panel.Config{
+		Path: env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
+		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
+	})
+	if err := rt.Panel.SeedRoles(ctx); err != nil {
+		rt.Close()
+		return nil, err
+	}
+	return rt, nil
+}
+
+type preset struct {
+	id    string
+	model json.RawMessage
+}
+
+// SeedDemo creates the CRM demo datasets from the fastygo/crm presets when they do not exist, mounts CRM and adds sample records.
+func SeedDemo(ctx context.Context, svc *service.CoreService) error {
+	admin := domain.OfflinePrincipal{}
+	existing, err := svc.ListDatasets(ctx, admin)
+	if err != nil {
+		return err
+	}
+	have := map[string]bool{}
+	for _, d := range existing {
+		have[d.ID] = true
+	}
+	for _, p := range []preset{{"sales", sales.EntityModel()}} {
+		if !have[p.id] {
+			if _, err := svc.CreateDataset(ctx, admin, domain.Dataset{ID: p.id, Name: p.id, EntityModel: p.model}); err != nil {
+				return err
+			}
+		}
+		if err := mount.MountModules(ctx, svc, map[string][]string{p.id: {"crm"}}); err != nil {
+			return err
+		}
+	}
+	return seedSales(ctx, svc)
+}
+
+// Options returns the Laravel Go application options.
+func Options(ui fs.FS) laravel.Options {
+	return laravel.Options{
+		Routes: laravel.Routes{
+			Bare: func(r *routing.Router, cfg *config.Config) {
+				rt, err := Open(context.Background(), ui)
+				if err != nil {
+					panic(err)
+				}
+				r.Handle(rt.Panel.Path()+"/{path...}", rt.Panel.Handler())
+				r.Handle(rt.Panel.Path(), rt.Panel.Handler())
+				r.Get("/", func(req *web.Request) *web.Response { return web.Redirect(rt.Panel.Path() + "/") })
+			},
+		},
+		Commands: []laravel.Command{makeUser{}, install{}, backup{}},
+	}
+}

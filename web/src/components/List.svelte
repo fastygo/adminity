@@ -1,0 +1,267 @@
+<script lang="ts">
+  import Icon from "../lib/Icon.svelte";
+  import Cell from "./Cell.svelte";
+  import { api, ApiError, download, key, type Resource, type Row } from "../lib/api";
+  import { app, t, toast, can, loadMeta } from "../lib/state.svelte";
+  import { router, navigate, href } from "../lib/router.svelte";
+
+  let { dataset, collection }: { dataset: string; collection: string } = $props();
+
+  let resource = $state<Resource | null>(null);
+  let rows = $state<Row[]>([]);
+  let total = $state(0);
+  let tabs = $state<{ value: string; count: number }[]>([]);
+  let totals = $state<Record<string, number>>({});
+  let trashCount = $state(0);
+  let loading = $state(true);
+  let error = $state("");
+  let selected = $state<string[]>([]);
+  let showFilters = $state(false);
+  let showColumns = $state(false);
+  let hidden = $state<string[]>([]);
+
+  const params = $derived(new URLSearchParams(router.search));
+  const trash = $derived(params.get("trash") === "1");
+  const rk = $derived(dataset + "/" + collection);
+  const page = $derived(Number(params.get("page") || 1));
+  const perPage = $derived(Number(params.get("perPage") || 25));
+  const sort = $derived(params.get("sort") || (trash ? "-deletedAt" : "-updatedAt"));
+  const pages = $derived(Math.max(1, Math.ceil(total / perPage)));
+  const visibleFields = $derived((resource?.fields ?? []).filter((f) => !hidden.includes(f.name)));
+
+  function setParam(changes: Record<string, string | null>, resetPage = true) {
+    const p = new URLSearchParams(router.search);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v === null || v === "") p.delete(k);
+      else p.set(k, v);
+    }
+    if (resetPage) p.delete("page");
+    const s = p.toString();
+    navigate("/r/" + rk + (s ? "?" + s : ""), true);
+  }
+
+  let seq = 0;
+  async function load() {
+    const mine = ++seq;
+    loading = true;
+    error = "";
+    try {
+      const out = await api("/resources/" + rk + "/records?" + params.toString());
+      if (mine !== seq) return;
+      resource = out.resource;
+      rows = out.records ?? [];
+      total = out.total;
+      tabs = out.tabs ?? [];
+      totals = out.totals ?? {};
+      trashCount = out.trashCount ?? 0;
+      selected = [];
+    } catch (e) {
+      error = e instanceof ApiError ? e.message : String(e);
+    } finally {
+      if (mine === seq) loading = false;
+    }
+  }
+  $effect(() => {
+    router.search;
+    dataset;
+    collection;
+    load();
+  });
+
+  function toggleSort(name: string) {
+    setParam({ sort: sort === name ? "-" + name : sort === "-" + name ? name : name });
+  }
+
+  const filterFields = $derived((resource?.fields ?? []).filter((f) => ["enum", "boolean", "belongsTo"].includes(f.control) || ["status", "stage", "kind", "pipeline"].includes(f.name) || ["date", "datetime"].includes(f.control) || f.name.endsWith("At")));
+  let optionCache = $state<Record<string, { id: string; label: string }[]>>({});
+  async function optionsFor(target: string) {
+    if (optionCache[target]) return;
+    try { optionCache[target] = (await api("/resources/" + dataset + "/" + target + "/options")).options ?? []; } catch {}
+  }
+
+  const allChecked = $derived(rows.length > 0 && selected.length === rows.length);
+  function toggleAll() {
+    selected = allChecked ? [] : rows.map((r) => r.id);
+  }
+
+  async function bulk(action: string) {
+    if (action === "delete" && !confirm(t("confirmDelete"))) return;
+    if (action === "forceDelete" && !confirm(t("confirmForce"))) return;
+    try {
+      const out = await api("/resources/" + rk + "/bulk", { method: "POST", json: { action, ids: selected } });
+      toast(action === "restore" ? t("restored") : t("deleted") + " (" + out.done + ")");
+      await load();
+      await loadMeta();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), true);
+    }
+  }
+
+  async function toggle(row: Row, field: string, value: boolean) {
+    try {
+      await api("/resources/" + rk + "/records/" + row.id, { method: "PATCH", json: { version: row.version, data: { [field]: value } } });
+      await load();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), true);
+    }
+  }
+
+  async function exportCsv() {
+    const p = new URLSearchParams(params);
+    if (selected.length) p.set("ids", selected.join(","));
+    await download("/resources/" + rk + "/export.csv?" + p.toString(), collection + ".csv");
+  }
+
+  const activeFilters = $derived([...params.keys()].filter((k) => k.startsWith("filter.")).length);
+</script>
+
+{#if error}
+  <div class="card empty" role="alert">{error}</div>
+{:else if resource}
+  <div class="crumbs"><a href={href("/")}>{t("dashboard")}</a><span>/</span><span>{resource.label}</span></div>
+  <div class="page-head">
+    <h1>{resource.label}{#if trash} · {t("trash")}{/if}</h1>
+    {#if can(rk, "export")}<button onclick={exportCsv}><Icon name="download-circle" />{t("export")}</button>{/if}
+    {#if trash}
+      <button onclick={() => setParam({ trash: null })}><Icon name="nav-arrow-left" />{t("back")}</button>
+    {:else}
+      <button onclick={() => setParam({ trash: "1" })}><Icon name="trash" />{t("trash")}{#if trashCount} ({trashCount}){/if}</button>
+      {#if can(rk, "create")}<button class="primary" onclick={() => navigate("/r/" + rk + "/new")}><Icon name="plus-circle" />{t("new")}</button>{/if}
+    {/if}
+  </div>
+
+  <div class="card">
+    {#if tabs.length && !trash}
+      <div class="tabs" role="tablist">
+        {#each tabs as tab}
+          <button role="tab" aria-selected={(params.get("tab") || "") === tab.value} onclick={() => setParam({ tab: tab.value || null })}>
+            {tab.value || t("all")}<span class="badge pill">{tab.count}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+    <div class="toolbar">
+      <div class="search">
+        <Icon name="bubble-search" />
+        <input type="search" placeholder={t("search")} aria-label={t("search")} value={params.get("q") || ""} oninput={(e) => setParam({ q: e.currentTarget.value })} />
+      </div>
+      <button aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}><Icon name="filter" />{t("filters")}{#if activeFilters} ({activeFilters}){/if}</button>
+      <div class="menu">
+        <button aria-expanded={showColumns} onclick={() => (showColumns = !showColumns)}><Icon name="window-tabs" />{t("columns")}</button>
+        {#if showColumns}
+          <div class="menu-list">
+            {#each resource.fields as f}
+              <label class="row" style="padding: 4px 12px; font-weight: 400"><input type="checkbox" checked={!hidden.includes(f.name)} onchange={() => (hidden = hidden.includes(f.name) ? hidden.filter((x) => x !== f.name) : [...hidden, f.name])} />{f.label}</label>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+    {#if showFilters}
+      <div class="filters">
+        {#each filterFields as f}
+          {#if f.control === "date" || f.control === "datetime" || f.name.endsWith("At")}
+            <div class="field">
+              <label for={"f-" + f.name}>{f.label}</label>
+              <div class="row">
+                <input id={"f-" + f.name} type="date" aria-label={f.label + " " + t("from")} value={params.get("filter." + f.name + ".from") || ""} onchange={(e) => setParam({ ["filter." + f.name + ".from"]: e.currentTarget.value })} />
+                <input type="date" aria-label={f.label + " " + t("to")} value={params.get("filter." + f.name + ".to") || ""} onchange={(e) => setParam({ ["filter." + f.name + ".to"]: e.currentTarget.value })} />
+              </div>
+            </div>
+          {:else if f.control === "belongsTo" && f.target}
+            <div class="field">
+              <label for={"f-" + f.name}>{f.label}</label>
+              <select id={"f-" + f.name} value={params.get("filter." + f.name) || ""} onfocus={() => optionsFor(f.target!)} onchange={(e) => setParam({ ["filter." + f.name]: e.currentTarget.value })}>
+                <option value="">{t("all")}</option>
+                {#each optionCache[f.target] ?? [] as o}<option value={o.id}>{o.label}</option>{/each}
+              </select>
+            </div>
+          {:else if f.control === "boolean"}
+            <div class="field">
+              <label for={"f-" + f.name}>{f.label}</label>
+              <select id={"f-" + f.name} value={params.get("filter." + f.name) || ""} onchange={(e) => setParam({ ["filter." + f.name]: e.currentTarget.value })}>
+                <option value="">{t("all")}</option><option value="true">{t("yes")}</option><option value="false">{t("no")}</option>
+              </select>
+            </div>
+          {:else}
+            <div class="field">
+              <label for={"f-" + f.name}>{f.label}</label>
+              <input id={"f-" + f.name} value={params.get("filter." + f.name) || ""} onchange={(e) => setParam({ ["filter." + f.name]: e.currentTarget.value })} />
+            </div>
+          {/if}
+        {/each}
+        <div class="field" style="justify-content: flex-end"><button onclick={() => { const p: Record<string, null> = {}; for (const k of params.keys()) if (k.startsWith("filter.")) p[k] = null; setParam(p); }}>{t("clear")}</button></div>
+      </div>
+    {/if}
+
+    {#if selected.length}
+      <div class="bulkbar" role="toolbar" aria-label={t("actions")}>
+        <strong>{selected.length} {t("selected")}</strong>
+        {#if trash}
+          {#if can(rk, "restore")}<button class="sm" onclick={() => bulk("restore")}><Icon name="undo-circle" small />{t("restore")}</button>{/if}
+          {#if can(rk, "forceDelete")}<button class="sm danger" onclick={() => bulk("forceDelete")}><Icon name="trash" small />{t("deleteForever")}</button>{/if}
+        {:else if can(rk, "delete")}
+          <button class="sm danger" onclick={() => bulk("delete")}><Icon name="trash" small />{t("delete")}</button>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th class="check"><input type="checkbox" aria-label={t("all")} checked={allChecked} onchange={toggleAll} /></th>
+            {#each visibleFields as f}
+              <th class={{ num: ["number", "money"].includes(f.column) }} aria-sort={sort === f.name ? "ascending" : sort === "-" + f.name ? "descending" : "none"}>
+                {#if f.sortable}<button onclick={() => toggleSort(f.name)}>{f.label}{#if sort === f.name}<Icon name="nav-arrow-up" small />{:else if sort === "-" + f.name}<Icon name="nav-arrow-down" small />{/if}</button>{:else}{f.label}{/if}
+              </th>
+            {/each}
+            {#if trash}<th>{t("deletedAt")}</th>{:else}<th><button onclick={() => toggleSort("updatedAt")}>{t("updatedAt")}</button></th>{/if}
+          </tr>
+        </thead>
+        <tbody>
+          {#each rows as row (row.id)}
+            <tr>
+              <td class="check"><input type="checkbox" aria-label={row.id} checked={selected.includes(row.id)} onchange={() => (selected = selected.includes(row.id) ? selected.filter((x) => x !== row.id) : [...selected, row.id])} /></td>
+              {#each visibleFields as f}
+                <td class={{ num: ["number", "money"].includes(f.column) }}>
+                  {#if f.name === resource.titleField && !trash}
+                    <a href={href("/r/" + rk + "/" + row.id)}><strong>{row.data[f.name] ?? row.id}</strong></a>
+                  {:else}
+                    <Cell {row} field={f} {dataset} ontoggle={(v) => toggle(row, f.name, v)} editable={!trash && can(rk, "update")} />
+                  {/if}
+                </td>
+              {/each}
+              <td class="muted">{new Date(trash ? row.deletedAt! : row.updatedAt).toLocaleString(app.locale)}</td>
+            </tr>
+          {:else}
+            <tr><td colspan={visibleFields.length + 2}><div class="empty"><Icon name="database" />{trash ? t("emptyTrash") : loading ? t("loading") : t("empty")}</div></td></tr>
+          {/each}
+        </tbody>
+        {#if Object.keys(totals).length && rows.length}
+          <tfoot>
+            <tr>
+              <td></td>
+              {#each visibleFields as f}<td class={{ num: ["number", "money"].includes(f.column) }}>{totals[f.name] !== undefined ? totals[f.name].toLocaleString(app.locale) : ""}</td>{/each}
+              <td></td>
+            </tr>
+          </tfoot>
+        {/if}
+      </table>
+    </div>
+    <div class="pager">
+      <span class="muted">{total} {t("records")}</span>
+      <div class="spacer"></div>
+      <label class="row">{t("perPage")}
+        <select style="width: auto" value={String(perPage)} onchange={(e) => setParam({ perPage: e.currentTarget.value })}>
+          {#each [10, 25, 50, 100] as n}<option value={String(n)}>{n}</option>{/each}
+        </select>
+      </label>
+      <span>{t("page")} {page} {t("of")} {pages}</span>
+      <button class="icon" aria-label={t("previous")} disabled={page <= 1} onclick={() => setParam({ page: String(page - 1) }, false)}><Icon name="nav-arrow-left" /></button>
+      <button class="icon" aria-label={t("next")} disabled={page >= pages} onclick={() => setParam({ page: String(page + 1) }, false)}><Icon name="nav-arrow-right" /></button>
+    </div>
+  </div>
+{:else}
+  <div class="skeleton"></div>
+{/if}

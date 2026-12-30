@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Adminity</title>
+    <script nonce="__CSP_NONCE__">
+      // Apply the saved theme and skin before the first paint, so there is no flash.
+      (function () {
+        try {
+          var t = localStorage.getItem("adminity.theme") || "system";
+          var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.dataset.skin = localStorage.getItem("adminity.skin") || "sky";
+          var l = localStorage.getItem("adminity.locale");
+          if (l) document.documentElement.lang = l;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-AqYG7Ies.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D5fWGCjd.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
