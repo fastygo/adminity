@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Preview",
-  "description": "Preview of a page or markdown field. Parts: toolbar, device-switch (desktop / mobile segmented control with 4px inner padding), device-option (32px high; selected is the active device) and frame (full width on desktop, min height 480). The mobile frame is 376px wide, centered. No-JS (html/template): the device options are links that set ?device=desktop or ?device=mobile, and the server renders the frame with the matching width; the frame itself is an iframe or the server-rendered page.",
+  "description": "Preview of a page, post or markdown field. Entity v3 stores the content as text with format markdown (pages.bodyMd, posts.bodyMd), the address as a unique string slug, the publication state as an enum status (draft | published | archived, default draft) and the publication time as a nullable timestamp publishedAt; collections with versioned=true keep versions. The preview renders the saved or draft Markdown on the server, shows the status as a badge and opens the record slug. Parts: toolbar, device-switch (desktop / mobile segmented control with 4px inner padding), device-option (32px high; selected is the active device) and frame (full width on desktop, min height 480). The mobile frame is 376px wide, centered. No-JS (html/template): the device options are links that set ?device=desktop or ?device=mobile, and the server renders the frame with the matching width; the frame itself is an iframe or the server-rendered page, and draft preview requires the edit permission on the server.",
   "primitive": "Box",
   "control": true,
   "parts": {
