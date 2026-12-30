@@ -172,6 +172,7 @@ func registerProfileRoutes(rt *Runtime) {
 		Fields: map[string]panel.FieldDisplayHint{
 			"status": {Display: "badge", Filterable: true, FilterChoices: []string{"draft", "published"}},
 			"locale": {Filterable: true, FilterChoices: []string{"en", "ru"}},
+			"body":   {Display: "markdown"},
 		},
 	})
 	for _, act := range []struct{ name, label, action string }{

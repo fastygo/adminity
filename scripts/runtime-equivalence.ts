@@ -134,9 +134,9 @@ try {
   const hH1 = await texts(h, "main h1"), sH1 = await texts(s, "main h1");
   check(sameSet(hH1, sH1), `list heading matches: ${hH1} / ${sH1}`);
   const hTh = await texts(h, "table.data th"), sTh = await texts(s, "table.data th");
-  const missingCols = hTh.filter((c) => !sTh.includes(c));
-  check(hTh.length > 0 && missingCols.length === 0, `list columns of the HTML runtime exist in Svelte (HTML: ${hTh.join(", ")}; Svelte: ${sTh.join(", ")})`);
-  if (hTh.length !== sTh.filter((c) => c).length) notes.push(`list columns differ: HTML shows ${hTh.length} (${hTh.join(", ")}), Svelte shows ${sTh.filter(Boolean).length} (${sTh.filter(Boolean).join(", ")})`);
+  const sCols = sTh.filter((c) => c);
+  const missingCols = hTh.filter((c) => !sCols.includes(c)).concat(sCols.filter((c) => !hTh.includes(c)));
+  check(hTh.length > 0 && missingCols.length === 0 && hTh.length === sCols.length, `list columns of the HTML runtime exist in Svelte (HTML: ${hTh.join(", ")}; Svelte: ${sTh.join(", ")})`);
   const hTabs = (await texts(h, "nav.tabs a")).map((t) => t.replace(/\s*\d+$/, ""));
   const sTabs = (await texts(s, ".tabs button, .tabs a, .tabs [role=tab]")).map((t) => t.replace(/\s*\d+$/, ""));
   check(hTabs.length > 0 && sameSet(hTabs, sTabs), `list tabs match: ${hTabs} / ${sTabs}`);
@@ -200,10 +200,13 @@ try {
   await s.waitForSelector("main label");
   await s.waitForTimeout(500);
   const hLabels = await texts(h, "main .field label"), sLabels = await texts(s, "main label");
-  const unknown = hLabels.filter((l) => !sLabels.includes(l));
-  check(hLabels.length > 0 && unknown.length === 0, `form labels of the HTML runtime exist in Svelte (HTML: ${hLabels.join(", ")}; Svelte: ${sLabels.join(", ")})`);
-  const absent = sLabels.filter((l) => !hLabels.includes(l));
-  if (absent.length) notes.push(`form fields missing in the HTML runtime: ${absent.join(", ")}`);
+  const unknown = hLabels.filter((l) => !sLabels.includes(l)).concat(sLabels.filter((l) => !hLabels.includes(l)));
+  check(hLabels.length > 0 && unknown.length === 0 && hLabels.length === sLabels.length, `form labels of the HTML runtime exist in Svelte (HTML: ${hLabels.join(", ")}; Svelte: ${sLabels.join(", ")})`);
+  // Read-only fields must be rendered read-only (disabled fieldset in Svelte, readonly/disabled controls in HTML).
+  const clean = (x: string) => x.replace(/\s+/g, " ").replace(/\*$/, "").trim();
+  const hReadonly = (await h.$$eval("main .field", (els) => els.filter((e) => e.querySelector("[readonly], select[disabled], input[disabled], fieldset[disabled]")).map((e) => (e.querySelector("label")?.textContent ?? "")))).map(clean).filter(Boolean);
+  const sReadonly = (await s.$$eval("main fieldset.field[disabled]", (els) => els.map((e) => (e.querySelector("label")?.textContent ?? "")))).map(clean).filter(Boolean);
+  check(sameSet(hReadonly, sReadonly), "read-only form fields match: HTML " + hReadonly + " / Svelte " + sReadonly);
   for (const cls of ["card", "field"]) check(await h.locator(`main .${cls}`).count() > 0 && await s.locator(`main .${cls}`).count() > 0, `form uses .${cls} in both runtimes`);
   const title = "Equivalence " + Date.now();
   await h.fill("#f-title", title);
@@ -212,6 +215,7 @@ try {
     const el = h.locator(`#f-${l}`);
     if (await el.count()) {
       const tag = await el.evaluate((e) => e.tagName);
+      if (!(await el.isEditable())) continue; // read-only fields are shown but cannot be edited
       if (tag === "SELECT") await el.selectOption({ index: 1 }); else await el.fill("default");
     }
   }
