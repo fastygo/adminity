@@ -255,7 +255,9 @@
               },
               "children": [
                 {
-                  "use": "Link",
+                  "use": "Button",
+                  "variant": "ghost",
+                  "size": "sm",
                   "text": {
                     "t": "crm.deals"
                   },
@@ -576,7 +578,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -589,7 +591,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -607,7 +613,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Badge",
@@ -624,7 +630,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -642,7 +652,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Badge",
@@ -659,7 +669,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -677,7 +691,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -694,7 +708,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -712,7 +730,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -725,7 +743,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -743,7 +765,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Link",
@@ -759,7 +781,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -777,7 +803,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -790,7 +816,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -808,7 +838,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Badge",
@@ -825,7 +855,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -843,7 +877,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -857,7 +891,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -875,7 +913,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -889,7 +927,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4
@@ -907,7 +949,7 @@
                           },
                           {
                             "use": "Box",
-                            "as": "dd",
+                            "as": "div",
                             "children": [
                               {
                                 "use": "Text",
@@ -921,7 +963,11 @@
                           }
                         ],
                         "columns": {
-                          "base": 1
+                          "base": 1,
+                          "sm": 1,
+                          "md": 1,
+                          "lg": 1,
+                          "xl": 1
                         },
                         "props": {
                           "gap": 4

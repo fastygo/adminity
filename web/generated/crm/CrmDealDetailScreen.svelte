@@ -455,7 +455,7 @@
     {:else}
       <div class="spec-grid" style="--cols-base: 1">
         <nav class="row" style="gap: 8px" role="navigation" aria-label={tr("crm.breadcrumb")}>
-          <a href="#/" onclick={(e) => { e.preventDefault(); runAction("back", {}); }}>{fmtSpecValue(tr("crm.deals"))}</a>
+          <button type="button" class="ghost sm" onclick={() => { runAction("back", {}); }}>{fmtSpecValue(tr("crm.deals"))}</button>
           <span aria-hidden={"true"}>{fmtSpecValue(tr("crm.breadcrumbSeparator"))}</span>
           <span aria-current="page">{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
         </nav>
@@ -497,71 +497,71 @@
           </div>
           <div class="card-body stack">
             <dl class="spec-grid" style="--cols-base: 1; --cols-md: 2; --cols-lg: 3; gap: 24px">
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.title"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.pipeline"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.pipeline")))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.stage"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.stage")))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.amount"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(ctx(), "deal.record.data.amount"), "money", getPath(ctx(), "deal.record.data.currency"))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.currency"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.currency"))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.contactId"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <a href="#/" onclick={(e) => { e.preventDefault(); runAction("openContact", {}); }}>{fmtSpecValue(getPath(ctx(), "deal.record.data.contactId__label"))}</a>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.sourceDatasetId"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.sourceDatasetId"))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.status"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.status")))}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.lastActivityAt"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.lastActivityAt"), "datetime")}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.createdAt"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.createdAt"), "datetime")}</span>
-                </dd>
+                </div>
               </div>
-              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
+              <div class="spec-grid" style="--cols-base: 1; --cols-sm: 1; --cols-md: 1; --cols-lg: 1; --cols-xl: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.updatedAt"))}</dt>
-                <dd class="row">
+                <div class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.updatedAt"), "datetime")}</span>
-                </dd>
+                </div>
               </div>
             </dl>
           </div>
