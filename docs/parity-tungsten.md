@@ -7,33 +7,33 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | Single binary with embedded panel | README, admin embed | done | 64a6d78 |
 | Resource lists generated from schema | admin resources | done (Entity v3 at runtime) | 64a6d78 |
 | List search | admin list search | done | 64a6d78 |
-| List sorting | admin list sort | done (panel-side) | 64a6d78 |
-| List filters | admin filters | done | 64a6d78 |
+| List sorting | admin list sort | done | b1af94d |
+| List filters | admin filters | done (exact filters pushed down to core) | b1af94d |
 | List tabs | admin tabs | done | 64a6d78 |
 | Inline toggles | admin inline edit | done (boolean fields) | 64a6d78 |
 | Column visibility | admin columns | done | 64a6d78 |
-| Pagination | admin pagination | done (cursor/keyset API with First/Prev/Next) | 9e4149b |
-| Forms with validation | admin forms | done | 64a6d78 |
+| Pagination | admin pagination | done (cursor/keyset API with First/Prev/Next) | b1af94d |
+| Forms with validation | admin forms | done (CRM-managed fields read-only) | 0927e1f |
 | Detail pages | admin detail | done (inline edit, related records) | 64a6d78 |
-| Relation fields (belongs to, many to many) | admin relations | partial (belongs to labels and pickers; many to many basic) | 64a6d78 |
-| Rich field types (markdown, repeater, key/value) | admin fields | planned | 64a6d78 |
-| Media library and uploads | admin uploads | partial (uploads checked by bytes; no media library UI) | 64a6d78 |
+| Relation fields (belongs to, many to many) | admin relations | done (Combobox single + multiple chips) | 65071f9 |
+| Rich field types (rich text, dates, money, options) | admin fields | done (RichText toolbar sanitized server-side, dates, money, options) | 65071f9 |
+| Media library and uploads | admin uploads | done (Media library UI + uploads checked by bytes) | 4ed270b |
 | Trash and soft delete | admin trash | done (panel trash) | 64a6d78 |
 | Bulk actions | admin bulk actions | done (delete, restore, force delete) | 64a6d78 |
 | CSV export | admin export | done | 64a6d78 |
-| Excel export | admin export | planned | 64a6d78 |
-| Import | admin import | planned | 64a6d78 |
-| Saved views | admin views | planned | 64a6d78 |
+| Excel export | admin export | done (OOXML .xlsx export) | 4ed270b |
+| Import | admin import | done (CSV import with schema validation) | 4ed270b |
+| Saved views | admin views | done (create, apply, delete per resource) | 4ed270b |
 | Roles and permissions | admin roles | done (role matrix and user role assignment) | 64a6d78 |
 | Sign-in | admin auth | done (development login admin / admin@123, dev mode only) | 64a6d78 |
-| Two-factor sign-in | admin 2FA | stub (deferred until Authfly OIDC) | 64a6d78 |
+| Two-factor sign-in | admin 2FA | stub (deferred behind auth port until Authfly OIDC) | 64a6d78 |
 | Impersonation | plugins/impersonation | done | 64a6d78 |
 | Dashboards with charts | admin dashboard | done (stat cards, line chart, breakdown) | 64a6d78 |
 | Global search (Ctrl+K) | admin search | done | 64a6d78 |
 | Dark theme | admin theme | done (system, light, dark, no FOUC) | 64a6d78 |
-| Skins | admin theme | done (Sky, Minimal, Grafite + density) | af1509c |
-| Mobile layout and menu | admin responsive | partial (mobile sheet menu; needs device checks) | 64a6d78 |
-| i18n (en, ru) | admin translations | partial (shell and common strings) | 64a6d78 |
+| Skins | admin theme | done (Sky, Minimal, Grafite + comfortable/compact density) | d30ac9b |
+| Mobile layout and menu | admin responsive | done (mobile Sheet below 1024px, Playwright verified) | 65071f9 |
+| i18n (en, ru) | admin translations | done (en and ru across shell, lists, forms, media, profile, notifications) | 4ed270b |
 | Strict CSP | admin security | done (per-request nonce) | 64a6d78 |
 | Server-side rich text sanitizing | admin sanitizer | done | 64a6d78 |
 | Upload content checks | admin uploads | done | 64a6d78 |
@@ -43,10 +43,10 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | Log viewer plugin | plugins | done | 64a6d78 |
 | Backups plugin | plugins | done | 64a6d78 |
 | Calendar plugin | plugins | done | 64a6d78 |
-| AI assistants over MCP | plugins | partial (plugin page; server MCP with RBAC) | 64a6d78 |
-| Plugin mechanism | plugins API | partial (built-in plugins; no external plugin registration) | 64a6d78 |
-| Notifications | admin notifications | planned | 64a6d78 |
-| Profile and settings | admin profile | planned | 64a6d78 |
-| Tenancy | admin tenancy | planned | 64a6d78 |
-| Demo app | examples | partial (CRM sales demo seeded in development) | 64a6d78 |
+| AI assistants over MCP | plugins | done (RBAC-checked MCP tool runner + server MCP endpoint) | 4ed270b |
+| Plugin mechanism | plugins API | done (RegisterPlugin / ExternalPlugins API + built-in plugins) | 4ed270b |
+| Notifications | admin notifications | done (TopBar bell, unread count, mark read) | 4ed270b |
+| Profile and settings | admin profile | done (display name, email, locale, timezone, 2FA stub note) | 4ed270b |
+| Tenancy | admin tenancy | planned (deferred; dataset scoping via Config.Datasets) | 64a6d78 |
+| Demo app | examples | done (CRM sales preset demo seeded in development) | 64a6d78 |
 | Benchmark | benchmark | done (`go test ./internal/panel -bench .`) | 5df2f61 |
