@@ -23,7 +23,7 @@ Adminity is an admin panel with the product capabilities of Tungsten (tungstengo
 
 ## Design deliverables owned by the design track
 
-`docs/ui-contract.md` (Tungsten screens mapped to UI8Kit primitives), the final Sky, Minimal and Grafite skins, and the Iconoir solid icon mapping are owned by the design track. Engineering does not author `docs/ui-contract.md` or the final skin files, and does not overwrite design files once they land. Until those files land, the repository carries placeholder tokens and the full Iconoir solid set. ADRs live in `docs/adr/`.
+`docs/ui-contract.md` (Tungsten screens mapped to UI8Kit primitives), the final Sky, Minimal and Grafite skins, and the Iconoir solid icon mapping are owned by the design track. Engineering does not author `docs/ui-contract.md` or the final skin files, and does not overwrite design files once they land. The design track delivered these files and the selected semantic Iconoir icons in af1509c. ADRs live in `docs/adr/`.
 
 Reserved paths, so design files can be dropped in without moving code:
 
@@ -50,4 +50,4 @@ Contract for dropped files:
 
 ## Consequences
 
-Placeholder skins are marked with a `PLACEHOLDER` comment and are replaced when the design files arrive.
+The repository contains the delivered Sky, Minimal and Grafite skins; changes to them belong to the design track.

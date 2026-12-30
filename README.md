@@ -13,6 +13,17 @@ ADMINITY_ENV=dev ./adminity serve
 
 Open http://localhost:8000/admin/ and sign in with `admin` / `admin@123`. The test login works only when `ADMINITY_ENV` (or `APP_ENV`) is `dev`, `development` or `local`. Production is the default and disables it.
 
+## Production
+
+```sh
+./adminity adminity:install
+./adminity serve
+```
+
+The installer creates the CRM demo datasets. Every start, in production and development, mounts CRM on existing compatible datasets.
+
+**There is no production sign-in until Authfly is connected.** Only the development login provider exists. In production, the server starts and logs a warning, and sign-in requests return HTTP 403. `adminity:make-user` assigns a role to a user but does not enable sign-in ([ADR-0004](docs/adr/ADR-0004-auth-port.md)).
+
 ## Configuration
 
 | Variable | Default | Meaning |
@@ -21,13 +32,13 @@ Open http://localhost:8000/admin/ and sign in with `admin` / `admin@123`. The te
 | `ADMINITY_DATA` | `data` | Directory for databases, panel store, uploads and backups |
 | `ADMINITY_DSN` | `sqlite://<data>/adminity.db` | Core database DSN |
 | `ADMINITY_DEMO` | `1` | Seed the CRM demo in development mode |
-| `ADMINITY_PATH` | `/admin` | Panel mount path |
+| `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |
 
 ## Console
 
 - `adminity:install`: create the data directory, databases and CRM demo datasets.
-- `adminity:make-user`: create a panel user.
+- `adminity:make-user`: assign a panel role to a user (does not create sign-in credentials).
 - `adminity:backup`: write a backup of every dataset.
 
 ## Development
@@ -42,7 +53,7 @@ go test ./...
 
 See [AGENTS.md](AGENTS.md), the ADRs in [docs/adr/](docs/adr/), [docs/slo.md](docs/slo.md) and the parity matrix [docs/parity-tungsten.md](docs/parity-tungsten.md).
 
-Design tokens live in `packages/tokens/`, skins in `packages/tokens/skins/{sky,minimal,grafite}.css`, and Iconoir solid icons in `packages/icons/`. The current skins are placeholders until the design skins land.
+Design tokens live in `packages/tokens/`, skins in `packages/tokens/skins/{sky,minimal,grafite}.css`, and Iconoir solid icons in `packages/icons/`. The design skins are Sky, Minimal and Grafite ([ADR-0005](docs/adr/ADR-0005-skins-and-theme.md)).
 
 ## Benchmark
 

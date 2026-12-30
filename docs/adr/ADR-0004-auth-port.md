@@ -15,3 +15,5 @@ Authentication goes through `internal/auth`:
 The development provider accepts `admin` / `admin@123` only when `ADMINITY_ENV` (or `APP_ENV`) is `dev`, `development` or `local`. The default is production, where the test login is disabled. Login is rate limited (10 per minute per IP). Sessions use the `adminity_session` cookie and the `X-CSRF-Token` header, with a 12 hour lifetime.
 
 Authfly (OIDC) will be added later as a `RedirectProvider`. It is not implemented now. Two-factor sign-in stays a stub until then.
+
+Production does start after `adminity:install`, because CRM is mounted in every mode, but there is no production sign-in until Authfly is connected. The only implemented sign-in provider is the development provider. Production login requests return HTTP 403 with an explicit message, and startup logs a warning. `adminity:make-user` only assigns a panel role and does not enable production sign-in.

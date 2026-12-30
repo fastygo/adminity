@@ -70,6 +70,7 @@ type Panel struct {
 	log     *slog.Logger
 
 	mu         sync.Mutex
+	trashMu    sync.Mutex
 	attempts   map[string][]time.Time
 	backups    map[string][]byte
 	extPlugins map[string]ExternalPlugin
@@ -385,7 +386,7 @@ func (p *Panel) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		p.noteAttempt(ip)
 		if errors.Is(err, auth.ErrDisabled) {
-			writeErr(w, http.StatusForbidden, "disabled", "Sign-in is not configured.")
+			writeErr(w, http.StatusForbidden, "disabled", "Production sign-in is not available until Authfly is connected. Only the development login exists.")
 			return
 		}
 		writeErr(w, http.StatusUnauthorized, "invalid_credentials", "These credentials do not match.")

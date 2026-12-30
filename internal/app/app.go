@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -105,6 +106,10 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 			return nil, fmt.Errorf("seed demo: %w", err)
 		}
 	}
+	if err := MountCRM(ctx, rt.Svc); err != nil {
+		rt.Close()
+		return nil, fmt.Errorf("mount CRM: %w", err)
+	}
 	if err := mount.CheckMounts(ctx, rt.Svc); err != nil {
 		rt.Close()
 		return nil, err
@@ -126,11 +131,36 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		}
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
+	if !dev {
+		slog.Warn(productionLoginMessage)
+	}
 	if err := rt.Panel.SeedRoles(ctx); err != nil {
 		rt.Close()
 		return nil, err
 	}
 	return rt, nil
+}
+
+const productionLoginMessage = "Production sign-in is not available until Authfly is connected. Only the development login exists; adminity:make-user assigns a role but does not enable sign-in."
+
+// MountCRM mounts CRM on every existing dataset whose schema is compatible with it.
+// Mounts live only for the lifetime of the process, so this runs at every start, in every mode.
+// It does not create datasets or sample records.
+func MountCRM(ctx context.Context, svc *service.CoreService) error {
+	missing, err := svc.MissingMounts(ctx)
+	if err != nil {
+		return err
+	}
+	mounts := map[string][]string{}
+	for _, m := range missing {
+		if m.Module == "crm" {
+			mounts[m.DatasetID] = append(mounts[m.DatasetID], "crm")
+		}
+	}
+	if len(mounts) == 0 {
+		return nil
+	}
+	return mount.MountModules(ctx, svc, mounts)
 }
 
 type preset struct {

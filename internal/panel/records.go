@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -808,7 +809,11 @@ func (p *Panel) handlePatch(w http.ResponseWriter, r *http.Request, s meta.Sessi
 }
 
 // softDelete copies the record into the trash, then deletes it from the core.
+// The two stores cannot share a transaction, so a failed core deletion is compensated
+// by restoring the previous trash state. A record is never removed before its copy is saved.
 func (p *Panel) softDelete(ctx context.Context, s meta.Session, res schema.Resource, id string) error {
+	p.trashMu.Lock()
+	defer p.trashMu.Unlock()
 	rec, err := p.svc.GetRecord(ctx, p.principal(ctx, s), res.Dataset, res.Collection, id)
 	if err != nil {
 		return err
@@ -816,10 +821,29 @@ func (p *Panel) softDelete(ctx context.Context, s meta.Session, res schema.Resou
 	if !recordInTenant(ctx, res, rec.Data) {
 		return domain.ErrNotFound
 	}
-	if _, err := p.svc.DeleteRecord(ctx, p.principal(ctx, s), res.Dataset, res.Collection, id); err != nil {
-		return err
+	item := meta.TrashItem{TenantID: activeTenantID(ctx), Dataset: res.Dataset, Collection: res.Collection, ID: id, Data: rec.Data, Version: rec.Version, CreatedAt: rec.CreatedAt.Format(time.RFC3339), DeletedAt: time.Now(), DeletedBy: actor(s)}
+	previous, err := p.meta.StageTrash(ctx, item)
+	if err != nil {
+		return fmt.Errorf("save record to trash: %w", err)
 	}
-	if err := p.meta.PutTrash(ctx, meta.TrashItem{TenantID: activeTenantID(ctx), Dataset: res.Dataset, Collection: res.Collection, ID: id, Data: rec.Data, Version: rec.Version, CreatedAt: rec.CreatedAt.Format(time.RFC3339), DeletedAt: time.Now(), DeletedBy: actor(s)}); err != nil {
+	if _, err := p.svc.DeleteRecord(ctx, p.principal(ctx, s), res.Dataset, res.Collection, id); err != nil {
+		// The request may have been canceled; compensation must still run.
+		cleanup := context.WithoutCancel(ctx)
+		// Keep the trash copy unless the core record is confirmed to still exist.
+		if _, checkErr := p.svc.GetRecord(cleanup, domain.OfflinePrincipal{}, res.Dataset, res.Collection, id); checkErr != nil {
+			p.log.Error("trash: core deletion failed; keeping trash copy", "dataset", res.Dataset, "collection", res.Collection, "id", id, "error", err, "check", checkErr)
+			return fmt.Errorf("delete record: %w", errors.Join(err, checkErr))
+		}
+		var rollbackErr error
+		if previous != nil {
+			rollbackErr = p.meta.PutTrash(cleanup, *previous)
+		} else {
+			rollbackErr = p.meta.DropTrash(cleanup, item.TenantID, res.Dataset, res.Collection, id)
+		}
+		if rollbackErr != nil {
+			p.log.Error("trash: rollback failed", "dataset", res.Dataset, "collection", res.Collection, "id", id, "error", rollbackErr)
+			return fmt.Errorf("delete record: %w", errors.Join(err, fmt.Errorf("roll back trash: %w", rollbackErr)))
+		}
 		return err
 	}
 	p.activity(ctx, s, res, id, "deleted")
@@ -827,6 +851,8 @@ func (p *Panel) softDelete(ctx context.Context, s meta.Session, res schema.Resou
 }
 
 func (p *Panel) restore(ctx context.Context, s meta.Session, res schema.Resource, id string) error {
+	p.trashMu.Lock()
+	defer p.trashMu.Unlock()
 	tid := activeTenantID(ctx)
 	t, err := p.meta.TrashItem(ctx, tid, res.Dataset, res.Collection, id)
 	if err != nil {
@@ -842,6 +868,12 @@ func (p *Panel) restore(ctx context.Context, s meta.Session, res schema.Resource
 	return nil
 }
 
+func (p *Panel) forceDelete(ctx context.Context, res schema.Resource, id string) error {
+	p.trashMu.Lock()
+	defer p.trashMu.Unlock()
+	return p.meta.DropTrash(ctx, activeTenantID(ctx), res.Dataset, res.Collection, id)
+}
+
 func (p *Panel) handleDelete(w http.ResponseWriter, r *http.Request, s meta.Session) {
 	force := r.URL.Query().Get("force") == "1"
 	op := "delete"
@@ -854,7 +886,7 @@ func (p *Panel) handleDelete(w http.ResponseWriter, r *http.Request, s meta.Sess
 	}
 	id := r.PathValue("id")
 	if force {
-		if err := p.meta.DropTrash(r.Context(), activeTenantID(r.Context()), res.Dataset, res.Collection, id); err != nil {
+		if err := p.forceDelete(r.Context(), res, id); err != nil {
 			coreErr(w, err)
 			return
 		}
@@ -904,7 +936,7 @@ func (p *Panel) handleBulk(w http.ResponseWriter, r *http.Request, s meta.Sessio
 		case "restore":
 			err = p.restore(r.Context(), s, res, id)
 		case "forceDelete":
-			err = p.meta.DropTrash(r.Context(), activeTenantID(r.Context()), res.Dataset, res.Collection, id)
+			err = p.forceDelete(r.Context(), res, id)
 			if err == nil {
 				p.activity(r.Context(), s, res, id, "deleted forever")
 			}

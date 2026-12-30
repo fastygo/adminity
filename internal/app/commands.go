@@ -52,6 +52,8 @@ func (makeUser) Run(ctx context.Context, c *console.Console) error {
 	c.Successf("User %s has the %s role.", username, role)
 	if DevMode() {
 		c.Info("Development mode: sign in with the test account admin / admin@123.")
+	} else {
+		c.Info(productionLoginMessage)
 	}
 	return nil
 }
@@ -74,7 +76,10 @@ func (install) Run(ctx context.Context, c *console.Console) error {
 		return err
 	}
 	c.Successf("Adminity is installed in %s.", DataDir())
-	c.Line(fmt.Sprintf("Start it with ADMINITY_ENV=dev and open %s.", env("ADMINITY_PATH", "/admin")))
+	c.Line(fmt.Sprintf("Start it with adminity serve and open %s. For development sign-in, set ADMINITY_ENV=dev.", env("ADMINITY_PATH", "/admin")))
+	if !DevMode() {
+		c.Info(productionLoginMessage)
+	}
 	return nil
 }
 

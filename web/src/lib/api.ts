@@ -1,5 +1,13 @@
-// API client for the Adminity panel API. The panel path is the first segment of the URL (/admin by default).
-export const base = "/" + (location.pathname.split("/")[1] || "admin");
+// API client for the Adminity panel API. The server sets <base> to the full panel path (/admin by default).
+function panelBase(): string {
+  const href = document.querySelector("base[href]")?.getAttribute("href");
+  if (href != null) {
+    return new URL(href, location.href).pathname.replace(/\/+$/, "");
+  }
+  // Vite development server and tests may load the client without a base element.
+  return "/" + (location.pathname.split("/")[1] || "admin");
+}
+export const base = panelBase();
 
 export class ApiError extends Error {
   status: number;

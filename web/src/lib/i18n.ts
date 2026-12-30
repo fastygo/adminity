@@ -4,7 +4,7 @@ export type Locale = "en" | "ru";
 const en: Record<string, string> = {
   dashboard: "Dashboard", resources: "Resources", plugins: "Plugins", roles: "Roles", appearance: "Appearance",
   signIn: "Sign in", signOut: "Sign out", username: "Username", password: "Password",
-  devHint: "Development mode: sign in with admin / admin@123.", prodHint: "Sign-in is not configured. Enable development mode or connect an identity provider.",
+  devHint: "Development mode: sign in with admin / admin@123.", prodHint: "Production sign-in is not available until Authfly is connected. Only the development login exists.",
   search: "Search", searchAll: "Search… (Ctrl+K)", filters: "Filters", clear: "Clear", columns: "Columns", export: "Export CSV",
   new: "New", create: "Create", save: "Save", cancel: "Cancel", edit: "Edit", delete: "Delete", restore: "Restore",
   deleteForever: "Delete forever", trash: "Trash", back: "Back", actions: "Actions", selected: "selected",
@@ -30,7 +30,7 @@ const en: Record<string, string> = {
 const ru: Record<string, string> = {
   dashboard: "Дашборд", resources: "Ресурсы", plugins: "Плагины", roles: "Роли", appearance: "Внешний вид",
   signIn: "Войти", signOut: "Выйти", username: "Логин", password: "Пароль",
-  devHint: "Режим разработки: войдите как admin / admin@123.", prodHint: "Вход не настроен. Включите режим разработки или подключите провайдер входа.",
+  devHint: "Режим разработки: войдите как admin / admin@123.", prodHint: "Вход в рабочем режиме будет доступен после подключения Authfly. Сейчас есть только вход для разработки.",
   search: "Поиск", searchAll: "Поиск… (Ctrl+K)", filters: "Фильтры", clear: "Сбросить", columns: "Столбцы", export: "Экспорт CSV",
   new: "Создать", create: "Создать", save: "Сохранить", cancel: "Отмена", edit: "Изменить", delete: "Удалить", restore: "Восстановить",
   deleteForever: "Удалить навсегда", trash: "Корзина", back: "Назад", actions: "Действия", selected: "выбрано",

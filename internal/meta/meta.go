@@ -319,6 +319,51 @@ type TrashItem struct {
 	DeletedBy  string         `json:"deletedBy"`
 }
 
+// StageTrash saves a trash copy before the core deletion and returns the entry it replaced, if any.
+// The trash key spans tenants, so the previous entry is read regardless of tenant.
+func (s *Store) StageTrash(ctx context.Context, t TrashItem) (*TrashItem, error) {
+	data, err := json.Marshal(t.Data)
+	if err != nil {
+		return nil, err
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	var previous *TrashItem
+	rows, err := tx.QueryContext(ctx, `SELECT tenant_id, dataset, collection, id, data, version, created_at, deleted_at, deleted_by
+	  FROM trash WHERE dataset = ? AND collection = ? AND id = ?`, t.Dataset, t.Collection, t.ID)
+	if err != nil {
+		return nil, err
+	}
+	if rows.Next() {
+		prev, err := scanTrash(rows)
+		if err != nil {
+			rows.Close()
+			return nil, err
+		}
+		previous = &prev
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT OR REPLACE INTO trash
+	  (tenant_id, dataset, collection, id, data, version, created_at, deleted_at, deleted_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		normTenant(t.TenantID), t.Dataset, t.Collection, t.ID, string(data), t.Version, t.CreatedAt, t.DeletedAt.Unix(), t.DeletedBy)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return previous, nil
+}
+
 // PutTrash keeps a deleted record for restore.
 func (s *Store) PutTrash(ctx context.Context, t TrashItem) error {
 	data, err := json.Marshal(t.Data)
