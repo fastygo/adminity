@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/fastygo/adminity/internal/meta"
 	"github.com/fastygo/adminity/internal/sanitize"
+	"github.com/fastygo/adminity/internal/storage"
 )
 
 func (p *Panel) handleDashboard(w http.ResponseWriter, r *http.Request, s meta.Session) {
@@ -366,12 +368,7 @@ func (p *Panel) registerPluginRoutes(base string) {
 			coreErr(w, err)
 			return
 		}
-		p.mu.Lock()
-		delete(p.backups, name)
-		p.mu.Unlock()
-		if p.cfg.DataDir != "" {
-			_ = os.Remove(filepath.Join(p.cfg.DataDir, "backups", name))
-		}
+		_ = p.cfg.Storage.Delete(r.Context(), "backups/"+name)
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 	p.api("GET "+b+"impersonate", func(w http.ResponseWriter, r *http.Request, s meta.Session) {
@@ -552,18 +549,9 @@ func (p *Panel) CreateBackup(ctx context.Context, kind string) (meta.Backup, err
 		return meta.Backup{}, err
 	}
 	name := "backup-" + time.Now().UTC().Format("20060102-150405") + "-" + randomToken(4) + ".json"
-	if p.cfg.DataDir != "" {
-		dir := filepath.Join(p.cfg.DataDir, "backups")
-		if err := os.MkdirAll(dir, 0o750); err != nil {
-			return meta.Backup{}, err
-		}
-		if err := os.WriteFile(filepath.Join(dir, name), data, 0o640); err != nil {
-			return meta.Backup{}, err
-		}
+	if err := p.cfg.Storage.Put(ctx, "backups/"+name, data); err != nil {
+		return meta.Backup{}, err
 	}
-	p.mu.Lock()
-	p.backups[name] = data
-	p.mu.Unlock()
 	bk := meta.Backup{TenantID: tid, Name: name, CreatedAt: time.Now().UTC(), Size: int64(len(data)), Kind: kind}
 	if err := p.meta.PutBackup(ctx, bk); err != nil {
 		return bk, err
@@ -571,56 +559,27 @@ func (p *Panel) CreateBackup(ctx context.Context, kind string) (meta.Backup, err
 	list, _ := p.meta.Backups(ctx, tid)
 	for i := 7; i < len(list); i++ {
 		_ = p.meta.DeleteBackup(ctx, tid, list[i].Name)
-		if p.cfg.DataDir != "" {
-			_ = os.Remove(filepath.Join(p.cfg.DataDir, "backups", list[i].Name))
-		}
+		_ = p.cfg.Storage.Delete(ctx, "backups/"+list[i].Name)
 	}
 	return bk, nil
 }
 
 func (p *Panel) backupData(name string) ([]byte, error) {
-	p.mu.Lock()
-	data, ok := p.backups[name]
-	p.mu.Unlock()
-	if ok {
-		return data, nil
-	}
-	if p.cfg.DataDir != "" {
-		return os.ReadFile(filepath.Join(p.cfg.DataDir, "backups", name))
-	}
-	return nil, os.ErrNotExist
+	return p.cfg.Storage.Get(context.Background(), "backups/"+name)
 }
 
-var _ = sha256.Size
-var _ = hex.EncodeToString
-
-// Uploads are content-addressed files in the data directory (or memory when none is set).
+// Uploads are content-addressed files kept in the storage adapter.
 func (p *Panel) putUpload(digest string, data []byte) error {
-	if p.cfg.DataDir != "" {
-		dir := filepath.Join(p.cfg.DataDir, "uploads")
-		if err := os.MkdirAll(dir, 0o750); err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.Join(dir, digest), data, 0o640)
-	}
-	p.mu.Lock()
-	p.backups["upload:"+digest] = data
-	p.mu.Unlock()
-	return nil
+	return p.cfg.Storage.Put(context.Background(), "uploads/"+digest, data)
 }
 
 func (p *Panel) getUpload(digest string) ([]byte, error) {
 	if _, err := hex.DecodeString(digest); err != nil || len(digest) != 64 {
 		return nil, os.ErrNotExist
 	}
-	if p.cfg.DataDir != "" {
-		return os.ReadFile(filepath.Join(p.cfg.DataDir, "uploads", digest))
-	}
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	data, ok := p.backups["upload:"+digest]
-	if !ok {
+	data, err := p.cfg.Storage.Get(context.Background(), "uploads/"+digest)
+	if errors.Is(err, storage.ErrNotFound) {
 		return nil, os.ErrNotExist
 	}
-	return data, nil
+	return data, err
 }

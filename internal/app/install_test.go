@@ -5,6 +5,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -55,5 +57,31 @@ func TestInstallThenStartInProduction(t *testing.T) {
 				t.Errorf("production login: got %d %s, want 403 explaining Authfly", w.Code, w.Body.String())
 			}
 		}()
+	}
+}
+
+func TestPostgresMetaFollowsDSN(t *testing.T) {
+	pg := os.Getenv("ADMINITY_TEST_POSTGRES_DSN")
+	if pg == "" {
+		t.Skip("ADMINITY_TEST_POSTGRES_DSN is not set")
+	}
+	productionEnv(t)
+	t.Setenv("ADMINITY_DSN", pg)
+	ctx := context.Background()
+	var output bytes.Buffer
+	c := console.New(strings.NewReader(""), &output, &output)
+	if err := (install{}).Run(ctx, c); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	rt, err := Open(ctx, nil)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	defer rt.Close()
+	if rt.Meta.Dialect() != "postgres" {
+		t.Fatalf("meta dialect = %q, want postgres", rt.Meta.Dialect())
+	}
+	if _, err := os.Stat(filepath.Join(DataDir(), "panel.db")); !os.IsNotExist(err) {
+		t.Fatalf("panel.db should not be created for PostgreSQL: %v", err)
 	}
 }

@@ -64,6 +64,34 @@ func DevMode() bool {
 // DataDir is where databases, uploads and backups live.
 func DataDir() string { return env("ADMINITY_DATA", "data") }
 
+// MetaDSN is the panel metadata DSN. ADMINITY_META_DSN overrides it. Otherwise PostgreSQL core databases
+// hold metadata in the same database (adminity_panel_ tables), and SQLite keeps <data>/panel.db.
+func MetaDSN(dataDir string) string {
+	if v := env("ADMINITY_META_DSN", ""); v != "" {
+		return v
+	}
+	core := env("ADMINITY_DSN", "sqlite://"+filepath.Join(dataDir, "adminity.db"))
+	if strings.HasPrefix(core, "postgres://") || strings.HasPrefix(core, "postgresql://") {
+		return core
+	}
+	return "sqlite://" + filepath.Join(dataDir, "panel.db")
+}
+
+func openMeta(ctx context.Context, dataDir string) (*meta.Store, error) {
+	dsn := MetaDSN(dataDir)
+	m, err := meta.OpenDSN(ctx, dsn)
+	if err != nil {
+		return nil, err
+	}
+	if m.Dialect() == "postgres" {
+		if _, err := m.ImportSQLite(ctx, filepath.Join(dataDir, "panel.db")); err != nil {
+			m.Close()
+			return nil, fmt.Errorf("import panel.db: %w", err)
+		}
+	}
+	return m, nil
+}
+
 // OpenStores opens the core store and the panel store and registers the CRM module.
 func OpenStores(ctx context.Context) (*Runtime, error) {
 	dataDir := DataDir()
@@ -75,7 +103,7 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 		return nil, err
 	}
 	svc := service.NewCoreService(st, st, st, st, st)
-	m, err := meta.Open(ctx, filepath.Join(dataDir, "panel.db"))
+	m, err := openMeta(ctx, dataDir)
 	if err != nil {
 		st.Close()
 		return nil, err

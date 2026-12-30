@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"errors"
+	"os"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -28,6 +29,9 @@ var (
 )
 
 func TestSoftDeleteFailureBetweenSteps(t *testing.T) {
+	if os.Getenv("ADMINITY_TEST_DB") == "postgres" {
+		t.Skip("failure injection uses SQLite triggers on the panel.db file")
+	}
 	cases := []struct {
 		name        string
 		coreTrigger string
@@ -104,11 +108,7 @@ func TestSoftDeleteFailureBetweenSteps(t *testing.T) {
 			if _, err := svc.CreateRecord(ctx, admin, "sales", "contacts", "c1", map[string]any{"name": "Anna"}); err != nil {
 				t.Fatal(err)
 			}
-			m, err := meta.Open(ctx, metaPath)
-			if err != nil {
-				t.Fatal(err)
-			}
-			t.Cleanup(func() { m.Close() })
+			m := openMeta(t, metaPath)
 			p := New(svc, m, Config{Dev: true})
 			s := meta.Session{Username: "admin", Role: "admin"}
 			res, err := p.resource(ctx, "sales", "contacts")

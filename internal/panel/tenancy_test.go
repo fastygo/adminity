@@ -16,7 +16,6 @@ import (
 	"github.com/fastygo/server/pkg/domain"
 	"github.com/fastygo/server/pkg/mount"
 	"github.com/fastygo/server/pkg/service"
-	"github.com/fastygo/server/pkg/store/factory"
 
 	"github.com/fastygo/adminity/internal/auth"
 	"github.com/fastygo/adminity/internal/meta"
@@ -60,11 +59,7 @@ func uploadPNG(t *testing.T, c *client, filename string, payload []byte) (*httpt
 
 func TestTenancyDatasetIsolation(t *testing.T) {
 	ctx := context.Background()
-	st, err := factory.Open(ctx, "sqlite://"+t.TempDir()+"/core.db")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { st.Close() })
+	st := openCore(t)
 	svc := service.NewCoreService(st, st, st, st, st)
 	mod, err := crm.NewModule(svc, sales.Profile())
 	if err != nil {
@@ -95,11 +90,7 @@ func TestTenancyDatasetIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	m, err := meta.Open(ctx, ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { m.Close() })
+	m := openMeta(t, ":memory:")
 
 	var pluginSeenTenant string
 	p := panel.New(svc, m, panel.Config{
@@ -332,11 +323,7 @@ func TestTenancyDatasetIsolation(t *testing.T) {
 
 func TestTenancyColumnIsolation(t *testing.T) {
 	ctx := context.Background()
-	st, err := factory.Open(ctx, "sqlite://"+t.TempDir()+"/core.db")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { st.Close() })
+	st := openCore(t)
 	svc := service.NewCoreService(st, st, st, st, st)
 
 	model := json.RawMessage("{\"$schema\":\"urn:smarty-cab:entity:3\",\"version\":3,\"name\":\"shared\",\"collections\":[{\"name\":\"tickets\",\"fields\":[{\"name\":\"team_id\",\"type\":\"string\",\"required\":true},{\"name\":\"title\",\"type\":\"string\",\"required\":true},{\"name\":\"dueAt\",\"type\":\"date\"}]}]}")
@@ -351,11 +338,7 @@ func TestTenancyColumnIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	m, err := meta.Open(ctx, ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { m.Close() })
+	m := openMeta(t, ":memory:")
 
 	p := panel.New(svc, m, panel.Config{
 		Dev: true,

@@ -5,6 +5,7 @@ go 1.27
 require (
 	github.com/fastygo/crm v0.0.0-20261229163227-c38733ca87bd
 	github.com/fastygo/server v0.0.0-20261229163221-10a6126c991e
+	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
 	golang.org/x/net v0.62.0
 	modernc.org/sqlite v1.64.0
@@ -23,7 +24,6 @@ require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
-	github.com/jackc/pgx/v5 v5.14.1 // indirect
 	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect

@@ -31,6 +31,7 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 | `ADMINITY_ENV` / `APP_ENV` | `production` | `dev`, `development` or `local` enables the development login and demo data |
 | `ADMINITY_DATA` | `data` | Directory for databases, panel store, uploads and backups |
 | `ADMINITY_DSN` | `sqlite://<data>/adminity.db` | Core database DSN |
+| `ADMINITY_META_DSN` | follows `ADMINITY_DSN` | Panel metadata DSN. By default a PostgreSQL `ADMINITY_DSN` stores metadata in the same database (`adminity_panel_` tables), and SQLite keeps `<data>/panel.db`. Supported engines: SQLite and PostgreSQL |
 | `ADMINITY_DEMO` | `1` | Seed the CRM demo in development mode |
 | `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |

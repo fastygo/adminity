@@ -8,8 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/fastygo/adminity/internal/meta"
@@ -351,12 +349,7 @@ func (p *Panel) handleUploadDelete(w http.ResponseWriter, r *http.Request, s met
 		return
 	}
 	if refs, err := p.meta.UploadRefCount(r.Context(), digest); err == nil && refs == 0 {
-		if p.cfg.DataDir != "" {
-			_ = os.Remove(filepath.Join(p.cfg.DataDir, "uploads", digest))
-		}
-		p.mu.Lock()
-		delete(p.backups, "upload:"+digest)
-		p.mu.Unlock()
+		_ = p.cfg.Storage.Delete(r.Context(), "uploads/"+digest)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

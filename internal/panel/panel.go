@@ -30,6 +30,7 @@ import (
 	"github.com/fastygo/adminity/internal/auth"
 	"github.com/fastygo/adminity/internal/meta"
 	"github.com/fastygo/adminity/internal/schema"
+	"github.com/fastygo/adminity/internal/storage"
 )
 
 // Config configures the panel.
@@ -46,6 +47,8 @@ type Config struct {
 	UI fs.FS
 	// DataDir holds backups; empty keeps backups in memory only.
 	DataDir string
+	// Storage holds upload and backup files. When nil, files go to DataDir, or to memory if DataDir is empty.
+	Storage storage.Blobs
 	// Datasets limits the panel to these datasets; empty means every dataset.
 	Datasets []string
 	// Tenancy enables multi-tenancy (workspace switching and strict isolation).
@@ -72,7 +75,6 @@ type Panel struct {
 	mu         sync.Mutex
 	trashMu    sync.Mutex
 	attempts   map[string][]time.Time
-	backups    map[string][]byte
 	extPlugins map[string]ExternalPlugin
 }
 
@@ -93,7 +95,14 @@ func New(svc *service.CoreService, m *meta.Store, cfg Config) *Panel {
 	if cfg.Auth.Passwords == nil && cfg.Auth.Redirect == nil && cfg.Dev {
 		cfg.Auth.Passwords = []auth.PasswordProvider{auth.Dev{}}
 	}
-	p := &Panel{cfg: cfg, svc: svc, meta: m, mux: http.NewServeMux(), started: time.Now(), log: cfg.Logger, attempts: map[string][]time.Time{}, backups: map[string][]byte{}, extPlugins: map[string]ExternalPlugin{}}
+	if cfg.Storage == nil {
+		if cfg.DataDir != "" {
+			cfg.Storage = storage.Dir{Root: cfg.DataDir}
+		} else {
+			cfg.Storage = storage.NewMemory()
+		}
+	}
+	p := &Panel{cfg: cfg, svc: svc, meta: m, mux: http.NewServeMux(), started: time.Now(), log: cfg.Logger, attempts: map[string][]time.Time{}, extPlugins: map[string]ExternalPlugin{}}
 	for _, ep := range cfg.ExternalPlugins {
 		p.RegisterPlugin(ep)
 	}
