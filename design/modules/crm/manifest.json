@@ -93,11 +93,29 @@
       "fields": {
         "pipeline": {
           "display": "badge",
-          "filterable": true
+          "filterable": true,
+          "filterChoices": [
+            "default"
+          ]
         },
         "stage": {
           "display": "badge",
-          "filterable": true
+          "filterable": true,
+          "filterChoices": [
+            "new",
+            "qualified",
+            "proposal",
+            "won",
+            "lost"
+          ]
+        },
+        "status": {
+          "filterable": true,
+          "filterChoices": [
+            "open",
+            "won",
+            "lost"
+          ]
         }
       },
       "filterOrder": [

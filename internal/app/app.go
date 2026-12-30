@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	laravel "go.laravel.com"
@@ -172,6 +173,9 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	for _, fp := range CRMFieldPresentations() {
 		rt.Panel.AddFieldPresentation(fp)
 	}
+	for _, d := range CRMDashboards() {
+		rt.Panel.AddDashboard(d)
+	}
 	if err := rt.migrateUploads(ctx); err != nil {
 		rt.Close()
 		return nil, err
@@ -271,12 +275,39 @@ func CRMFieldPolicies() []panel.FieldPolicy {
 // CRMFieldPresentations shows the pipeline and stage of CRM deals as the standard muted badge
 // and makes both fields filterable. Filter order is the original schema order.
 func CRMFieldPresentations() []panel.FieldPresentation {
-	badge := panel.FieldDisplayHint{Display: "badge", Filterable: true}
+	profile := sales.Profile()
+	pipeline := sales.DefaultPipeline()
+	stageSet := map[string]bool{pipeline.InitialStage: true}
+	for from, tos := range pipeline.AllowedTransitions {
+		stageSet[from] = true
+		for to := range tos {
+			stageSet[to] = true
+		}
+	}
+	for stage := range pipeline.TerminalStages {
+		stageSet[stage] = true
+	}
+	preferred := []string{"new", "qualified", "proposal", "won", "lost"}
+	var stages []string
+	for _, st := range preferred {
+		if stageSet[st] {
+			stages = append(stages, st)
+			delete(stageSet, st)
+		}
+	}
+	var rest []string
+	for st := range stageSet {
+		rest = append(rest, st)
+	}
+	sort.Strings(rest)
+	stages = append(stages, rest...)
+	statuses := append([]string{profile.Stage.OpenStatus}, profile.Stage.ClosedStatuses...)
 	return []panel.FieldPresentation{{
 		Collection: "deals",
 		Fields: map[string]panel.FieldDisplayHint{
-			"pipeline": badge,
-			"stage":    badge,
+			"pipeline": {Display: "badge", Filterable: true, FilterChoices: []string{pipeline.Name}},
+			"stage":    {Display: "badge", Filterable: true, FilterChoices: stages},
+			"status":   {Filterable: true, FilterChoices: statuses},
 		},
 		FilterOrder: []string{"pipeline", "stage", "contactId", "status", "lastActivityAt"},
 	}}
@@ -299,4 +330,18 @@ func (rt *Runtime) migrateUploads(ctx context.Context) error {
 		slog.Warn("Legacy uploads migrated partially", "rows", res.Rows, "migrated", res.Migrated)
 	}
 	return nil
+}
+
+// CRMDashboards registers the CRM dashboard with stat, trend, chart and table widgets.
+func CRMDashboards() []panel.Dashboard {
+	return []panel.Dashboard{{
+		ID: "crm", Title: "CRM",
+		Widgets: []panel.Widget{
+			{ID: "deals", Title: "Deals", Type: "stat", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count"}},
+			{ID: "amount", Title: "Pipeline amount", Type: "stat", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "sum", Field: "amount"}},
+			{ID: "by-stage", Title: "Deals by stage", Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", GroupBy: "stage"}},
+			{ID: "created", Title: "Deals created by day", Type: "trend", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", TimeField: "createdAt", Interval: "day"}},
+			{ID: "recent", Title: "Recent deals", Type: "table", Resource: "sales/deals", Columns: []string{"title", "stage", "amount"}, Limit: 5},
+		},
+	}}
 }
