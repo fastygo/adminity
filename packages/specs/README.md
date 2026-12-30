@@ -12,6 +12,7 @@ and other runtimes is the next step. The current Svelte screens do not consume t
 | `design/density.json` | `comfortable` and `compact` sizes and spacing | Figma Designer |
 | `design/typography.json` | Text styles and mobile text styles | Figma Designer |
 | `design/components/<name>.json` | Component parts, variants, sizes and states | Figma Designer |
+| `design/modules/<module>/<name>.json` | Design specs for components used only by one module | Figma Designer |
 | `components/<name>.json` | Reusable compositions of UI8Kit primitives | Engineering |
 | `fields.json` | Entity v3 types and formats to controls, cells and filters | Engineering |
 | `layouts/<name>.json` | Shared layouts with named slots | Engineering, with Figma Designer for visuals |
@@ -21,6 +22,10 @@ and other runtimes is the next step. The current Svelte screens do not consume t
 | `icons.json` | Semantic icon names mapped to files in `packages/icons/` | Engineering, with Figma Designer |
 | `fixtures/<name>.json` | Sample data for rendering screens, layouts or components | Engineering |
 | `spec.schema.json`, `schema/` | JSON Schema draft 2020-12 contracts | Engineering, coordinated with Figma Designer for visual changes |
+
+Shared component specs live in `packages/specs/design/components/`; module-only ones live in
+`packages/specs/design/modules/<name>/`, where `<name>` is the module name. Both use the same design-component schema.
+File names and component names are unique across these locations.
 
 Figma Designer owns everything under `design/`. If the designer needs a new visual property, change the schemas together
 with the engineering owner. The files committed now are minimal starting examples.

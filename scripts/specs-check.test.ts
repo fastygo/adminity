@@ -314,3 +314,29 @@ describe("extended design properties", () => {
     fails(/space\.bad.*does not match skin token --radius/);
   });
 });
+
+describe("module-only design components", () => {
+  test("module directory uses the design-component schema", () => {
+    const cms = read(button);
+    cms.name = "CmsButton";
+    write("design/modules/cms/cms-button.json", cms);
+    edit("screens/topbar.json", (d) => {
+      d.view.children.push({ use: "CmsButton", design: "cms-button" });
+    });
+    expect(messages()).toEqual([]);
+
+    edit("design/modules/cms/cms-button.json", (d) => { d.parts.root.base.margin = 6; d.parts.root.base.touchTargetHeight = 32; });
+    fails(/design\/modules\/cms\/cms-button\.json.*6 violates the grid/);
+    fails(/design\/modules\/cms\/cms-button\.json.*below the mobile minimum/);
+    edit("design/modules/cms/cms-button.json", (d) => { delete d.parts.root; });
+    fails(/missing required property "root"/);
+  });
+
+  test("duplicate and misplaced module components fail", () => {
+    write("design/modules/crm/button.json", read(button));
+    fails(/duplicate design component file name "button"/);
+    fails(/duplicate design component "Button"/);
+    write("design/modules/loose.json", read(button));
+    fails(/design\/modules\/loose\.json.*unknown spec file/);
+  });
+});

@@ -7,6 +7,7 @@
     "design/density.json": "schema/design-density.schema.json",
     "design/typography.json": "schema/design-typography.schema.json",
     "design/components/*.json": "schema/design-component.schema.json",
+    "design/modules/*/*.json": "schema/design-component.schema.json",
     "components/*.json": "schema/component.schema.json",
     "fields.json": "schema/fields.schema.json",
     "layouts/*.json": "schema/layout.schema.json",

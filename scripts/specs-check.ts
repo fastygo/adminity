@@ -293,6 +293,10 @@ function skinTypeMatches(expected: string, actual: string): boolean {
   return (expected === "spacing" || expected === "dimension") && (actual === "spacing" || actual === "dimension");
 }
 
+function isDesignComponent(f: string): boolean {
+  return /^design\/(?:components\/[^/]+|modules\/[^/]+\/[^/]+)\.json$/.test(f);
+}
+
 type Token = { type: string; values: J[] };
 const paddingSides = ["block", "inline", "blockStart", "blockEnd", "inlineStart", "inlineEnd"];
 
@@ -449,8 +453,10 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
 
   for (const [f, d] of docs) {
     const folder = f.includes("/") ? f.slice(0, f.lastIndexOf("/")) : "";
-    if (folder === "design/components") {
-      designs.set(basename(f, ".json"), d);
+    if (isDesignComponent(f)) {
+      const id = basename(f, ".json");
+      if (designs.has(id)) add(f, "", 'duplicate design component file name "' + id + '"');
+      designs.set(id, d);
       if (designByName.has(d.name)) add(f, "/name", 'duplicate design component "' + d.name + '"');
       designByName.set(d.name, d);
       for (const group of ["variants", "sizes"]) for (const [n, v] of Object.entries<J>(d[group] ?? {}))
@@ -470,7 +476,7 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
 
   // Mobile-first: base, density and state values apply on mobile.
   // Responsive sm and above may use a smaller desktop hit area.
-  for (const [f, d] of docs) if (f.startsWith("design/components/")) {
+  for (const [f, d] of docs) if (isDesignComponent(f)) {
     const visit = (v: J, path: string) => {
       if (!isObj(v)) return;
       for (const [k, x] of Object.entries(v)) {
@@ -539,7 +545,7 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
       add(f, "/layout", 'unknown layout "' + d.layout + '"');
 
     const scan = (v: J, path: string) => {
-      if (isObj(v) && f.startsWith("design/components/") && isObj(v.noJs)) {
+      if (isObj(v) && isDesignComponent(f) && isObj(v.noJs)) {
         const screen = v.noJs.fallback?.screen;
         if (typeof screen === "string" && !groups.screens.has(screen))
           add(f, path + "/noJs/fallback/screen", 'unknown fallback screen "' + screen + '"');
