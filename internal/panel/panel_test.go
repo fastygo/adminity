@@ -182,9 +182,10 @@ func TestSchemaDrivenListSearchTabsSortAndRelations(t *testing.T) {
 	if row["contactId__label"] != "Anna" {
 		t.Fatalf("relation label %v", row)
 	}
-	_, out = c.do("GET", "/admin/api/resources/sales/deals/records?perPage=2&page=2", nil)
+	_, p1 := c.do("GET", "/admin/api/resources/sales/deals/records?limit=2", nil)
+	_, out = c.do("GET", "/admin/api/resources/sales/deals/records?limit=2&cursor="+p1["nextCursor"].(string), nil)
 	if len(out["records"].([]any)) != 1 {
-		t.Fatalf("page 2: %v", out["records"])
+		t.Fatalf("cursor page 2: %v", out["records"])
 	}
 }
 
@@ -299,5 +300,55 @@ func TestRolesLimitAccess(t *testing.T) {
 	}
 	if rec, _ := c.do("GET", "/admin/api/roles", nil); rec.Code != 403 {
 		t.Fatalf("viewer roles: %d", rec.Code)
+	}
+}
+
+func TestCursorPaginationAndPushedDownFilters(t *testing.T) {
+	c, _ := setup(t, true)
+	c.login("admin", "admin@123")
+
+	// Fast path: cursor pagination with limit=2 across 3 deals.
+	rec, page1 := c.do("GET", "/admin/api/resources/sales/deals/records?limit=2", nil)
+	if rec.Code != 200 {
+		t.Fatalf("page1: %d %s", rec.Code, rec.Body)
+	}
+	rows1 := page1["records"].([]any)
+	if len(rows1) != 2 || page1["hasMore"] != true {
+		t.Fatalf("expected 2 rows and hasMore=true, got len=%d hasMore=%v", len(rows1), page1["hasMore"])
+	}
+	if _, hasTotal := page1["total"]; hasTotal {
+		t.Fatalf("multi-page fast path should omit expensive total count, got %v", page1["total"])
+	}
+	cur, _ := page1["nextCursor"].(string)
+	if cur == "" {
+		t.Fatal("expected non-empty nextCursor")
+	}
+
+	rec, page2 := c.do("GET", "/admin/api/resources/sales/deals/records?limit=2&cursor="+cur, nil)
+	if rec.Code != 200 {
+		t.Fatalf("page2: %d %s", rec.Code, rec.Body)
+	}
+	rows2 := page2["records"].([]any)
+	if len(rows2) != 1 || page2["hasMore"] != false {
+		t.Fatalf("expected 1 row and hasMore=false, got len=%d hasMore=%v", len(rows2), page2["hasMore"])
+	}
+
+	// Pushed-down exact equality filter on contactId=c1 (2 deals fit on one page -> cheap total).
+	rec, filt := c.do("GET", "/admin/api/resources/sales/deals/records?filter.contactId=c1&limit=24", nil)
+	if rec.Code != 200 {
+		t.Fatalf("filter: %d %s", rec.Code, rec.Body)
+	}
+	if filt["total"].(float64) != 2 {
+		t.Fatalf("expected 2 deals for c1, got %v", filt["total"])
+	}
+
+	// Sorted path also paginates with cursor.
+	rec, sp1 := c.do("GET", "/admin/api/resources/sales/deals/records?sort=title&limit=2", nil)
+	if rec.Code != 200 || sp1["hasMore"] != true {
+		t.Fatalf("sorted page1: %d %v", rec.Code, sp1)
+	}
+	rec, sp2 := c.do("GET", "/admin/api/resources/sales/deals/records?sort=title&limit=2&cursor="+sp1["nextCursor"].(string), nil)
+	if rec.Code != 200 || len(sp2["records"].([]any)) != 1 || sp2["hasMore"] != false {
+		t.Fatalf("sorted page2: %d %v", rec.Code, sp2)
 	}
 }

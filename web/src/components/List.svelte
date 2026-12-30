@@ -9,8 +9,11 @@
 
   let resource = $state<Resource | null>(null);
   let rows = $state<Row[]>([]);
-  let total = $state(0);
-  let tabs = $state<{ value: string; count: number }[]>([]);
+  let total = $state<number | null>(null);
+  let nextCursor = $state("");
+  let hasMore = $state(false);
+  let prevCursors = $state<string[]>([]);
+  let tabs = $state<{ value: string; count?: number }[]>([]);
   let totals = $state<Record<string, number>>({});
   let trashCount = $state(0);
   let loading = $state(true);
@@ -23,21 +26,43 @@
   const params = $derived(new URLSearchParams(router.search));
   const trash = $derived(params.get("trash") === "1");
   const rk = $derived(dataset + "/" + collection);
-  const page = $derived(Number(params.get("page") || 1));
-  const perPage = $derived(Number(params.get("perPage") || 25));
-  const sort = $derived(params.get("sort") || (trash ? "-deletedAt" : "-updatedAt"));
-  const pages = $derived(Math.max(1, Math.ceil(total / perPage)));
-  const visibleFields = $derived((resource?.fields ?? []).filter((f) => !hidden.includes(f.name)));
+  const cursor = $derived(params.get("cursor") || "");
+  const perPage = $derived(Number(params.get("limit") || params.get("perPage") || 24));
+  const sort = $derived(params.get("sort") || "");
+    const visibleFields = $derived((resource?.fields ?? []).filter((f) => !hidden.includes(f.name)));
 
-  function setParam(changes: Record<string, string | null>, resetPage = true) {
+  function setParam(changes: Record<string, string | null>, resetCursor = true) {
     const p = new URLSearchParams(router.search);
     for (const [k, v] of Object.entries(changes)) {
       if (v === null || v === "") p.delete(k);
       else p.set(k, v);
     }
-    if (resetPage) p.delete("page");
+    if (resetCursor) {
+      p.delete("cursor");
+      p.delete("page");
+      prevCursors = [];
+    }
     const s = p.toString();
     navigate("/r/" + rk + (s ? "?" + s : ""), true);
+  }
+
+  function goFirst() {
+    prevCursors = [];
+    setParam({ cursor: null }, false);
+  }
+  function goPrev() {
+    if (prevCursors.length === 0) {
+      goFirst();
+      return;
+    }
+    const prev = prevCursors[prevCursors.length - 1];
+    prevCursors = prevCursors.slice(0, -1);
+    setParam({ cursor: prev || null }, false);
+  }
+  function goNext() {
+    if (!nextCursor) return;
+    prevCursors = [...prevCursors, cursor];
+    setParam({ cursor: nextCursor }, false);
   }
 
   let seq = 0;
@@ -50,7 +75,9 @@
       if (mine !== seq) return;
       resource = out.resource;
       rows = out.records ?? [];
-      total = out.total;
+      total = typeof out.total === "number" ? out.total : null;
+      nextCursor = out.nextCursor ?? "";
+      hasMore = Boolean(out.hasMore);
       tabs = out.tabs ?? [];
       totals = out.totals ?? {};
       trashCount = out.trashCount ?? 0;
@@ -250,16 +277,16 @@
       </table>
     </div>
     <div class="pager">
-      <span class="muted">{total} {t("records")}</span>
+      <span class="muted" aria-live="polite">{total !== null ? total : rows.length} {t("records")}{#if total === null && hasMore}+{/if}</span>
       <div class="spacer"></div>
       <label class="row">{t("perPage")}
-        <select style="width: auto" value={String(perPage)} onchange={(e) => setParam({ perPage: e.currentTarget.value })}>
-          {#each [10, 25, 50, 100] as n}<option value={String(n)}>{n}</option>{/each}
+        <select style="width: auto" value={String(perPage)} onchange={(e) => setParam({ limit: e.currentTarget.value, perPage: null })}>
+          {#each [24, 48, 96] as n}<option value={String(n)}>{n}</option>{/each}
         </select>
       </label>
-      <span>{t("page")} {page} {t("of")} {pages}</span>
-      <button class="icon" aria-label={t("previous")} disabled={page <= 1} onclick={() => setParam({ page: String(page - 1) }, false)}><Icon name="chevron-left" /></button>
-      <button class="icon" aria-label={t("next")} disabled={page >= pages} onclick={() => setParam({ page: String(page + 1) }, false)}><Icon name="chevron-right" /></button>
+      <button class="sm" disabled={loading || (!cursor && prevCursors.length === 0)} onclick={goFirst}>{t("first")}</button>
+      <button class="icon" aria-label={t("previous")} disabled={loading || (!cursor && prevCursors.length === 0)} onclick={goPrev}><Icon name="chevron-left" /></button>
+      <button class="icon" aria-label={t("next")} disabled={loading || !hasMore} onclick={goNext}><Icon name="chevron-right" /></button>
     </div>
   </div>
 {:else}

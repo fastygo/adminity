@@ -12,7 +12,7 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | List tabs | admin tabs | done | 64a6d78 |
 | Inline toggles | admin inline edit | done (boolean fields) | 64a6d78 |
 | Column visibility | admin columns | done | 64a6d78 |
-| Pagination | admin pagination | done (page and per-page over panel reads) | 64a6d78 |
+| Pagination | admin pagination | done (cursor/keyset API with First/Prev/Next) | 9e4149b |
 | Forms with validation | admin forms | done | 64a6d78 |
 | Detail pages | admin detail | done (inline edit, related records) | 64a6d78 |
 | Relation fields (belongs to, many to many) | admin relations | partial (belongs to labels and pickers; many to many basic) | 64a6d78 |
