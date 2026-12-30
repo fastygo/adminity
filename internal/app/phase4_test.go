@@ -47,8 +47,16 @@ func TestCRMFilterChoicesAndDashboards(t *testing.T) {
 	if w.Code != 200 || out["result"] == nil {
 		t.Fatalf("widget: %d %s", w.Code, w.Body)
 	}
-	w, out = c.do(http.MethodGet, "/admin/api/resources/sales/deals/aggregate?op=sum&field=amount", nil)
+	w, out = c.do(http.MethodGet, "/admin/api/resources/sales/deals/aggregate?op=sum&field=amount&groupBy=currency", nil)
 	if w.Code != 200 || out["count"].(float64) == 0 {
 		t.Fatalf("aggregate: %d %s", w.Code, w.Body)
+	}
+	w, _ = c.do(http.MethodGet, "/admin/api/resources/sales/deals/aggregate?op=sum&field=amount", nil)
+	if w.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("sum of money without currency grouping: %d %s, want 422", w.Code, w.Body)
+	}
+	w, out = c.do(http.MethodGet, "/admin/api/dashboards/crm/widgets/amount", nil)
+	if w.Code != 200 || out["result"] == nil {
+		t.Fatalf("amount widget: %d %s", w.Code, w.Body)
 	}
 }

@@ -338,7 +338,7 @@ func CRMDashboards() []panel.Dashboard {
 		ID: "crm", Title: "CRM",
 		Widgets: []panel.Widget{
 			{ID: "deals", Title: "Deals", Type: "stat", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count"}},
-			{ID: "amount", Title: "Pipeline amount", Type: "stat", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "sum", Field: "amount"}},
+			{ID: "amount", Title: "Pipeline amount by currency", Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "sum", Field: "amount", GroupBy: "currency"}},
 			{ID: "by-stage", Title: "Deals by stage", Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", GroupBy: "stage"}},
 			{ID: "created", Title: "Deals created by day", Type: "trend", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", TimeField: "createdAt", Interval: "day"}},
 			{ID: "recent", Title: "Recent deals", Type: "table", Resource: "sales/deals", Columns: []string{"title", "stage", "amount"}, Limit: 5},
