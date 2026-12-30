@@ -10,7 +10,13 @@
   let open = $state(false);
   let notifOpen = $state(false);
   let notifs = $state<Notif[]>([]);
-  let unread = $state(0);
+  let unread = $state<number | string>(0);
+  const hasUnread = $derived(unread === "99+" || Number(unread) > 0);
+  const notifLabel = $derived.by(() => {
+    if (!hasUnread) return t("notifications");
+    if (typeof unread !== "number" || !Number.isFinite(unread)) return t("notifications") + ", " + t("moreThan99Unread");
+    return t("notifications") + ", " + unread + " " + t("unread");
+  });
   let theme = $state<Theme>(getTheme());
 
   async function loadNotifs() {
@@ -59,15 +65,15 @@
   </button>
   <div class="spacer"></div>
   <div class="menu notif-menu">
-    <button class="icon ghost notif-button" aria-label={t("notifications")} aria-haspopup="menu" aria-expanded={notifOpen} onclick={() => { notifOpen = !notifOpen; if (notifOpen) loadNotifs(); }}>
-      <Icon name="bell" />{#if unread > 0}<span class="badge notif-badge">{unread > 99 ? "99+" : unread}</span>{/if}
+    <button class="icon ghost notif-button" aria-label={notifLabel} aria-haspopup="menu" aria-expanded={notifOpen} onclick={() => { notifOpen = !notifOpen; if (notifOpen) loadNotifs(); }}>
+      <Icon name="bell" />{#if hasUnread}<span class="badge notif-badge" aria-hidden="true">{unread === "99+" || Number(unread) > 99 ? "99+" : unread}</span>{/if}
     </button>
     {#if notifOpen}
       <div class="menu-list" role="menu" style="min-width: 280px; max-height: 360px; overflow: auto">
         <div class="row" style="padding: 4px 8px">
           <strong>{t("notifications")}</strong>
           <div class="spacer"></div>
-          {#if unread > 0}<button class="ghost sm" onclick={markAllRead}><Icon name="mark-all-read" small />{t("markAllRead")}</button>{/if}
+          {#if hasUnread}<button class="ghost sm" onclick={markAllRead}><Icon name="mark-all-read" small />{t("markAllRead")}</button>{/if}
         </div>
         <div class="sep"></div>
         {#if notifs.length === 0}

@@ -613,7 +613,6 @@ func (s *Store) ListNotifications(ctx context.Context, userID string, limit int)
 	}
 	defer rows.Close()
 	var out []Notification
-	unread := 0
 	for rows.Next() {
 		var n Notification
 		var readAt, at int64
@@ -621,11 +620,18 @@ func (s *Store) ListNotifications(ctx context.Context, userID string, limit int)
 			return nil, 0, err
 		}
 		n.Read = readAt > 0
-		if !n.Read {
-			unread++
-		}
 		n.CreatedAt = time.Unix(at, 0).UTC()
 		out = append(out, n)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, 0, err
+	}
+	rows.Close()
+	// Count all unread notifications, including those beyond the returned list.
+	var unread int
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM notifications WHERE (user_id = ? OR user_id = '*') AND read_at = 0`, userID).Scan(&unread); err != nil {
+		return nil, 0, err
 	}
 	return out, unread, rows.Err()
 }

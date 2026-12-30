@@ -233,15 +233,14 @@ table.data .check { width: 40px; padding-right: 0; }
 .chart-legend .swatch { display: inline-block; width: 16px; height: 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
 .notif-button { position: relative; }
 .notif-badge {
-  position: absolute; top: 0; right: 0; z-index: 1; width: max-content; min-width: 16px; max-width: 100%;
+  position: absolute; top: -4px; right: -4px; z-index: 1; width: max-content; min-width: 16px; max-width: 100%;
   min-height: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
   font-size: 12px; line-height: 16px; justify-content: center; white-space: nowrap;
   background: var(--primary); color: var(--primary-foreground); pointer-events: none;
 }
 
-/* Anchor the count at the bell's top-right corner, overlapping the bell only slightly. */
-.notif-button:has(.notif-badge) .icon-svg { transform: translate(-4px, 4px); }
-:root[data-density="compact"] .notif-badge { top: -4px; right: -4px; }
+/* Anchor the count at the stationary bell's top-right corner, overlapping the bell only slightly. */
+:root[data-density="compact"] .notif-badge { top: -8px; right: -4px; }
 
 /* Keep the search icon clear of the placeholder in compact density (the compact padding shorthand resets padding-left). */
 :root[data-density="compact"] .toolbar .search input[type="search"] { padding-left: 40px; }
