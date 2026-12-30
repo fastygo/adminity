@@ -7,5 +7,6 @@ export default defineConfig({
   base: "./",
   build: { outDir: "../cmd/adminity/dist", emptyOutDir: true },
   server: { proxy: { "/admin/api": "http://127.0.0.1:8080" } },
+  resolve: { conditions: ["browser"] },
   test: { environment: "jsdom" },
 });

@@ -60,8 +60,8 @@
   <div class="crumbs"><a href={href("/r/" + rk)}>{resource.label}</a><span>/</span><span>{title}</span></div>
   <div class="page-head">
     <h1>{title}</h1>
-    {#if can(rk, "delete")}<button class="danger" onclick={remove}><Icon name="trash" />{t("delete")}</button>{/if}
-    {#if can(rk, "update")}<button class="primary" onclick={() => navigate("/r/" + rk + "/" + id + "/edit")}><Icon name="edit-pencil" />{t("edit")}</button>{/if}
+    {#if can(rk, "delete")}<button class="danger" onclick={remove}><Icon name="delete" />{t("delete")}</button>{/if}
+    {#if can(rk, "update")}<button class="primary" onclick={() => navigate("/r/" + rk + "/" + id + "/edit")}><Icon name="edit" />{t("edit")}</button>{/if}
   </div>
   <section class="card">
     <div class="card-head"><h2>{t("details")}</h2></div>
@@ -78,7 +78,7 @@
               {:else}
                 <Cell row={record} field={f} {dataset} editable={can(rk, "update")} ontoggle={async (v) => { draft = v; editing = f.name; await saveInline(f.name); }} />
                 {#if can(rk, "update") && !["toggle", "belongsTo", "manyToMany"].includes(f.control)}
-                  <button class="icon ghost sm" aria-label={t("edit") + " " + f.label} onclick={() => { draft = record!.data[f.name] ?? ""; editing = f.name; }}><Icon name="edit-pencil" small /></button>
+                  <button class="icon ghost sm" aria-label={t("edit") + " " + f.label} onclick={() => { draft = record!.data[f.name] ?? ""; editing = f.name; }}><Icon name="edit" small /></button>
                 {/if}
               {/if}
             </dd>

@@ -31,7 +31,7 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | Dashboards with charts | admin dashboard | done (stat cards, line chart, breakdown) | 64a6d78 |
 | Global search (Ctrl+K) | admin search | done | 64a6d78 |
 | Dark theme | admin theme | done (system, light, dark, no FOUC) | 64a6d78 |
-| Skins | admin theme | partial (Sky, Minimal, Grafite placeholders) | 64a6d78 |
+| Skins | admin theme | done (Sky, Minimal, Grafite + density) | af1509c |
 | Mobile layout and menu | admin responsive | partial (mobile sheet menu; needs device checks) | 64a6d78 |
 | i18n (en, ru) | admin translations | partial (shell and common strings) | 64a6d78 |
 | Strict CSP | admin security | done (per-request nonce) | 64a6d78 |

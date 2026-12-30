@@ -121,12 +121,12 @@
   <div class="crumbs"><a href={href("/")}>{t("dashboard")}</a><span>/</span><span>{resource.label}</span></div>
   <div class="page-head">
     <h1>{resource.label}{#if trash} · {t("trash")}{/if}</h1>
-    {#if can(rk, "export")}<button onclick={exportCsv}><Icon name="download-circle" />{t("export")}</button>{/if}
+    {#if can(rk, "export")}<button onclick={exportCsv}><Icon name="download" />{t("export")}</button>{/if}
     {#if trash}
-      <button onclick={() => setParam({ trash: null })}><Icon name="nav-arrow-left" />{t("back")}</button>
+      <button onclick={() => setParam({ trash: null })}><Icon name="chevron-left" />{t("back")}</button>
     {:else}
-      <button onclick={() => setParam({ trash: "1" })}><Icon name="trash" />{t("trash")}{#if trashCount} ({trashCount}){/if}</button>
-      {#if can(rk, "create") && !resource?.readonly}<button class="primary" onclick={() => navigate("/r/" + rk + "/new")}><Icon name="plus-circle" />{t("new")}</button>{/if}
+      <button onclick={() => setParam({ trash: "1" })}><Icon name="delete" />{t("trash")}{#if trashCount} ({trashCount}){/if}</button>
+      {#if can(rk, "create") && !resource?.readonly}<button class="primary" onclick={() => navigate("/r/" + rk + "/new")}><Icon name="add" />{t("new")}</button>{/if}
     {/if}
   </div>
 
@@ -145,9 +145,9 @@
         <Icon name="search" />
         <input type="search" placeholder={t("search")} aria-label={t("search")} value={params.get("q") || ""} oninput={(e) => setParam({ q: e.currentTarget.value })} />
       </div>
-      <button aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}><Icon name="filter" />{t("filters")}{#if activeFilters} ({activeFilters}){/if}</button>
+      <button aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}><Icon name="list-checks" />{t("filters")}{#if activeFilters} ({activeFilters}){/if}</button>
       <div class="menu">
-        <button aria-expanded={showColumns} onclick={() => (showColumns = !showColumns)}><Icon name="window-tabs" />{t("columns")}</button>
+        <button aria-expanded={showColumns} onclick={() => (showColumns = !showColumns)}><Icon name="columns" />{t("columns")}</button>
         {#if showColumns}
           <div class="menu-list">
             {#each resource.fields as f}
@@ -198,10 +198,10 @@
       <div class="bulkbar" role="toolbar" aria-label={t("actions")}>
         <strong>{selected.length} {t("selected")}</strong>
         {#if trash}
-          {#if can(rk, "restore")}<button class="sm" onclick={() => bulk("restore")}><Icon name="undo-circle" small />{t("restore")}</button>{/if}
-          {#if can(rk, "forceDelete")}<button class="sm danger" onclick={() => bulk("forceDelete")}><Icon name="trash" small />{t("deleteForever")}</button>{/if}
+          {#if can(rk, "restore")}<button class="sm" onclick={() => bulk("restore")}><Icon name="history" small />{t("restore")}</button>{/if}
+          {#if can(rk, "forceDelete")}<button class="sm danger" onclick={() => bulk("forceDelete")}><Icon name="delete" small />{t("deleteForever")}</button>{/if}
         {:else if can(rk, "delete")}
-          <button class="sm danger" onclick={() => bulk("delete")}><Icon name="trash" small />{t("delete")}</button>
+          <button class="sm danger" onclick={() => bulk("delete")}><Icon name="delete" small />{t("delete")}</button>
         {/if}
       </div>
     {/if}
@@ -213,7 +213,7 @@
             <th class="check"><input type="checkbox" aria-label={t("all")} checked={allChecked} onchange={toggleAll} /></th>
             {#each visibleFields as f}
               <th class={{ num: ["number", "money"].includes(f.column) }} aria-sort={sort === f.name ? "ascending" : sort === "-" + f.name ? "descending" : "none"}>
-                {#if f.sortable}<button onclick={() => toggleSort(f.name)}>{f.label}{#if sort === f.name}<Icon name="nav-arrow-up" small />{:else if sort === "-" + f.name}<Icon name="nav-arrow-down" small />{/if}</button>{:else}{f.label}{/if}
+                {#if f.sortable}<button onclick={() => toggleSort(f.name)}>{f.label}{#if sort === f.name}<Icon name="sort-ascending" small />{:else if sort === "-" + f.name}<Icon name="chevron-down" small />{/if}</button>{:else}{f.label}{/if}
               </th>
             {/each}
             {#if trash}<th>{t("deletedAt")}</th>{:else}<th><button onclick={() => toggleSort("updatedAt")}>{t("updatedAt")}</button></th>{/if}
@@ -258,8 +258,8 @@
         </select>
       </label>
       <span>{t("page")} {page} {t("of")} {pages}</span>
-      <button class="icon" aria-label={t("previous")} disabled={page <= 1} onclick={() => setParam({ page: String(page - 1) }, false)}><Icon name="nav-arrow-left" /></button>
-      <button class="icon" aria-label={t("next")} disabled={page >= pages} onclick={() => setParam({ page: String(page + 1) }, false)}><Icon name="nav-arrow-right" /></button>
+      <button class="icon" aria-label={t("previous")} disabled={page <= 1} onclick={() => setParam({ page: String(page - 1) }, false)}><Icon name="chevron-left" /></button>
+      <button class="icon" aria-label={t("next")} disabled={page >= pages} onclick={() => setParam({ page: String(page + 1) }, false)}><Icon name="chevron-right" /></button>
     </div>
   </div>
 {:else}

@@ -141,7 +141,7 @@
     {#if message}<div class="card-body" role="alert" style="color: var(--destructive); padding-top: 0">{message}</div>{/if}
     <div class="card-body row" style="border-top: 1px solid var(--border); justify-content: flex-end">
       <button type="button" onclick={() => { if (!dirty || confirm(t("unsaved"))) { dirty = false; navigate(editing ? "/r/" + rk + "/" + id : "/r/" + rk); } }}>{t("cancel")}</button>
-      <button class="primary" type="submit" disabled={busy}><Icon name="check-circle" />{editing ? t("save") : t("create")}</button>
+      <button class="primary" type="submit" disabled={busy}><Icon name="check" />{editing ? t("save") : t("create")}</button>
     </div>
   </form>
 {/if}

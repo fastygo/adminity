@@ -19,13 +19,13 @@
     app.me = null;
     navigate("/login");
   }
-  const themeIcon = $derived(theme === "dark" ? "half-moon" : theme === "light" ? "sun-light" : "computer");
+  const themeIcon = $derived(theme === "dark" ? "moon" : theme === "light" ? "sun" : "monitor");
 </script>
 
 <svelte:window onclick={(e) => { if (open && !(e.target as HTMLElement).closest(".menu")) open = false; }} />
 
 <header class="topbar">
-  <button class="icon ghost only-mobile" aria-label={t("menu")} onclick={onmenu}><Icon name="menu" /></button>
+  <button class="icon ghost only-mobile" aria-label={t("menu")} onclick={onmenu}><Icon name="list" /></button>
   <button class="ghost" onclick={onsearch} aria-label={t("search")}>
     <Icon name="search" /><span class="only-desktop muted">{t("searchAll")}</span>
   </button>
@@ -33,14 +33,14 @@
   <button class="icon ghost" aria-label={t("theme") + ": " + t(theme)} title={t("theme") + ": " + t(theme)} onclick={cycle}><Icon name={themeIcon} /></button>
   <div class="menu">
     <button class="ghost" aria-haspopup="menu" aria-expanded={open} onclick={() => (open = !open)}>
-      <Icon name="bookmark-circle" /><span class="only-desktop">{app.me?.user.name}</span><Icon name="nav-arrow-down" small />
+      <Icon name="account" /><span class="only-desktop">{app.me?.user.name}</span><Icon name="chevron-down" small />
     </button>
     {#if open}
       <div class="menu-list" role="menu">
         <div class="label">{app.me?.user.username} · {app.me?.user.role}</div>
-        <button role="menuitem" onclick={() => { open = false; navigate("/appearance"); }}><Icon name="droplet" />{t("appearance")}</button>
+        <button role="menuitem" onclick={() => { open = false; navigate("/appearance"); }}><Icon name="palette" />{t("appearance")}</button>
         <div class="sep"></div>
-        <button role="menuitem" onclick={logout}><Icon name="transition-right" />{t("signOut")}</button>
+        <button role="menuitem" onclick={logout}><Icon name="logout" />{t("signOut")}</button>
       </div>
     {/if}
   </div>

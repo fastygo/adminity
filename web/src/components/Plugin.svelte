@@ -127,9 +127,9 @@
   </table></div></section>
 {:else if name === "calendar"}
   <div class="row">
-    <button class="icon" aria-label={t("previous")} onclick={() => shiftMonth(-1)}><Icon name="nav-arrow-left" /></button>
+    <button class="icon" aria-label={t("previous")} onclick={() => shiftMonth(-1)}><Icon name="chevron-left" /></button>
     <strong>{month}</strong>
-    <button class="icon" aria-label={t("next")} onclick={() => shiftMonth(1)}><Icon name="nav-arrow-right" /></button>
+    <button class="icon" aria-label={t("next")} onclick={() => shiftMonth(1)}><Icon name="chevron-right" /></button>
   </div>
   <section class="card"><div class="card-body calendar">
     {#each days as d}

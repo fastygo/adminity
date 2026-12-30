@@ -25,6 +25,7 @@ jobs:
       - name: Other runtimes generate
         run: bun run verify:runtimes
       - run: bun run check:ui
+      - run: bun run test:ui
       - name: Build UI
         run: bun run build:ui
       - name: Committed embedded UI matches the build

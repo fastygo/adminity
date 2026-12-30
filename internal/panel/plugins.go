@@ -147,11 +147,11 @@ func (p *Panel) plugins() []Plugin {
 	all := []Plugin{
 		{Name: "queue", Label: "Queue monitor", Icon: "clock"},
 		{Name: "health", Label: "System health", Icon: "server"},
-		{Name: "logs", Label: "Log viewer", Icon: "reports"},
+		{Name: "logs", Label: "Log viewer", Icon: "file-text"},
 		{Name: "backups", Label: "Backups", Icon: "database", SuperOnly: true},
-		{Name: "impersonate", Label: "Impersonation", Icon: "eye", SuperOnly: true},
+		{Name: "impersonate", Label: "Impersonation", Icon: "view", SuperOnly: true},
 		{Name: "calendar", Label: "Calendar", Icon: "calendar-check"},
-		{Name: "mcp", Label: "AI assistants", Icon: "sparks"},
+		{Name: "mcp", Label: "AI assistants", Icon: "sparkles"},
 	}
 	if p.cfg.Plugins == nil {
 		return all

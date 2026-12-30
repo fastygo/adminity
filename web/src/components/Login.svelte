@@ -35,7 +35,7 @@
 <div class="login">
   <Form class="card" onsubmit={submit}>
     <div class="card-body stack">
-      <div class="brand" style="padding: 0"><span class="logo"><Icon name="component" /></span><span>Adminity</span></div>
+      <div class="brand" style="padding: 0"><span class="logo"><Icon name="layers" /></span><span>Adminity</span></div>
       <h1 style="margin: 0; font-size: 20px">{t("signIn")}</h1>
       <p class="muted" style="margin: 0">{dev ? t("devHint") : enabled ? "" : t("prodHint")}</p>
       <div class="field">

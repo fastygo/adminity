@@ -42,7 +42,7 @@
 
 <dialog class="sheet" bind:this={sheet} aria-label={t("menu")}>
   <div class="row" style="justify-content: flex-end">
-    <button class="icon ghost" aria-label={t("close")} onclick={() => sheet?.close()}><Icon name="xmark-circle" /></button>
+    <button class="icon ghost" aria-label={t("close")} onclick={() => sheet?.close()}><Icon name="close" /></button>
   </div>
   <Sidebar onnavigate={() => sheet?.close()} />
 </dialog>

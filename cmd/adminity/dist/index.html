@@ -13,12 +13,13 @@
           var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.classList.toggle("dark", dark);
           document.documentElement.dataset.skin = localStorage.getItem("adminity.skin") || "sky";
+          document.documentElement.dataset.density = localStorage.getItem("adminity.density") || "comfortable";
           var l = localStorage.getItem("adminity.locale");
           if (l) document.documentElement.lang = l;
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CoM0lq8f.js"></script>
+    <script type="module" crossorigin src="./assets/index-CheKQA2M.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-C9kN28bl.css">
   </head>
   <body>

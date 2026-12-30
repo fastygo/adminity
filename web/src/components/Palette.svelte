@@ -36,7 +36,7 @@
       <li class="group">{g.resource.label}</li>
       <li><a href={href("/r/" + g.resource.dataset + "/" + g.resource.collection)} onclick={(e) => { e.preventDefault(); go("/r/" + g.resource.dataset + "/" + g.resource.collection); }}><Icon name="database" />{g.resource.label}</a></li>
       {#each g.records as rec}
-        <li><a href={href("/r/" + g.resource.dataset + "/" + g.resource.collection + "/" + rec.id)} onclick={(e) => { e.preventDefault(); go("/r/" + g.resource.dataset + "/" + g.resource.collection + "/" + rec.id); }}><Icon name="page-right" />{rec.label}</a></li>
+        <li><a href={href("/r/" + g.resource.dataset + "/" + g.resource.collection + "/" + rec.id)} onclick={(e) => { e.preventDefault(); go("/r/" + g.resource.dataset + "/" + g.resource.collection + "/" + rec.id); }}><Icon name="external-link" />{rec.label}</a></li>
       {/each}
     {:else}
       <li class="empty">{q ? t("empty") : t("searchAll")}</li>

@@ -9,9 +9,9 @@
   const isAdmin = $derived(app.me?.can?.admin?.includes("roles") ?? false);
 </script>
 
-<div class="brand"><span class="logo"><Icon name="component" /></span><span>{app.brand}</span></div>
+<div class="brand"><span class="logo"><Icon name="layers" /></span><span>{app.brand}</span></div>
 <nav class="nav" aria-label={t("menu")}>
-  <a href={href("/")} class={{ active: router.path === "/" }} onclick={onnavigate}><Icon name="stats-up-square" />{t("dashboard")}</a>
+  <a href={href("/")} class={{ active: router.path === "/" }} onclick={onnavigate}><Icon name="dashboard" />{t("dashboard")}</a>
   {#each datasets as ds}
     <div class="group">{datasets.length > 1 ? ds : t("resources")}</div>
     {#each app.resources.filter((r) => r.dataset === ds) as r}
@@ -28,7 +28,7 @@
   {/if}
   <div class="group">{t("appearance")}</div>
   {#if isAdmin}
-    <a href={href("/roles")} class={{ active: active("/roles") }} onclick={onnavigate}><Icon name="check-square" />{t("roles")}</a>
+    <a href={href("/roles")} class={{ active: active("/roles") }} onclick={onnavigate}><Icon name="shield" />{t("roles")}</a>
   {/if}
-  <a href={href("/appearance")} class={{ active: active("/appearance") }} onclick={onnavigate}><Icon name="droplet" />{t("appearance")}</a>
+  <a href={href("/appearance")} class={{ active: active("/appearance") }} onclick={onnavigate}><Icon name="palette" />{t("appearance")}</a>
 </nav>
