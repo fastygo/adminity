@@ -15,10 +15,16 @@ github.com/fastygo/cms v0.0.0-20261230162113-24b08fb224a2 h1:2qTBF46EcC8ESs4kh3s
 github.com/fastygo/cms v0.0.0-20261230162113-24b08fb224a2/go.mod h1:/Hi9/fYaLxsdCoNEhkMG6AqTnb0gOCiTH8UGhKea7hw=
 github.com/fastygo/core v0.0.0-20261230193620-9631c71c119e h1:Qzykk+QHgSHogdCQz8YGJ3u7yWKd5nHjSPI9FbKfZH0=
 github.com/fastygo/core v0.0.0-20261230193620-9631c71c119e/go.mod h1:ZJp94iHK+aP00QjNSEFp2Xi7gJIgYCBSHKDATEmcWHM=
+github.com/fastygo/core v0.0.0-20261230230558-985555d679b4 h1:+g1DAXq588ndYxIg7+RvNoP7BA68J+48xN0sE63rcYU=
+github.com/fastygo/core v0.0.0-20261230230558-985555d679b4/go.mod h1:RhqWri6D7kgpfRJZWiSwROzls3wEjIHuBEHEO3arSkE=
 github.com/fastygo/crm v0.0.0-20261230193643-3677c0a1a037 h1:V+NyNwkY54qU+0A7uZTNYlCL7t9jyjBd/dIYfkUGL3I=
 github.com/fastygo/crm v0.0.0-20261230193643-3677c0a1a037/go.mod h1:vW/yddQU/hFptjBytBhgonwo2SCI2S9dCR3nF2WYezE=
+github.com/fastygo/crm v0.0.0-20261230230600-c55ca8ded54b h1:BzkB3SwV0OS9jZ313AgZ26P4bzlegr94PmJmiALYzls=
+github.com/fastygo/crm v0.0.0-20261230230600-c55ca8ded54b/go.mod h1:nUS9ScaVkqrfLX9TEHQgtPfydbjSXL3ifMC4zrGdZQ0=
 github.com/fastygo/server v0.0.0-20261230193016-fd476c85e83d h1:EQOCNcft9XBIAZHsG15VjwVEUYGnwq0suL3WNtYoY3s=
 github.com/fastygo/server v0.0.0-20261230193016-fd476c85e83d/go.mod h1:aLuumBLzLRpOpdVDYwGPKFQPRyQf/hBFR2O5SaMewUI=
+github.com/fastygo/server v0.0.0-20261230225703-68b1462b27fa h1:XsJrlnooQisoBjsh/liOkAavAnCicgGQ1fkWb1eUjf4=
+github.com/fastygo/server v0.0.0-20261230225703-68b1462b27fa/go.mod h1:aLuumBLzLRpOpdVDYwGPKFQPRyQf/hBFR2O5SaMewUI=
 github.com/gabriel-vasile/mimetype v1.4.16 h1:5izNFuvA37st1dDRAcA7TtmngBmRgiIPDmTtiEvjx1E=
 github.com/gabriel-vasile/mimetype v1.4.16/go.mod h1:3oFFwxX8kTklZwzIl2aQEDZT0lKY8xH92ST88bAwba4=
 github.com/go-logr/logr v1.2.2/go.mod h1:jdQByPbusPIv2/zmleS9BjJVeZ6kBagPoEUsqbVz/1A=
