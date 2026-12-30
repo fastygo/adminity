@@ -10,7 +10,7 @@
     "compose:check": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm --check"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#155f42416017485704d9df770addb2448009def7"
+    "@fastygo/core-workspace": "github:fastygo/core#70df1b5848a27de2f479e383cf1393a4a8687c4c"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
