@@ -888,7 +888,9 @@
                   "name": "csvFile",
                   "label": {
                     "t": "crm.importFile"
-                  }
+                  },
+                  "type": "file",
+                  "accept": ".csv"
                 }
               ]
             }

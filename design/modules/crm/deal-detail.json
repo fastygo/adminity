@@ -919,106 +919,110 @@
                         }
                       },
                       "else": {
-                        "use": "Timeline",
-                        "label": {
-                          "t": "crm.activities"
+                        "use": "Table",
+                        "bind": {
+                          "rows": {
+                            "source": "activities",
+                            "field": "records",
+                            "mode": "read"
+                          }
                         },
-                        "children": [
-                          {
-                            "each": {
-                              "$": "activities.records"
-                            },
-                            "as": "activity",
-                            "key": {
-                              "$": "activity.id"
-                            },
-                            "do": {
-                              "use": "Box",
-                              "children": [
-                                {
-                                  "use": "Box",
-                                  "children": [
-                                    {
-                                      "use": "Badge",
-                                      "variant": "neutral",
-                                      "name": "kind",
-                                      "text": {
-                                        "$": "activity.data.kind"
-                                      },
-                                      "props": {
-                                        "height": 24
-                                      }
-                                    },
-                                    {
-                                      "use": "Text",
-                                      "name": "occurredAt",
-                                      "text": {
-                                        "$": "activity.data.occurredAt"
-                                      },
-                                      "format": "datetime"
-                                    },
-                                    {
-                                      "use": "Button",
-                                      "variant": "ghost",
-                                      "text": {
-                                        "t": "crm.edit"
-                                      },
-                                      "on": {
-                                        "click": "editActivity"
-                                      },
-                                      "size": "sm"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "use": "Text",
-                                  "name": "body",
-                                  "text": {
-                                    "$": "activity.data.body"
-                                  }
-                                },
-                                {
-                                  "when": {
-                                    "exists": {
-                                      "$": "activity.data.contactId"
-                                    }
-                                  },
-                                  "then": {
-                                    "use": "Text",
-                                    "name": "contactId",
-                                    "bind": {
-                                      "id": {
-                                        "$": "activity.data.contactId",
-                                        "mode": "read"
-                                      }
-                                    },
-                                    "children": [
-                                      {
-                                        "when": {
-                                          "exists": {
-                                            "$": "activity.data.contactId"
-                                          }
-                                        },
-                                        "then": {
-                                          "use": "Text",
-                                          "text": {
-                                            "$": "activity.data.contactId__label"
-                                          }
-                                        },
-                                        "else": {
-                                          "use": "Text",
-                                          "text": {
-                                            "t": "crm.none"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              ]
+                        "aria": {
+                          "attributes": {
+                            "aria-label": {
+                              "t": "crm.activities"
                             }
                           }
-                        ]
+                        },
+                        "slots": {
+                          "header": [
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.dealId"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.contactId"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.kind"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.body"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.occurredAt"
+                              }
+                            }
+                          ],
+                          "body": [
+                            {
+                              "each": {
+                                "$": "activities.records"
+                              },
+                              "as": "activity",
+                              "key": {
+                                "$": "activity.id"
+                              },
+                              "do": {
+                                "use": "Box",
+                                "as": "tr",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "text": {
+                                      "$": "activity.data.dealId__label"
+                                    }
+                                  },
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "text": {
+                                      "$": "activity.data.contactId__label"
+                                    }
+                                  },
+                                  {
+                                    "use": "Badge",
+                                    "as": "td",
+                                    "variant": "neutral",
+                                    "text": {
+                                      "$": "activity.data.kind"
+                                    }
+                                  },
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "text": {
+                                      "$": "activity.data.body"
+                                    }
+                                  },
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "name": "occurredAt",
+                                    "text": {
+                                      "$": "activity.data.occurredAt"
+                                    },
+                                    "format": "datetime"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
                       }
                     }
                   }
@@ -1094,75 +1098,106 @@
                         }
                       },
                       "else": {
-                        "use": "Box",
-                        "as": "ul",
-                        "label": {
-                          "t": "crm.tasks"
+                        "use": "Table",
+                        "bind": {
+                          "rows": {
+                            "source": "tasks",
+                            "field": "records",
+                            "mode": "read"
+                          }
                         },
-                        "children": [
-                          {
-                            "each": {
-                              "$": "tasks.records"
-                            },
-                            "as": "task",
-                            "key": {
-                              "$": "task.id"
-                            },
-                            "do": {
-                              "use": "Box",
-                              "as": "li",
-                              "children": [
-                                {
-                                  "use": "Checkbox",
-                                  "name": "done",
-                                  "label": {
-                                    "$": "task.data.title"
-                                  },
-                                  "on": {
-                                    "change": "toggleTask"
-                                  },
-                                  "bind": {
-                                    "checked": {
-                                      "$": "task.data.done",
-                                      "mode": "two-way"
-                                    }
-                                  }
-                                },
-                                {
-                                  "use": "Text",
-                                  "text": {
-                                    "$": "task.data.title"
-                                  }
-                                },
-                                {
-                                  "use": "Label",
-                                  "text": {
-                                    "t": "crm.field.dueAt"
-                                  }
-                                },
-                                {
-                                  "use": "Text",
-                                  "name": "dueAt",
-                                  "text": {
-                                    "$": "task.data.dueAt"
-                                  },
-                                  "format": "date"
-                                },
-                                {
-                                  "use": "Button",
-                                  "variant": "ghost",
-                                  "text": {
-                                    "t": "crm.edit"
-                                  },
-                                  "on": {
-                                    "click": "editTask"
-                                  },
-                                  "size": "sm"
-                                }
-                              ]
+                        "aria": {
+                          "attributes": {
+                            "aria-label": {
+                              "t": "crm.tasks"
                             }
                           }
-                        ]
+                        },
+                        "slots": {
+                          "header": [
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.dealId"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.title"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.dueAt"
+                              }
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.done"
+                              }
+                            }
+                          ],
+                          "body": [
+                            {
+                              "each": {
+                                "$": "tasks.records"
+                              },
+                              "as": "task",
+                              "key": {
+                                "$": "task.id"
+                              },
+                              "do": {
+                                "use": "Box",
+                                "as": "tr",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "text": {
+                                      "$": "task.data.dealId__label"
+                                    }
+                                  },
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "text": {
+                                      "$": "task.data.title"
+                                    }
+                                  },
+                                  {
+                                    "use": "Text",
+                                    "as": "td",
+                                    "name": "dueAt",
+                                    "text": {
+                                      "$": "task.data.dueAt"
+                                    },
+                                    "format": "date"
+                                  },
+                                  {
+                                    "use": "Checkbox",
+                                    "as": "td",
+                                    "name": "done",
+                                    "label": {
+                                      "t": "crm.field.done"
+                                    },
+                                    "bind": {
+                                      "checked": {
+                                        "$": "task.data.done",
+                                        "mode": "two-way"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": "toggleTask"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
                       }
                     }
                   }

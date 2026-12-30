@@ -281,16 +281,21 @@
     "crm.exportCsv": "Export CSV",
     "crm.exportXlsx": "Export XLSX",
     "crm.field.amount": "Amount",
+    "crm.field.body": "Body",
     "crm.field.company": "Company",
     "crm.field.contactId": "Contact ID",
     "crm.field.createdAt": "Created at",
     "crm.field.currency": "Currency",
+    "crm.field.dealId": "Deal id",
+    "crm.field.done": "Done",
     "crm.field.dueAt": "Due at",
     "crm.field.email": "Email",
+    "crm.field.kind": "Kind",
     "crm.field.lastActivityAt": "Last activity at",
     "crm.field.lastActivityAt.from": "Last activity from",
     "crm.field.lastActivityAt.to": "Last activity to",
     "crm.field.name": "Name",
+    "crm.field.occurredAt": "Occurred at",
     "crm.field.phone": "Phone",
     "crm.field.pipeline": "Pipeline",
     "crm.field.sourceDatasetId": "Source dataset ID",
@@ -363,16 +368,21 @@
     "crm.exportCsv": "Экспорт в CSV",
     "crm.exportXlsx": "Экспорт в XLSX",
     "crm.field.amount": "Сумма",
+    "crm.field.body": "Текст",
     "crm.field.company": "Компания",
     "crm.field.contactId": "ID контакта",
     "crm.field.createdAt": "Дата создания",
     "crm.field.currency": "Валюта",
+    "crm.field.dealId": "ID сделки",
+    "crm.field.done": "Выполнено",
     "crm.field.dueAt": "Срок",
     "crm.field.email": "Электронная почта",
+    "crm.field.kind": "Тип",
     "crm.field.lastActivityAt": "Последняя активность",
     "crm.field.lastActivityAt.from": "Последняя активность с",
     "crm.field.lastActivityAt.to": "Последняя активность по",
     "crm.field.name": "Имя",
+    "crm.field.occurredAt": "Время",
     "crm.field.phone": "Телефон",
     "crm.field.pipeline": "Воронка",
     "crm.field.sourceDatasetId": "ID исходного набора данных",
@@ -414,6 +424,93 @@
     "crm.widgetEmpty": "Пока нет данных",
     "crm.widgetError": "Не удалось загрузить виджет",
     "crm.workflow": "Рабочий процесс"
+  },
+  "ar": {
+    "crm.actions": "الإجراءات",
+    "crm.activities": "الأنشطة",
+    "crm.addActivity": "إضافة نشاط",
+    "crm.addTask": "إضافة مهمة",
+    "crm.backToDeals": "العودة إلى الصفقات",
+    "crm.cancel": "إلغاء",
+    "crm.clear": "مسح",
+    "crm.close": "إغلاق",
+    "crm.confirmDelete": "هل أنت متأكد أنك تريد حذف هذا السجل؟",
+    "crm.confirmPurge": "هل تريد حذف هذا السجل نهائيا؟ لا يمكن التراجع عن هذا الإجراء.",
+    "crm.contacts": "جهات الاتصال",
+    "crm.count": "العدد",
+    "crm.dashboard": "لوحة معلومات CRM",
+    "crm.deal": "صفقة",
+    "crm.deals": "الصفقات",
+    "crm.dealsByStage": "الصفقات حسب المرحلة",
+    "crm.dealsCreatedByDay": "الصفقات المنشأة حسب اليوم",
+    "crm.delete": "حذف",
+    "crm.details": "التفاصيل",
+    "crm.edit": "تعديل",
+    "crm.emptyActivities": "لا توجد أنشطة بعد",
+    "crm.emptyContacts": "لم يتم العثور على جهات اتصال",
+    "crm.emptyDeals": "لم يتم العثور على صفقات",
+    "crm.emptyStage": "لا توجد صفقات في هذه المرحلة",
+    "crm.emptyTasks": "لا توجد مهام بعد",
+    "crm.emptyTrash": "سلة المهملات فارغة",
+    "crm.exportCsv": "تصدير CSV",
+    "crm.exportXlsx": "تصدير XLSX",
+    "crm.field.amount": "المبلغ",
+    "crm.field.body": "النص",
+    "crm.field.company": "الشركة",
+    "crm.field.contactId": "معرف جهة الاتصال",
+    "crm.field.createdAt": "تاريخ الإنشاء",
+    "crm.field.currency": "العملة",
+    "crm.field.dealId": "معرف الصفقة",
+    "crm.field.done": "مكتمل",
+    "crm.field.dueAt": "تاريخ الاستحقاق",
+    "crm.field.email": "البريد الإلكتروني",
+    "crm.field.kind": "النوع",
+    "crm.field.lastActivityAt": "آخر نشاط في",
+    "crm.field.lastActivityAt.from": "آخر نشاط من",
+    "crm.field.lastActivityAt.to": "آخر نشاط إلى",
+    "crm.field.name": "الاسم",
+    "crm.field.occurredAt": "وقت الحدوث",
+    "crm.field.phone": "الهاتف",
+    "crm.field.pipeline": "مسار المبيعات",
+    "crm.field.sourceDatasetId": "معرف مجموعة البيانات المصدر",
+    "crm.field.stage": "المرحلة",
+    "crm.field.status": "الحالة",
+    "crm.field.title": "العنوان",
+    "crm.field.updatedAt": "تاريخ التحديث",
+    "crm.filters": "عوامل التصفية",
+    "crm.importCsv": "استيراد CSV",
+    "crm.importFile": "ملف CSV",
+    "crm.importSubmit": "استيراد",
+    "crm.moveTo.lost": "نقل إلى خاسرة",
+    "crm.moveTo.new": "نقل إلى جديدة",
+    "crm.moveTo.proposal": "نقل إلى عرض",
+    "crm.moveTo.qualified": "نقل إلى مؤهلة",
+    "crm.moveTo.won": "نقل إلى رابحة",
+    "crm.new": "جديد",
+    "crm.none": "لا شيء",
+    "crm.pipelineAmountByCurrency": "مبلغ المسار حسب العملة",
+    "crm.pipelineBoard": "لوحة مسار المبيعات",
+    "crm.purge": "حذف نهائي",
+    "crm.recentDeals": "الصفقات الأخيرة",
+    "crm.refreshTimeline": "تحديث الجدول الزمني",
+    "crm.restore": "استعادة",
+    "crm.retry": "إعادة المحاولة",
+    "crm.scanStale": "البحث عن الصفقات الراكدة",
+    "crm.search": "بحث",
+    "crm.stage.lost": "خاسرة",
+    "crm.stage.new": "جديدة",
+    "crm.stage.proposal": "عرض",
+    "crm.stage.qualified": "مؤهلة",
+    "crm.stage.won": "رابحة",
+    "crm.tasks": "المهام",
+    "crm.total": "الإجمالي",
+    "crm.trash": "نقل إلى سلة المهملات",
+    "crm.trashTitle": "سلة المهملات",
+    "crm.view": "عرض",
+    "crm.viewAll": "عرض الكل",
+    "crm.widgetEmpty": "لا توجد بيانات بعد",
+    "crm.widgetError": "تعذر تحميل هذا العنصر",
+    "crm.workflow": "سير العمل"
   }
 };
   const screenRoute = "/r/sales/deals/:id";
@@ -588,20 +685,27 @@
               {#if (getPath(ctx(), "activities.total") === 0)}
                 <div class="empty"><Icon name="database" /><span>{fmtSpecValue(tr("crm.emptyActivities"))}</span></div>
               {:else}
-                <div class="spec-timeline">
-                  {#each asList(getPath(ctx(), "activities.records")) as activity, i (getPath(activity, "id") ?? i)}
-                    <div class="row">
-                      <div class="row">
-                        <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(activity, "data.kind")))}</span>
-                        <span>{fmtSpecValue(getPath(activity, "data.occurredAt"), "datetime")}</span>
-                        <button type="button" class="ghost sm" onclick={() => { runAction("editActivity", { activity }); }}>{fmtSpecValue(tr("crm.edit"))}</button>
-                      </div>
-                      <span>{fmtSpecValue(getPath(activity, "data.body"))}</span>
-                      {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(activity, "data.contactId"))}
-                        <span>{fmtSpecValue("")}</span>
-                      {/if}
-                    </div>
-                  {/each}
+                <div class="table-wrap" aria-label={tr("crm.activities")}>
+                  <table class="data">
+                    <thead><tr>
+                        <th><span>{fmtSpecValue(tr("crm.field.dealId"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.contactId"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.kind"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.body"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.occurredAt"))}</span></th>
+                    </tr></thead>
+                    <tbody>
+                      {#each asList(getPath(ctx(), "activities.records")) as activity, i (getPath(activity, "id") ?? i)}
+                        <tr>
+                          <td>{fmtSpecValue(getPath(activity, "data.dealId__label"))}</td>
+                          <td>{fmtSpecValue(getPath(activity, "data.contactId__label"))}</td>
+                          <td><span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(activity, "data.kind")))}</span></td>
+                          <td>{fmtSpecValue(getPath(activity, "data.body"))}</td>
+                          <td>{fmtSpecValue(getPath(activity, "data.occurredAt"), "datetime")}</td>
+                        </tr>
+                      {/each}
+                    </tbody>
+                  </table>
                 </div>
               {/if}
             {/if}
@@ -622,17 +726,26 @@
               {#if (getPath(ctx(), "tasks.total") === 0)}
                 <div class="empty"><Icon name="database" /><span>{fmtSpecValue(tr("crm.emptyTasks"))}</span></div>
               {:else}
-                <ul class="row">
-                  {#each asList(getPath(ctx(), "tasks.records")) as task, i (getPath(task, "id") ?? i)}
-                    <li class="row">
-                      <label class="row" style="gap: 6px"><input type="checkbox" checked={Boolean(getPath(task, "data.done"))} onchange={() => { runAction("toggleTask", { task }); }} /> <span>{getPath(task, "data.title")}</span></label>
-                      <span>{fmtSpecValue(getPath(task, "data.title"))}</span>
-                      <label class="spec-label">{fmtSpecValue(tr("crm.field.dueAt"))}</label>
-                      <span>{fmtSpecValue(getPath(task, "data.dueAt"), "date")}</span>
-                      <button type="button" class="ghost sm" onclick={() => { runAction("editTask", { task }); }}>{fmtSpecValue(tr("crm.edit"))}</button>
-                    </li>
-                  {/each}
-                </ul>
+                <div class="table-wrap" aria-label={tr("crm.tasks")}>
+                  <table class="data">
+                    <thead><tr>
+                        <th><span>{fmtSpecValue(tr("crm.field.dealId"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.title"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.dueAt"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.done"))}</span></th>
+                    </tr></thead>
+                    <tbody>
+                      {#each asList(getPath(ctx(), "tasks.records")) as task, i (getPath(task, "id") ?? i)}
+                        <tr>
+                          <td>{fmtSpecValue(getPath(task, "data.dealId__label"))}</td>
+                          <td>{fmtSpecValue(getPath(task, "data.title"))}</td>
+                          <td>{fmtSpecValue(getPath(task, "data.dueAt"), "date")}</td>
+                          <td><label class="row" style="gap: 6px"><input type="checkbox" checked={Boolean(getPath(task, "data.done"))} onchange={() => { runAction("toggleTask", { task }); }} /> <span>{tr("crm.field.done")}</span></label></td>
+                        </tr>
+                      {/each}
+                    </tbody>
+                  </table>
+                </div>
               {/if}
             {/if}
           </div>

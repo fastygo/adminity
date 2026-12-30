@@ -77,7 +77,8 @@
   ],
   "i18n": {
     "en": "design/modules/crm/i18n/en.json",
-    "ru": "design/modules/crm/i18n/ru.json"
+    "ru": "design/modules/crm/i18n/ru.json",
+    "ar": "design/modules/crm/i18n/ar.json"
   },
   "fieldPolicies": [
     {
