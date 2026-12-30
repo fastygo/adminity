@@ -4,9 +4,9 @@ go 1.27
 
 require (
 	github.com/fastygo/cms v0.0.0-20261230162113-24b08fb224a2
-	github.com/fastygo/core v0.0.0-20261230174904-b8bbf48fb66e
-	github.com/fastygo/crm v0.0.0-20261230142708-a7e3dffaee3d
-	github.com/fastygo/server v0.0.0-20261229163221-10a6126c991e
+	github.com/fastygo/core v0.0.0-20261230185436-b415a406f1df
+	github.com/fastygo/crm v0.0.0-20261230185455-bd62d1bda361
+	github.com/fastygo/server v0.0.0-20261230184039-a6edafd142f7
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
 )
