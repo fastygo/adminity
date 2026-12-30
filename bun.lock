@@ -5,7 +5,7 @@
     "": {
       "name": "adminity",
       "dependencies": {
-        "@fastygo/core-workspace": "github:fastygo/core#01ee0535fdfddac83f412a1b4fe1bdb4593c475b",
+        "@fastygo/core-workspace": "github:fastygo/core#9f81192930729fc2ebc219010a5d037a671ae155",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^5.0.3",
@@ -92,7 +92,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fastygo/core-workspace": ["@fastygo/core-workspace@github:fastygo/core#01ee053", {}, "fastygo-core-01ee053", "sha512-WWAh/VJpkWr3ID325D3b6EEUfWrmZ37ghOZCEkhx/rY7aAkH2Iv7mgbfYk+MpJZiLGoAZLQ6w1xb1M6+hZ0ubQ=="],
+    "@fastygo/core-workspace": ["@fastygo/core-workspace@github:fastygo/core#9f81192", {}, "fastygo-core-9f81192", "sha512-Ia1qzsHNbFih+jOG79uRv4ddR+iF42TTJnItGq8Thn2wnUy/ySFUDkkAPj4V3XhYVDqmdT4nDNtcxLa0AqcI8w=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

@@ -51,7 +51,8 @@
         {
           "name": "name",
           "type": "string",
-          "required": true
+          "required": true,
+          "pii": true
         },
         {
           "name": "email",

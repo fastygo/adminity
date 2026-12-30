@@ -335,13 +335,13 @@ func (rt *Runtime) migrateUploads(ctx context.Context) error {
 // CRMDashboards registers the CRM dashboard with stat, trend, chart and table widgets.
 func CRMDashboards() []panel.Dashboard {
 	return []panel.Dashboard{{
-		ID: "crm", Title: "CRM",
+		ID: "crm", Title: "CRM", Titles: map[string]string{"ru": "CRM"},
 		Widgets: []panel.Widget{
-			{ID: "deals", Title: "Deals", Type: "stat", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count"}},
-			{ID: "amount", Title: "Pipeline amount by currency", Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "sum", Field: "amount", GroupBy: "currency"}},
-			{ID: "by-stage", Title: "Deals by stage", Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", GroupBy: "stage"}},
-			{ID: "created", Title: "Deals created by day", Type: "trend", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", TimeField: "createdAt", Interval: "day"}},
-			{ID: "recent", Title: "Recent deals", Type: "table", Resource: "sales/deals", Columns: []string{"title", "stage", "amount"}, Limit: 5},
+			{ID: "deals", Title: "Deals", Titles: map[string]string{"ru": "Сделки"}, Type: "stat", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count"}},
+			{ID: "amount", Title: "Pipeline amount by currency", Titles: map[string]string{"ru": "Сумма сделок по валютам"}, Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "sum", Field: "amount", GroupBy: "currency"}},
+			{ID: "by-stage", Title: "Deals by stage", Titles: map[string]string{"ru": "Сделки по этапам"}, Type: "chart", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", GroupBy: "stage"}},
+			{ID: "created", Title: "Deals created by day", Titles: map[string]string{"ru": "Сделки по дням"}, Type: "trend", Resource: "sales/deals", Query: panel.AggregateQuery{Op: "count", TimeField: "createdAt", Interval: "day"}},
+			{ID: "recent", Title: "Recent deals", Titles: map[string]string{"ru": "Последние сделки"}, Type: "table", Resource: "sales/deals", Columns: []string{"title", "stage", "amount"}, Limit: 5},
 		},
 	}}
 }
