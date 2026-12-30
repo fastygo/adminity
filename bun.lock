@@ -4,24 +4,17 @@
   "workspaces": {
     "": {
       "name": "adminity",
-      "devDependencies": {
-        "@fontsource/ibm-plex-sans": "6.0.1",
-        "clsx": "^2.1.1",
-        "tailwind-merge": "^3.7.3",
-      },
-    },
-    "web": {
-      "name": "adminity-web",
       "dependencies": {
-        "clsx": "^2.1.1",
-        "svelte": "^5.19.0",
-        "tailwind-merge": "^3.7.3",
+        "@fastygo/core-workspace": "github:fastygo/core#8b86d3a7f781ac0717ce4baf89af2cb9e68aff17",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^5.0.3",
         "@testing-library/svelte": "^5.2.4",
+        "clsx": "^2.1.1",
         "jsdom": "^26.1.0",
+        "svelte": "^5.19.0",
         "svelte-check": "^4.1.0",
+        "tailwind-merge": "^3.7.3",
         "typescript": "^5.7.0",
         "vite": "^6.3.5",
         "vitest": "^3.0.0",
@@ -99,7 +92,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fontsource/ibm-plex-sans": ["@fontsource/ibm-plex-sans@6.0.1", "", {}, "sha512-wTPzf1m8ZlElMjLSAC3MC7pG/uc08PmPVh7GOzvPD7JnzCbquYXCs+UBBN5eFHd603awNg5doO+W9ketYUh6pQ=="],
+    "@fastygo/core-workspace": ["@fastygo/core-workspace@github:fastygo/core#8b86d3a", {}, "fastygo-core-8b86d3a", "sha512-0t5sCLogem9N7V4R82tcfE4uAbJ/wVffpZ4lG4LASm5yq7gEZBbA28ellqBAq42cVOAlfuKa41Q+ycfjnaZw5w=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
@@ -200,8 +193,6 @@
     "@vitest/utils": ["@vitest/utils@3.2.7", "", { "dependencies": { "@vitest/pretty-format": "3.2.7", "loupe": "^3.1.4", "tinyrainbow": "^2.0.0" } }, "sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw=="],
 
     "acorn": ["acorn@8.19.2", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA=="],
-
-    "adminity-web": ["adminity-web@workspace:web"],
 
     "agent-base": ["agent-base@7.1.4", "", {}, "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ=="],
 

@@ -1,5 +1,8 @@
 # ADR-0010: Build profiles
 
+> **Update (core switch-over):** the admin core and the design system now live in [fastygo/core](https://github.com/fastygo/core) (Go module `github.com/fastygo/core`, npm packages `@fastygo/core-*`). Adminity depends on a pinned core commit and is the starter. Paths below that name `internal/panel`, `internal/schema`, `internal/auth`, `internal/meta`, `internal/sanitize`, `internal/storage`, `web/`, `packages/*` or `tools/codegen` now refer to the matching packages in fastygo/core. Specs live only in fastygo/core; Adminity keeps only `design/modules/<module>/` and an optional starter skin. PostgreSQL panel tables use the `panel_` prefix; tables created as `adminity_panel_` are renamed on open. Uploads are stored in the fastygo/server media store (fastygo/core ADR-0002).
+
+
 Status: accepted
 Date: 2026-12-30
 
@@ -81,13 +84,13 @@ Shared component design specs live in `packages/specs/design/components/`. Desig
 `packages/specs/design/modules/<name>/`. Both locations use the same design-component schema, and both belong to
 Figma Designer.
 
-### Planned core extraction
+### Core extraction (done: fastygo/core)
 
 The owner approved the separate repository [fastygo/core](https://github.com/fastygo/core) as the target. It contains the Go module `github.com/fastygo/core` and the packages for tokens, icons, specs and the UI core. Adminity will switch to depend on it after Phase 1 and remains the starter; CRM becomes a module on top of the core. The core uses semantic versioning, and tags are created only with the owner's approval.
 
 The original plan was to extract the core first inside the adminity monorepo (Go module `core/` with its own `go.mod` and public API, and the UI core as an npm package), and then move it to a separate repository once the boundary had settled after CRM extraction and the first spec screens. With the separate repository approved, Adminity proceeds directly to switching over to fastygo/core.
 
-The design system goes with the core: `packages/tokens` (including skins), `packages/icons`, `packages/specs/design/components`, and the shared spec schemas and validator. The starter keeps only `packages/specs/design/modules/<module>/` and an optional app skin layered on the core tokens.
+The design system goes with the core: `packages/tokens` (including skins), `packages/icons`, `packages/specs/design/components`, and the shared spec schemas and validator. The starter keeps only `design/modules/<module>/` and an optional app skin layered on the core tokens.
 
 ## Databases
 

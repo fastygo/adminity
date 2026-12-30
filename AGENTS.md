@@ -1,6 +1,8 @@
 # AGENTS.md
 
-Adminity: a schema-driven admin panel on Laravel Go v0.7.0, fastygo/server and fastygo/crm, with a Svelte 5 UI built from UI8Kit primitives.
+Adminity: the CRM starter on Laravel Go v0.7.0, fastygo/server and fastygo/crm. The admin core and the design system live in [fastygo/core](https://github.com/fastygo/core), which Adminity depends on.
+
+Dependency direction: `fastygo/server` <- `fastygo/core` <- Adminity + `fastygo/crm`.
 
 ## Rules
 
@@ -8,21 +10,19 @@ Adminity: a schema-driven admin panel on Laravel Go v0.7.0, fastygo/server and f
 - Commit to `main` only. Pull with rebase before pushing. No force-push, no tags, no releases.
 - Read `docs/adr/` ADRs before changing architecture.
 - `docs/parity-tungsten.md` is the parity matrix. Keep its single table (feature, Tungsten reference, Adminity status, commit) and update the status and commit when a feature lands.
-- Design ownership: `docs/ui-contract.md`, the final skins in `packages/tokens/skins/{sky,minimal,grafite}.css`, and the Iconoir mapping belong to the design track. Do not author `docs/ui-contract.md`. Placeholder skins are marked `PLACEHOLDER`.
-- Do not edit `packages/ui` by hand; regenerate with `bun run generate`.
-- After UI changes run `bun run build:ui` and commit `cmd/adminity/dist`.
-- Screen specifications live in `packages/specs/` (see its README and `docs/adr/ADR-0008-spec-driven-screens.md`). `packages/specs/design/` belongs to Figma Designer. Run `bun run specs:check` after changing specs.
-- Icons: Iconoir solid only, from `packages/icons/solid/`.
+- The admin core (panel, schema, auth, meta, sanitize, storage) and the design system (tokens, skins, icons, fonts, specs, generated UI, Svelte panel) live in fastygo/core. Do not copy them back into Adminity. Change them in fastygo/core, then bump the pinned core commit here (`go.mod` and the `@fastygo/core-workspace` git dependency in `package.json`).
+- Design ownership: the UI contract, skins, shared component specs and the Iconoir mapping belong to the design track in fastygo/core. Specs live only in fastygo/core. Adminity keeps only `design/modules/<module>/` and an optional starter skin layered on the core tokens.
+- After a core bump run `bun run build:ui` and commit `cmd/adminity/dist`.
 - The development login `admin` / `admin@123` works only in development mode.
 - Never commit secrets or `data/`.
 
 ## Commands
 
 ```sh
-bun install
-bun run generate:check
+bun install          # also links the @fastygo/core-* packages from the pinned core commit
 bun run check:ui
-bun run build:ui
+bun run test:ui
+bun run build:ui     # builds the core panel and copies it to cmd/adminity/dist
 go vet ./...
 go test ./...
 go build ./cmd/adminity
@@ -33,9 +33,7 @@ Console: `adminity:install`, `adminity:make-user`, `adminity:backup`.
 
 ## Layout
 
-- `cmd/adminity`: binary and embedded `dist/`.
-- `internal/app`, `internal/panel`, `internal/schema`, `internal/auth`, `internal/meta`, `internal/sanitize`.
-- `web/`: Svelte app.
-- `packages/specs`: runtime-independent screen and design specifications.
-- `packages/ui`: generated primitives. `packages/tokens`: tokens and skins. `packages/icons`: Iconoir solid.
-- `tools/codegen`: vendored UI8Kit codegen.
+- `cmd/adminity`: binary and embedded `dist/`, built from the fastygo/core panel.
+- `internal/app`: CRM wiring, seeds, console commands, field policies and the upload migration.
+- `design/modules/<module>/`: module screen specs of this starter.
+- `scripts/link-core.ts`, `scripts/build-panel.ts`: link and build the core packages.

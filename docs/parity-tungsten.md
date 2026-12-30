@@ -1,5 +1,8 @@
 # Parity: Adminity vs Tungsten
 
+The admin core and the design system live in [fastygo/core](https://github.com/fastygo/core); Adminity is the starter that depends on it. Features listed as done are provided by fastygo/core unless they are CRM wiring in Adminity.
+
+
 Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, partial, stub, planned.
 
 | Feature | Tungsten reference | Adminity status | Commit |

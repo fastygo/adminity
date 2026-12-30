@@ -2,6 +2,8 @@
 
 Adminity is a schema-driven admin panel for [fastygo/crm](https://github.com/fastygo/crm), built on [Laravel Go](https://go.laravel.com) v0.7.0 and [fastygo/server](https://github.com/fastygo/server). It aims for the product capabilities of Tungsten, with lists, forms and detail pages generated at runtime from Entity v3 schemas. The UI is Svelte 5 with UI8Kit primitives.
 
+The admin core and the design system live in [fastygo/core](https://github.com/fastygo/core). Adminity is the starter: it depends on a pinned fastygo/core commit, wires the CRM module, and embeds the panel built from core.
+
 ## Quick start
 
 ```sh
@@ -31,7 +33,7 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 | `ADMINITY_ENV` / `APP_ENV` | `production` | `dev`, `development` or `local` enables the development login and demo data |
 | `ADMINITY_DATA` | `data` | Directory for databases, panel store, uploads and backups |
 | `ADMINITY_DSN` | `sqlite://<data>/adminity.db` | Core database DSN |
-| `ADMINITY_META_DSN` | follows `ADMINITY_DSN` | Panel metadata DSN. By default a PostgreSQL `ADMINITY_DSN` stores metadata in the same database (`adminity_panel_` tables), and SQLite keeps `<data>/panel.db`. Supported engines: SQLite and PostgreSQL |
+| `ADMINITY_META_DSN` | follows `ADMINITY_DSN` | Panel metadata DSN. By default a PostgreSQL `ADMINITY_DSN` stores metadata in the same database (`panel_` tables; tables created earlier as `adminity_panel_` are renamed on open), and SQLite keeps `<data>/panel.db`. Supported engines: SQLite and PostgreSQL |
 | `ADMINITY_DEMO` | `1` | Seed the CRM demo in development mode |
 | `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |
@@ -45,21 +47,23 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 ## Development
 
 ```sh
-bun run generate        # regenerate packages/ui from UI8Kit specs
-bun run generate:check
-bun run verify:runtimes # other runtimes, written to temp/ and removed
+bun install       # links @fastygo/core-tokens, -icons, -fonts, -specs, -ui and -panel from the pinned core commit
 bun run check:ui
+bun run test:ui
+bun run build:ui  # builds the panel from fastygo/core and copies it to cmd/adminity/dist
 go test ./...
 ```
 
 See [AGENTS.md](AGENTS.md), the ADRs in [docs/adr/](docs/adr/), [docs/slo.md](docs/slo.md) and the parity matrix [docs/parity-tungsten.md](docs/parity-tungsten.md).
 
-Design tokens live in `packages/tokens/`, skins in `packages/tokens/skins/{sky,minimal,grafite}.css`, and Iconoir solid icons in `packages/icons/`. The design skins are Sky, Minimal and Grafite ([ADR-0005](docs/adr/ADR-0005-skins-and-theme.md)).
+The design system lives in fastygo/core: tokens in `@fastygo/core-tokens`, skins Sky, Minimal and Grafite in `@fastygo/core-tokens/skins/`, and Iconoir solid icons in `@fastygo/core-icons` ([ADR-0005](docs/adr/ADR-0005-skins-and-theme.md)). Specs live only in fastygo/core; Adminity keeps only `design/modules/<module>/` and an optional starter skin.
+
+On start, uploads stored as files by earlier versions (`<data>/uploads/<digest>`) are migrated into the fastygo/server media store (fastygo/core ADR-0002). The old files and the meta `uploads` table are kept as a backup.
 
 ## Benchmark
 
 ```sh
-go test ./internal/panel -bench . -benchtime=1s
+go test github.com/fastygo/core/panel -bench . -benchtime=1s
 ```
 
 ## Acknowledgements

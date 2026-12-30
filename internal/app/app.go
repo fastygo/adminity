@@ -21,11 +21,14 @@ import (
 	"github.com/fastygo/crm/pkg/presets/sales"
 	"github.com/fastygo/server/pkg/domain"
 	"github.com/fastygo/server/pkg/mount"
+	"github.com/fastygo/server/pkg/ports"
 	"github.com/fastygo/server/pkg/service"
 	"github.com/fastygo/server/pkg/store/factory"
 
-	"github.com/fastygo/adminity/internal/meta"
-	"github.com/fastygo/adminity/internal/panel"
+	"github.com/fastygo/core/storage"
+
+	"github.com/fastygo/core/meta"
+	"github.com/fastygo/core/panel"
 )
 
 // Version is the Adminity version.
@@ -36,6 +39,7 @@ type Runtime struct {
 	Svc   *service.CoreService
 	Meta  *meta.Store
 	Panel *panel.Panel
+	media ports.MediaStore
 	close []func() error
 }
 
@@ -65,7 +69,7 @@ func DevMode() bool {
 func DataDir() string { return env("ADMINITY_DATA", "data") }
 
 // MetaDSN is the panel metadata DSN. ADMINITY_META_DSN overrides it. Otherwise PostgreSQL core databases
-// hold metadata in the same database (adminity_panel_ tables), and SQLite keeps <data>/panel.db.
+// hold metadata in the same database (panel_ tables; legacy adminity_panel_ tables are renamed on open), and SQLite keeps <data>/panel.db.
 func MetaDSN(dataDir string) string {
 	if v := env("ADMINITY_META_DSN", ""); v != "" {
 		return v
@@ -108,7 +112,7 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 		st.Close()
 		return nil, err
 	}
-	rt := &Runtime{Svc: svc, Meta: m, close: []func() error{st.Close, m.Close}}
+	rt := &Runtime{Svc: svc, Meta: m, media: st, close: []func() error{st.Close, m.Close}}
 	mod, err := crm.NewModule(svc, sales.Profile())
 	if err != nil {
 		rt.Close()
@@ -146,6 +150,8 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	cfg := panel.Config{
 		Path: env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
 		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
+		// Upload bytes live in the fastygo/server blob store of the database selected by ADMINITY_DSN.
+		Media: rt.media,
 	}
 	if dev && env("ADMINITY_DEMO", "1") == "1" {
 		cfg.Tenancy = &panel.Tenancy{
@@ -159,6 +165,13 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		}
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
+	for _, fp := range CRMFieldPolicies() {
+		rt.Panel.AddFieldPolicy(fp)
+	}
+	if err := rt.migrateUploads(ctx); err != nil {
+		rt.Close()
+		return nil, err
+	}
 	if !dev {
 		slog.Warn(productionLoginMessage)
 	}
@@ -239,4 +252,32 @@ func Options(ui fs.FS) laravel.Options {
 		},
 		Commands: []laravel.Command{makeUser{}, install{}, backup{}},
 	}
+}
+
+// CRMFieldPolicies keeps the CRM workflow fields and the audit log read-only in the panel,
+// as the former schema.markManaged rule did. fastygo/crm should register this from its WorkflowProfile.
+func CRMFieldPolicies() []panel.FieldPolicy {
+	return []panel.FieldPolicy{
+		{Collection: "deals", Fields: []string{"stage", "status", "pipeline"}},
+		{Collection: "audit_log"},
+	}
+}
+
+// migrateUploads moves file-based uploads (<data>/uploads/<digest>, indexed in the meta uploads table)
+// into the media store, following core ADR-0002. It is idempotent; the old files and table stay as a backup.
+func (rt *Runtime) migrateUploads(ctx context.Context) error {
+	legacy := storage.Dir{Root: DataDir()}
+	res, err := rt.Panel.MigrateFileUploads(ctx, func(ctx context.Context, digest string) ([]byte, error) {
+		return legacy.Get(ctx, "uploads/"+digest)
+	})
+	if err != nil {
+		return fmt.Errorf("migrate uploads: %w", err)
+	}
+	for _, s := range res.Skipped {
+		slog.Warn("Legacy upload not migrated: file missing or digest mismatch", "upload", s)
+	}
+	if res.Rows > 0 && res.Migrated != res.Rows {
+		slog.Warn("Legacy uploads migrated partially", "rows", res.Rows, "migrated", res.Migrated)
+	}
+	return nil
 }

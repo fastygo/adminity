@@ -3,12 +3,11 @@ module github.com/fastygo/adminity
 go 1.27
 
 require (
+	github.com/fastygo/core v0.0.0-20261230104936-8b86d3a7f781
 	github.com/fastygo/crm v0.0.0-20261229163227-c38733ca87bd
 	github.com/fastygo/server v0.0.0-20261229163221-10a6126c991e
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
-	golang.org/x/net v0.62.0
-	modernc.org/sqlite v1.64.0
 )
 
 require (
@@ -43,6 +42,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
@@ -54,4 +54,5 @@ require (
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
+	modernc.org/sqlite v1.64.0 // indirect
 )

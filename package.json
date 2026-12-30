@@ -1,20 +1,25 @@
 {
   "name": "adminity",
   "private": true,
-  "workspaces": ["web"],
   "scripts": {
-    "generate": "bun scripts/generate.ts",
-    "generate:check": "bun scripts/generate.ts --check",
-    "verify:runtimes": "bun scripts/generate.ts --verify-runtimes",
-    "specs:check": "bun scripts/specs-check.ts",
-    "specs:test": "bun test scripts/specs-check.test.ts",
-    "build:ui": "bun run --cwd web build",
-    "check:ui": "bun run --cwd web check",
-    "test:ui": "bun run --cwd web test"
+    "postinstall": "bun scripts/link-core.ts",
+    "build:ui": "bun scripts/build-panel.ts build",
+    "check:ui": "bun scripts/build-panel.ts check",
+    "test:ui": "bun scripts/build-panel.ts test"
+  },
+  "dependencies": {
+    "@fastygo/core-workspace": "github:fastygo/core#8b86d3a7f781ac0717ce4baf89af2cb9e68aff17"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-sans": "6.0.1",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@testing-library/svelte": "^5.2.4",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.3"
+    "jsdom": "^26.1.0",
+    "svelte": "^5.19.0",
+    "svelte-check": "^4.1.0",
+    "tailwind-merge": "^3.7.3",
+    "typescript": "^5.7.0",
+    "vite": "^6.3.5",
+    "vitest": "^3.0.0"
   }
 }

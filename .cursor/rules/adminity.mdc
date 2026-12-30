@@ -3,4 +3,4 @@ description: Adminity repository rules
 alwaysApply: true
 ---
 
-Follow AGENTS.md. Keep docs/parity-tungsten.md current. Do not author docs/ui-contract.md or replace placeholder skins; those paths belong to the design track (see docs/adr/ADR-0001-architecture-and-layout.md). Regenerate packages/ui instead of editing it. Rebuild and commit cmd/adminity/dist after UI changes.
+Follow AGENTS.md. Keep docs/parity-tungsten.md current. Do not author docs/ui-contract.md or replace placeholder skins; those paths belong to the design track (see docs/adr/ADR-0001-architecture-and-layout.md). The admin core and design system live in fastygo/core; do not copy them into Adminity. Rebuild and commit cmd/adminity/dist after UI changes.
