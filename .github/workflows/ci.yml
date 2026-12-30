@@ -22,6 +22,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: package.json and go.mod pin the same fastygo/core commit
         run: scripts/check-core-pins.sh
+      - name: Composed module screens are current
+        run: bun run compose:check
       - run: bun run check:ui
       - run: bun run test:ui
       - name: Build UI
