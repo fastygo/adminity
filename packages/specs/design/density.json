@@ -1,6 +1,7 @@
 {
   "specVersion": 1,
   "kind": "density",
+  "description": "comfortable (default) and compact sizes on the 8+4 grid. controlHeight also applies to date and datetime inputs and to tabs. smallControlHeight is for small icon buttons such as sort and clear (32 in both densities). iconSize is the icon inside controls; iconSizeLarge is the navigation and empty-state icon (24 comfortable, 16 compact). pagePadding is the mobile page padding; pagePaddingDesktop applies from lg (1024px). cardPadding is the desktop card padding; mobile card padding is 16 in both densities. sectionGap is 32 in comfortable and 16 in compact. The gap between cards is 24 on desktop and 16 on mobile in comfortable, and 16 in compact; it is not a density property, so layouts use space.6 on desktop and space.4 on mobile. touchTargetHeight is the minimum interactive hit area on mobile and coarse pointers. Sidebar width stays at the current 240px and top bar at 56/48px because both are on the grid. Values the schema has no density property for are set per density inside the components: switch track 40x24 / 32x16 with a 4px thumb inset (switch.json), notification badge height 16 (notification-badge.json).",
   "default": "comfortable",
   "densities": {
     "comfortable": {
@@ -9,11 +10,23 @@
         "block": 8,
         "inline": 16
       },
+      "smallControlHeight": 32,
       "touchTargetHeight": 48,
       "iconSize": 16,
+      "iconSizeLarge": 24,
       "topbarHeight": 56,
+      "sidebarWidth": 240,
+      "tableHeaderHeight": 40,
+      "tableRowHeight": 48,
+      "tableCellPadding": {
+        "block": 8,
+        "inline": 16
+      },
       "pagePadding": 16,
-      "sectionGap": 24
+      "pagePaddingDesktop": 32,
+      "cardPadding": 24,
+      "sectionGap": 32,
+      "fieldGap": 16
     },
     "compact": {
       "controlHeight": 32,
@@ -21,11 +34,23 @@
         "block": 4,
         "inline": 8
       },
+      "smallControlHeight": 32,
       "touchTargetHeight": 48,
       "iconSize": 16,
+      "iconSizeLarge": 16,
       "topbarHeight": 48,
+      "sidebarWidth": 240,
+      "tableHeaderHeight": 32,
+      "tableRowHeight": 40,
+      "tableCellPadding": {
+        "block": 8,
+        "inline": 8
+      },
       "pagePadding": 16,
-      "sectionGap": 16
+      "pagePaddingDesktop": 16,
+      "cardPadding": 16,
+      "sectionGap": 16,
+      "fieldGap": 16
     }
   }
 }

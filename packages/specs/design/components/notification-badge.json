@@ -1,0 +1,45 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "NotificationBadge",
+  "description": "Unread count on the notification bell: height 16, min-width 16, pill radius, 4px inline padding, both densities. Anchored to the top-right corner of the bell.",
+  "primitive": "Text",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "justify": "center",
+        "position": "absolute",
+        "height": {
+          "$token": "size.notification-badge"
+        },
+        "minWidth": {
+          "$token": "size.notification-badge"
+        },
+        "padding": {
+          "block": 0,
+          "inline": 4
+        },
+        "radius": {
+          "$token": "radius.full"
+        },
+        "background": {
+          "$token": "color.primary"
+        },
+        "foreground": {
+          "$token": "color.primary-foreground"
+        },
+        "typography": {
+          "$token": "typography.small-strong"
+        },
+        "overflow": "hidden"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}

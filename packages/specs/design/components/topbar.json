@@ -1,0 +1,107 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "TopBar",
+  "description": "Top bar: 56px comfortable / 48px compact (density.topbarHeight), the current on-grid values. The menu button is shown only below lg (1024px), where navigation is a Sheet. The notification badge sits on the bell action.",
+  "primitive": "Box",
+  "control": false,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "flex",
+        "align": "center",
+        "gap": 8,
+        "position": "sticky",
+        "width": "full",
+        "height": {
+          "$token": "density.topbarHeight"
+        },
+        "padding": {
+          "inline": 16
+        },
+        "background": {
+          "$token": "color.background"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        },
+        "borderColor": {
+          "$token": "color.border"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "padding": {
+            "inline": 24
+          }
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "menu-button": {
+      "base": {
+        "display": "inline-flex",
+        "width": {
+          "$token": "density.controlHeight"
+        },
+        "height": {
+          "$token": "density.controlHeight"
+        },
+        "align": "center",
+        "justify": "center",
+        "radius": {
+          "$token": "radius.default"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "display": "none"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "hover": {
+          "background": {
+            "$token": "color.accent"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 2
+        }
+      }
+    },
+    "title": {
+      "base": {
+        "typography": {
+          "$token": "typography.title"
+        },
+        "grow": true
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "actions": {
+      "base": {
+        "display": "flex",
+        "align": "center",
+        "gap": 8
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}

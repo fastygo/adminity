@@ -1,0 +1,111 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "Pagination",
+  "description": "Cursor pagination: First, Previous, Next buttons at control height, a range summary and an optional page-size select.",
+  "primitive": "Box",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "flex",
+        "align": "center",
+        "gap": 8,
+        "wrap": true,
+        "padding": 16
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "button": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "justify": "center",
+        "gap": 8,
+        "height": {
+          "$token": "density.controlHeight"
+        },
+        "padding": {
+          "$token": "density.controlPadding"
+        },
+        "radius": {
+          "$token": "radius.default"
+        },
+        "borderWidth": 1,
+        "borderColor": {
+          "$token": "color.border"
+        },
+        "background": {
+          "$token": "color.card"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        },
+        "typography": {
+          "$token": "typography.label"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "hover": {
+          "background": {
+            "$token": "color.accent"
+          },
+          "foreground": {
+            "$token": "color.accent-foreground"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 2
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        },
+        "loading": {
+          "opacity": "muted"
+        }
+      }
+    },
+    "summary": {
+      "base": {
+        "foreground": {
+          "$token": "color.muted-foreground"
+        },
+        "typography": {
+          "$token": "typography.small"
+        },
+        "grow": true
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "limit": {
+      "base": {
+        "height": {
+          "$token": "density.controlHeight"
+        },
+        "radius": {
+          "$token": "radius.default"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}

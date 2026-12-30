@@ -1,0 +1,40 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "Tooltip",
+  "description": "Tooltip: inverted colors, small text, 4px/8px inner padding. Shown on hover and focus-visible of its trigger.",
+  "primitive": "Text",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "position": "absolute",
+        "padding": {
+          "block": 4,
+          "inline": 8
+        },
+        "radius": {
+          "$token": "radius.sm"
+        },
+        "background": {
+          "$token": "color.foreground"
+        },
+        "foreground": {
+          "$token": "color.background"
+        },
+        "typography": {
+          "$token": "typography.small"
+        },
+        "shadow": {
+          "$token": "shadow.md"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}

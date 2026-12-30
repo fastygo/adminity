@@ -2,6 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Button",
+  "description": "Button. Default look is the outline style: card background with a 1px border. Heights come from density.controlHeight (40/32); on mobile the hit area is at least density.touchTargetHeight (48).",
   "primitive": "Button",
   "control": true,
   "parts": {
@@ -25,7 +26,7 @@
           "$token": "color.foreground"
         },
         "typography": {
-          "$token": "typography.body"
+          "$token": "typography.label"
         },
         "cursor": "pointer",
         "height": {
@@ -35,8 +36,15 @@
           "$token": "density.controlPadding"
         }
       },
+      "responsive": {
+        "lg": {}
+      },
       "density": {
-        "comfortable": {},
+        "comfortable": {
+          "minHeight": {
+            "$token": "density.controlHeight"
+          }
+        },
         "compact": {
           "gap": 8
         }
@@ -70,13 +78,9 @@
           "opacity": "disabled",
           "cursor": "not-allowed"
         },
-        "error": {
-          "borderColor": {
-            "$token": "color.destructive"
-          }
-        },
         "loading": {
-          "opacity": "muted"
+          "opacity": "muted",
+          "cursor": "default"
         },
         "selected": {
           "background": {
@@ -87,11 +91,28 @@
           }
         }
       }
+    },
+    "icon": {
+      "base": {
+        "width": {
+          "$token": "density.iconSize"
+        },
+        "height": {
+          "$token": "density.iconSize"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
     }
   },
-  "defaultVariant": "default",
+  "defaultVariant": "outline",
   "variants": {
-    "default": {},
+    "outline": {},
     "primary": {
       "root": {
         "base": {
@@ -113,6 +134,39 @@
             "foreground": {
               "$token": "color.primary-foreground"
             }
+          },
+          "active": {
+            "background": {
+              "$token": "color.primary"
+            },
+            "foreground": {
+              "$token": "color.primary-foreground"
+            }
+          }
+        }
+      }
+    },
+    "secondary": {
+      "root": {
+        "base": {
+          "background": {
+            "$token": "color.secondary"
+          },
+          "foreground": {
+            "$token": "color.secondary-foreground"
+          },
+          "borderColor": {
+            "$token": "color.secondary"
+          }
+        },
+        "states": {
+          "hover": {
+            "background": {
+              "$token": "color.accent"
+            },
+            "foreground": {
+              "$token": "color.accent-foreground"
+            }
           }
         }
       }
@@ -120,7 +174,78 @@
     "ghost": {
       "root": {
         "base": {
-          "borderWidth": 0
+          "borderWidth": 0,
+          "borderColor": {
+            "$token": "color.background"
+          },
+          "background": {
+            "$token": "color.background"
+          }
+        }
+      }
+    },
+    "destructive": {
+      "root": {
+        "base": {
+          "background": {
+            "$token": "color.destructive"
+          },
+          "foreground": {
+            "$token": "color.destructive-foreground"
+          },
+          "borderColor": {
+            "$token": "color.destructive"
+          }
+        },
+        "states": {
+          "hover": {
+            "background": {
+              "$token": "color.destructive-hover"
+            },
+            "foreground": {
+              "$token": "color.destructive-foreground"
+            }
+          },
+          "active": {
+            "background": {
+              "$token": "color.destructive-hover"
+            },
+            "foreground": {
+              "$token": "color.destructive-foreground"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sizes": {
+    "default": {},
+    "sm": {
+      "root": {
+        "base": {
+          "height": {
+            "$token": "density.smallControlHeight"
+          },
+          "padding": {
+            "block": 4,
+            "inline": 8
+          },
+          "typography": {
+            "$token": "typography.small-strong"
+          }
+        }
+      }
+    },
+    "lg": {
+      "root": {
+        "base": {
+          "height": {
+            "$token": "density.touchTargetHeight"
+          },
+          "padding": {
+            "block": 8,
+            "inline": 24
+          }
         }
       }
     }

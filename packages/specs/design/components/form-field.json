@@ -1,0 +1,104 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "FormField",
+  "description": "Form field: label, control, optional hint and error, gap 8 between label and control; fields are spaced by density.fieldGap (16). Hint and error use 12/16 small text instead of the current 13px.",
+  "primitive": "Form",
+  "control": false,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "flex",
+        "direction": "column",
+        "gap": 8
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "label": {
+      "base": {
+        "typography": {
+          "$token": "typography.label"
+        },
+        "foreground": {
+          "$token": "color.foreground"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "disabled": {
+          "opacity": "disabled"
+        },
+        "error": {
+          "foreground": {
+            "$token": "color.foreground"
+          }
+        }
+      }
+    },
+    "control": {
+      "base": {
+        "width": "full"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "error": {
+          "borderColor": {
+            "$token": "color.destructive"
+          }
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        }
+      }
+    },
+    "hint": {
+      "base": {
+        "typography": {
+          "$token": "typography.small"
+        },
+        "foreground": {
+          "$token": "color.muted-foreground"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "error": {
+      "base": {
+        "typography": {
+          "$token": "typography.small"
+        },
+        "foreground": {
+          "$token": "color.destructive"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "required-marker": {
+      "base": {
+        "foreground": {
+          "$token": "color.destructive"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}

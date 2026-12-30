@@ -1,0 +1,135 @@
+{
+  "specVersion": 1,
+  "kind": "design-component",
+  "name": "Tabs",
+  "description": "Tabs: tab height equals the control height, 40 comfortable / 32 compact. The selected tab is marked by a 2px underline in color.primary and body-strong text; the schema has no property for underline thickness, so the underline is recorded here and the selected state sets the border color. The list scrolls horizontally on mobile. The bottom rule of the tab list is a 1px border in color.border.",
+  "primitive": "Box",
+  "control": true,
+  "parts": {
+    "root": {
+      "base": {
+        "display": "flex",
+        "gap": 8,
+        "overflow": "auto",
+        "borderWidth": 0
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "list": {
+      "base": {
+        "display": "flex",
+        "gap": 8,
+        "borderWidth": 0
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    },
+    "tab": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "gap": 8,
+        "height": {
+          "$token": "density.controlHeight"
+        },
+        "padding": {
+          "block": 4,
+          "inline": 12
+        },
+        "radius": 0,
+        "borderWidth": 0,
+        "background": {
+          "$token": "color.background"
+        },
+        "foreground": {
+          "$token": "color.muted-foreground"
+        },
+        "typography": {
+          "$token": "typography.label"
+        },
+        "cursor": "pointer"
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      },
+      "states": {
+        "default": {},
+        "hover": {
+          "foreground": {
+            "$token": "color.foreground"
+          },
+          "background": {
+            "$token": "color.accent"
+          }
+        },
+        "focus-visible": {
+          "focusColor": {
+            "$token": "color.ring"
+          },
+          "focusWidth": 2,
+          "focusOffset": 0
+        },
+        "active": {
+          "foreground": {
+            "$token": "color.foreground"
+          }
+        },
+        "selected": {
+          "foreground": {
+            "$token": "color.foreground"
+          },
+          "borderColor": {
+            "$token": "color.primary"
+          },
+          "typography": {
+            "$token": "typography.body-strong"
+          }
+        },
+        "disabled": {
+          "opacity": "disabled",
+          "cursor": "not-allowed"
+        },
+        "error": {
+          "foreground": {
+            "$token": "color.destructive"
+          }
+        }
+      }
+    },
+    "count": {
+      "base": {
+        "display": "inline-flex",
+        "align": "center",
+        "height": {
+          "$token": "size.badge-height"
+        },
+        "padding": {
+          "block": 0,
+          "inline": 8
+        },
+        "radius": {
+          "$token": "radius.full"
+        },
+        "background": {
+          "$token": "color.secondary"
+        },
+        "foreground": {
+          "$token": "color.secondary-foreground"
+        },
+        "typography": {
+          "$token": "typography.small-strong"
+        }
+      },
+      "density": {
+        "comfortable": {},
+        "compact": {}
+      }
+    }
+  }
+}
