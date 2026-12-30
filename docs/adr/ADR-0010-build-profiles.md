@@ -96,15 +96,16 @@ CMS actions are publish, unpublish, transition, rollback, slug.rename, routes.re
 
 The CMS module needs four components:
 
-- **RichText**, from `web/kit/ui/richtext/RichText.svelte` in ui8kit/svelte-cms.
-- **Media library** (grid and file picker), from `web/src/views/MediaView.svelte`.
-- **Taxonomy tree**, from `web/src/views/TaxonomyView.svelte`.
+- **RichText**, sourced from ui8kit/editory.
+- **Media library** (grid and file picker), sourced from ui8kit/editory.
+- **Taxonomy tree**, derived from the current Entity v3 schema.
 - **Preview** of the current draft, rendered with sanitized content in an authenticated, non-cached page.
 
 Figma Designer has started the design files for these components in f2d62e2.
 
-Convert the three source components into the shared spec format in `packages/specs/` and bind them to Adminity's API;
-do not carry over the source application's Codex API. Figma Designer owns their `packages/specs/design/` files.
+Describe RichText and the media library in the shared spec format in `packages/specs/` and bind them to Adminity's API.
+Fields, relations and taxonomies are derived from the current Entity v3 schema, not copied from a source component library.
+Figma Designer owns their `packages/specs/design/` files.
 
 ## Runtimes
 
@@ -201,7 +202,7 @@ mark missing profiles as passing.
 | fastygo/server | No required change for the databases and no encryption work now. Optionally expose reusable metadata connection/dialect helpers if `sqlstore.Rebind` is not enough. Add PostgreSQL integration coverage if new shared storage is added. Existing `pkg/mcp` JSON-RPC handler can be mounted by Adminity with the panel's principal. |
 | fastygo/crm | Optionally publish a declarative description of managed fields and workflow inputs. The workflows themselves can already be called through `ExecuteAction`; Adminity can describe them in its own resource specs first. |
 | fastygo/cms | Mounting needs no change. Add a taxonomy collection and field links to the standard site preset, and optionally a read action for draft previews and declarative managed-field metadata. Add PostgreSQL module tests. |
-| ui8kit/svelte-cms, codegen-x/ui8kit | Source only. Convert RichText, MediaView and TaxonomyView into Adminity specs; base `tools/compose` on `codegen-x/ui8kit:packages/compose-gen`. No upstream change is required. |
+| ui8kit/editory, codegen-x/ui8kit | Source only. Convert RichText and media from ui8kit/editory into Adminity specs; base `tools/compose` on `codegen-x/ui8kit:packages/compose-gen`. No upstream change is required. |
 
 ## Future options (not planned now)
 
