@@ -396,6 +396,9 @@ func normalize(res schema.Resource, in map[string]any, partial bool) (map[string
 	errs := map[string]string{}
 	for _, f := range res.Fields {
 		v, present := in[f.Name]
+		if f.Readonly {
+			continue
+		}
 		if !present {
 			if !partial && f.Required {
 				errs[f.Name] = "required"

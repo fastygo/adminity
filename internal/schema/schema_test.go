@@ -45,3 +45,35 @@ func TestLabelsAndControls(t *testing.T) {
 		}
 	}
 }
+
+func TestManagedFieldsAreReadonly(t *testing.T) {
+	raw := []byte(`{"$schema":"urn:smarty-cab:entity:3","version":3,"name":"sales","collections":[{"name":"deals","fields":[{"name":"title","type":"string","required":true},{"name":"stage","type":"string"},{"name":"status","type":"string"},{"name":"pipeline","type":"string"}]},{"name":"audit_log","fields":[{"name":"action","type":"string"}]}]}`)
+	res, err := Resources("sales", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var deals, audit Resource
+	for _, r := range res {
+		switch r.Collection {
+		case "deals":
+			deals = r
+		case "audit_log":
+			audit = r
+		}
+	}
+	if deals.Readonly {
+		t.Fatal("deals resource should stay writable")
+	}
+	for _, name := range []string{"stage", "status", "pipeline"} {
+		f, ok := deals.Field(name)
+		if !ok || !f.Readonly {
+			t.Fatalf("deals.%s readonly = %v", name, f.Readonly)
+		}
+	}
+	if f, _ := deals.Field("title"); f.Readonly {
+		t.Fatal("deals.title should be writable")
+	}
+	if !audit.Readonly {
+		t.Fatal("audit_log should be readonly")
+	}
+}

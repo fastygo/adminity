@@ -126,7 +126,7 @@
       <button onclick={() => setParam({ trash: null })}><Icon name="nav-arrow-left" />{t("back")}</button>
     {:else}
       <button onclick={() => setParam({ trash: "1" })}><Icon name="trash" />{t("trash")}{#if trashCount} ({trashCount}){/if}</button>
-      {#if can(rk, "create")}<button class="primary" onclick={() => navigate("/r/" + rk + "/new")}><Icon name="plus-circle" />{t("new")}</button>{/if}
+      {#if can(rk, "create") && !resource?.readonly}<button class="primary" onclick={() => navigate("/r/" + rk + "/new")}><Icon name="plus-circle" />{t("new")}</button>{/if}
     {/if}
   </div>
 

@@ -23,6 +23,7 @@ type Field struct {
 	Options  []string `json:"options,omitempty"`
 	Target   string   `json:"target,omitempty"`
 	Sortable bool     `json:"sortable"`
+	Readonly bool     `json:"readonly,omitempty"`
 }
 
 // Resource is one collection as a panel resource.
@@ -35,6 +36,7 @@ type Resource struct {
 	TitleField string  `json:"titleField"`
 	TabField   string  `json:"tabField,omitempty"`
 	Fields     []Field `json:"fields"`
+	Readonly   bool    `json:"readonly,omitempty"`
 }
 
 // Key is "dataset/collection".
@@ -211,6 +213,7 @@ func Resources(dataset string, raw json.RawMessage) ([]Resource, error) {
 			}
 			r.Fields = append(r.Fields, fd)
 		}
+		markManaged(&r)
 		r.TitleField = titleField(r.Fields)
 		r.TabField = tabField(c.Name, r.Fields)
 		out = append(out, r)
@@ -251,4 +254,24 @@ func tabField(collection string, fields []Field) string {
 	}
 	_ = collection
 	return ""
+}
+
+// markManaged marks fields owned by the CRM module. Writing them is rejected by the core.
+func markManaged(r *Resource) {
+	if r.Collection == "audit_log" {
+		r.Readonly = true
+		for i := range r.Fields {
+			r.Fields[i].Readonly = true
+		}
+		return
+	}
+	if r.Collection != "deals" {
+		return
+	}
+	for i := range r.Fields {
+		switch r.Fields[i].Name {
+		case "stage", "status", "pipeline":
+			r.Fields[i].Readonly = true
+		}
+	}
 }

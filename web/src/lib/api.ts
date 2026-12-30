@@ -50,11 +50,11 @@ export async function download(path: string, filename: string) {
 
 export type Field = {
   name: string; label: string; type: string; control: string; column: string;
-  required: boolean; pii: boolean; options?: string[]; target?: string; sortable: boolean;
+  required: boolean; pii: boolean; options?: string[]; target?: string; sortable: boolean; readonly?: boolean;
 };
 export type Resource = {
   dataset: string; collection: string; label: string; singular: string; icon: string;
-  titleField: string; tabField?: string; fields: Field[];
+  titleField: string; tabField?: string; fields: Field[]; readonly?: boolean;
 };
 export type Row = {
   id: string; version: number; data: Record<string, any>; createdAt: string; updatedAt: string;

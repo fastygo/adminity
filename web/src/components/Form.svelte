@@ -60,6 +60,7 @@
     message = "";
     const data: Record<string, any> = {};
     for (const f of resource!.fields) {
+      if (f.readonly) continue;
       let v = values[f.name];
       if (f.control === "number" || f.control === "money" || f.control === "decimal") v = v === "" ? null : Number(String(v).replace(",", "."));
       data[f.name] = v;
@@ -101,7 +102,7 @@
   <form class="card" onsubmit={submit} novalidate>
     <div class="card-body form-grid">
       {#each resource.fields as f (f.name)}
-        <div class={["field", { full: full(f) }]}>
+        <fieldset class={["field", { full: full(f) }]} disabled={f.readonly} style="border:0;margin:0;padding:0;min-width:0">
           {#if f.control !== "toggle"}<label for={"in-" + f.name}>{f.label}{#if f.required} *{/if}</label>{/if}
           {#if f.control === "textarea"}
             <textarea id={"in-" + f.name} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined}></textarea>
@@ -134,7 +135,7 @@
             <input id={"in-" + f.name} type={f.control === "email" ? "email" : f.control === "url" ? "url" : "text"} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined} />
           {/if}
           {#if errors[f.name]}<span class="error">{errText(errors[f.name])}</span>{/if}
-        </div>
+        </fieldset>
       {/each}
     </div>
     {#if message}<div class="card-body" role="alert" style="color: var(--destructive); padding-top: 0">{message}</div>{/if}
