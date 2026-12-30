@@ -11,13 +11,13 @@ This checklist tracks Phase 5 visual and behavioral parity for Figma Designer re
 - [x] **Small buttons (`button.sm`)**: `32px` height, `4px 8px` padding, `12px / 16px` weight `500`; `48px` minimum touch target under `pointer: coarse` (`button.json`).
 - [x] **Charts**: `240px` plot height with `16×8` legend swatches in `chart-1`..`chart-5` (`tokens.json`, `chart.json`, `dashboard-widget.json`).
 - [x] **DashboardWidget**: `role="region"` + `aria-labelledby`, loading skeletons (`skeleton-block` / `skeleton-table`), error alert + retry, empty state (`dashboard-widget.json`, `skeleton.json`).
-- [x] **History**: `role="region"` + `aria-labelledby`, count badge, skeleton rows while loading, desktop (`>= 1024px`) column headers (`Field`, `Before`, `After`, `Who`, `When` in `en`/`ru`/`ar`), and `lock` icon (`16×16`) + screen-reader label on PII-redacted cells (`history.json`).
+- [x] **History**: `role="region"` + `aria-labelledby`, count badge, skeleton rows while loading, desktop (`>= 1024px`) column headers (`Field`, `Before`, `After`, `Who`, `When` in `en`/`ru`), and `lock` icon (`16×16`) + screen-reader label on PII-redacted cells (`history.json`).
 
 ## 2. Phase 4 Follow-Up P3 Fixes Folded In
 
 - [x] **Lightbox Close button**: uses standard `40px` button in comfortable density with a mouse (removed `class="sm"` in `Lightbox.svelte`).
-- [x] **Arabic labels**: added `Done` (`مكتمل`) and `Occurred at` (`وقت الحدوث`) to `arFields` (and `ruFields`) in `web/src/lib/i18n.ts`.
-- [x] **Arabic money formatting**: `formatMoney` uses `Intl.NumberFormat` with `currencyDisplay: "narrowSymbol"` and Unicode LRI/PDI isolation (`\u2066...\u2069`) on mixed-script currency tokens so `ar` USD never flips `US$` into `$US`.
+- [x] **Russian labels**: added `Done` and `Occurred at` to `ruFields` in `web/src/lib/i18n.ts`.
+- [x] **Money formatting**: `formatMoney` uses `Intl.NumberFormat` currency formatting for `en` and `ru`.
 
 ## 3. Spec-Driven Screens Compiled by `tools/compose` (`web/generated/crm/`)
 
@@ -37,4 +37,3 @@ None of the spec files were modified by code. The following gaps were noted whil
 2. **`crm-dashboard.json` responsive grid**: screen specs cannot yet declare responsive column counts; `columns: 2` relies on runtime collapsing to 1 column below `1024px`.
 3. **`crm-dashboard.json` chart nodes**: `DashboardWidget` uses `variant: "chart"` / `"trend"` with text/list children rather than a `Chart` node with `plot` / `legend` parts.
 4. **`deals-list.json` & `contacts-list.json` pagination / modals**: `Pagination` nodes have no cursor/page `bind` yet, and `importCsv` / `openTrash` are `event` actions without dialog/file-picker nodes in the spec.
-5. **`design/modules/crm/manifest.json` i18n**: has `en.json` and `ru.json`, but no `ar.json` yet (falls back to `en.json` / core `i18n.ts` until added).

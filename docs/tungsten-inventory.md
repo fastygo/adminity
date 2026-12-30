@@ -33,7 +33,7 @@ All repository paths below are relative to the Tungsten repository. `ui/` is sho
 | Activity log | Global activity feed with cursor-style previous/next navigation, and per-record history with before/after values. | `ui/Activity.tsx`, `admin/activity.go`, `admin/docs/events.md` |
 | Notifications and toasts | Notification bell with unread count; success/error toasts in a polite live region; warning banners. | `ui/Bell.tsx`, `admin/notifications.go`, `ui/App.tsx`, `ui/ErrorBanner.tsx` |
 | Tenancy | Tenant switcher; resources, roles and data narrowed to the active tenant. | `ui/App.tsx`, `admin/tenancy.go`, `admin/docs/tenancy.md` |
-| Localization and translations | English, Arabic, German, Spanish, French, Brazilian Portuguese, Turkish; RTL support; translated content and tags. | `ui/i18n.ts`, `ui/locales/`, `ui/contentLocale.ts`, `admin/locale.go`, `admin/tags.go`, `admin/docs/languages.md`, `admin/docs/tags-and-translations.md` |
+| Localization and translations | English, German, Spanish, French, Brazilian Portuguese, Turkish; RTL support; translated content and tags. | `ui/i18n.ts`, `ui/locales/`, `ui/contentLocale.ts`, `admin/locale.go`, `admin/tags.go`, `admin/docs/languages.md`, `admin/docs/tags-and-translations.md` |
 | Theme and appearance | Appearance page: choose theme, System/Light/Dark mode and comfortable/compact density; immediate changes stored in localStorage. | `ui/AppearancePage.tsx`, `ui/UserMenu.tsx`, `ui/theme.ts`, `ui/themes.css`, `admin/theme.go`, `admin/docs/themes.md`, `admin/docs/branding.md` |
 | Errors and loading | Loading spinner, error banner and retry state, not-found page. | `ui/App.tsx`, `ui/ErrorBanner.tsx`, `ui/wording.ts` |
 
