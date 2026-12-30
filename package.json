@@ -13,7 +13,7 @@
     "test:equivalence": "bun scripts/runtime-equivalence.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#d4452c56d9ac92dac09451235e36f22255e94c75",
+    "@fastygo/core-workspace": "github:fastygo/core#5c6a44be7ad2f11a807468a3d11d3f06146c2e1c",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
