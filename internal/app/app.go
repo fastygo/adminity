@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
+	"time"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -25,6 +27,7 @@ import (
 	"github.com/fastygo/server/pkg/ports"
 	"github.com/fastygo/server/pkg/service"
 	"github.com/fastygo/server/pkg/store/factory"
+	"github.com/fastygo/server/pkg/store/sqlstore"
 
 	"github.com/fastygo/core/storage"
 
@@ -37,15 +40,26 @@ const Version = "0.1.0-dev"
 
 // Runtime holds the opened core and panel store.
 type Runtime struct {
-	Svc   *service.CoreService
-	Meta  *meta.Store
-	Panel *panel.Panel
-	media ports.MediaStore
-	close []func() error
+	crm           *crm.Module
+	sqlStore      *sqlstore.Store
+	privacyMu     sync.Mutex
+	stopRetention func()
+	Svc           *service.CoreService
+	Meta          *meta.Store
+	Panel         *panel.Panel
+	media         ports.MediaStore
+	close         []func() error
 }
 
 // Close releases databases.
 func (rt *Runtime) Close() error {
+	rt.privacyMu.Lock()
+	stop := rt.stopRetention
+	rt.stopRetention = nil
+	rt.privacyMu.Unlock()
+	if stop != nil {
+		stop()
+	}
 	for _, c := range rt.close {
 		_ = c()
 	}
@@ -107,17 +121,34 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 	if err != nil {
 		return nil, err
 	}
+	original := st
+	st = crm.WrapPrivacyStore(st)
 	svc := service.NewCoreService(st, st, st, st, st)
 	m, err := openMeta(ctx, dataDir)
 	if err != nil {
 		st.Close()
 		return nil, err
 	}
-	rt := &Runtime{Svc: svc, Meta: m, media: st, close: []func() error{st.Close, m.Close}}
+	rt := &Runtime{Svc: svc, Meta: m, media: original, close: []func() error{st.Close, m.Close}}
+	if w, ok := st.(*crm.PrivacyStore); ok {
+		rt.sqlStore = w.Store
+	}
 	mod, err := crm.NewModule(svc, sales.Profile())
 	if err != nil {
 		rt.Close()
 		return nil, err
+	}
+	mod.AttachStore(st)
+	rt.crm = mod
+	if v := env("ADMINITY_INTAKE_RETENTION", env("CRM_INTAKE_RETENTION", "")); v != "" {
+		d, err := crm.ParseRetention(v)
+		if err == nil {
+			err = mod.SetIntakeRetention(d)
+		}
+		if err != nil {
+			rt.Close()
+			return nil, fmt.Errorf("intake retention: %w", err)
+		}
 	}
 	if err := svc.RegisterModule(mod); err != nil {
 		rt.Close()
@@ -137,6 +168,12 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		if err := SeedDemo(ctx, rt.Svc); err != nil {
 			rt.Close()
 			return nil, fmt.Errorf("seed demo: %w", err)
+		}
+	}
+	if !(dev && env("ADMINITY_DEMO", "1") == "1") {
+		if err := syncPresetPII(ctx, rt.Svc); err != nil {
+			rt.Close()
+			return nil, err
 		}
 	}
 	if err := MountCRM(ctx, rt.Svc); err != nil {
@@ -165,7 +202,20 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 			},
 		}
 	}
+	if err := rt.scrubIntake(ctx, time.Now().UTC()); err != nil {
+		rt.Close()
+		return nil, err
+	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
+	rt.Panel.AddErasureHook(func(ctx context.Context, dataset, collection, id string, data map[string]any) error {
+		if !rt.Svc.IsMounted(dataset, "crm") {
+			return nil
+		}
+		return rt.crm.ScrubErasedContact(ctx, dataset, collection, id, data)
+	})
+	rt.Panel.AddRestoreHook(func(ctx context.Context) error {
+		return rt.scrubIntake(ctx, time.Now().UTC())
+	})
 	registerCRMRoutes(rt)
 	for _, fp := range CRMFieldPolicies() {
 		rt.Panel.AddFieldPolicy(fp)
@@ -256,6 +306,7 @@ func Options(ui fs.FS) laravel.Options {
 				if err != nil {
 					panic(err)
 				}
+				rt.startIntakeRetention()
 				r.Handle(panel.MCPPath, rt.Panel.MCPHandler())
 				r.Handle(rt.Panel.Path()+"/{path...}", rt.Panel.Handler())
 				r.Handle(rt.Panel.Path(), rt.Panel.Handler())

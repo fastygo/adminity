@@ -8,7 +8,7 @@
     "test:ui": "bun scripts/build-panel.ts test"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#75b8e8f3fd536f6721c4eb058836f42224b15ca6"
+    "@fastygo/core-workspace": "github:fastygo/core#36f8d20b85ed9b7739cef327b1ed780d70a12bc6"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",

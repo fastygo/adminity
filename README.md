@@ -37,6 +37,10 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 | `ADMINITY_DEMO` | `1` | Seed the CRM demo in development mode |
 | `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |
+| ADMINITY_INTAKE_RETENTION | 30d | How long un-promoted intake keeps personal data (7d, 72h, or 0 to disable). Overrides CRM_INTAKE_RETENTION. Promoted intake and permanently erased contacts are scrubbed immediately, including outbox and idempotency copies |
+| ADMINITY_INTAKE_RETENTION_INTERVAL | 1h | Interval of the intake retention sweep; a sweep also runs at startup |
+| ADMINITY_PII_UNFLAG | empty | Comma-separated dataset.collection.field entries approved for removing pii at startup. Without approval, startup fails if a stored PII field is no longer PII in the CRM EntityModel |
+| ADMINITY_PII_UNFLAG_FILE | <data>/pii-unflag.txt | Migration file approving the same removals, one entry per line |
 
 ## Console
 
