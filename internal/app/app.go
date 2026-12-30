@@ -169,6 +169,9 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	for _, fp := range CRMFieldPolicies() {
 		rt.Panel.AddFieldPolicy(fp)
 	}
+	for _, fp := range CRMFieldPresentations() {
+		rt.Panel.AddFieldPresentation(fp)
+	}
 	if err := rt.migrateUploads(ctx); err != nil {
 		rt.Close()
 		return nil, err
@@ -263,6 +266,20 @@ func CRMFieldPolicies() []panel.FieldPolicy {
 		{Collection: "deals", Fields: []string{"stage", "status", "pipeline"}},
 		{Collection: "audit_log"},
 	}
+}
+
+// CRMFieldPresentations shows the pipeline and stage of CRM deals as the standard muted badge
+// and makes both fields filterable. Filter order is the original schema order.
+func CRMFieldPresentations() []panel.FieldPresentation {
+	badge := panel.FieldDisplayHint{Display: "badge", Filterable: true}
+	return []panel.FieldPresentation{{
+		Collection: "deals",
+		Fields: map[string]panel.FieldDisplayHint{
+			"pipeline": badge,
+			"stage":    badge,
+		},
+		FilterOrder: []string{"pipeline", "stage", "contactId", "status", "lastActivityAt"},
+	}}
 }
 
 // migrateUploads moves file-based uploads (<data>/uploads/<digest>, indexed in the meta uploads table)
