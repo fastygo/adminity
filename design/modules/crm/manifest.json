@@ -1,6 +1,6 @@
 {
   "$schema": "https://github.com/fastygo/core/packages/specs/schema/module-manifest.schema.json",
-  "manifestVersion": 1,
+  "manifestVersion": 2,
   "name": "crm",
   "version": "0.1.0",
   "entities": [
@@ -74,6 +74,10 @@
     "design/modules/crm/contacts-list.json",
     "design/modules/crm/pipeline-board.json"
   ],
+  "i18n": {
+    "en": "design/modules/crm/i18n/en.json",
+    "ru": "design/modules/crm/i18n/ru.json"
+  },
   "fieldPolicies": [
     {
       "collection": "deals",
