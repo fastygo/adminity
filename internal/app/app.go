@@ -140,15 +140,13 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 	}
 	mod.AttachStore(st)
 	rt.crm = mod
-	if v := env("ADMINITY_INTAKE_RETENTION", env("CRM_INTAKE_RETENTION", "")); v != "" {
-		d, err := crm.ParseRetention(v)
-		if err == nil {
-			err = mod.SetIntakeRetention(d)
-		}
-		if err != nil {
-			rt.Close()
-			return nil, fmt.Errorf("intake retention: %w", err)
-		}
+	if env("ADMINITY_INTAKE_RETENTION", "") != "" {
+		rt.Close()
+		return nil, fmt.Errorf("intake retention: ADMINITY_INTAKE_RETENTION is no longer supported; set CRM_INTAKE_RETENTION instead")
+	}
+	if err := mod.ValidateIntakeRetention(); err != nil {
+		rt.Close()
+		return nil, fmt.Errorf("intake retention: %w", err)
 	}
 	if err := svc.RegisterModule(mod); err != nil {
 		rt.Close()
@@ -170,11 +168,9 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 			return nil, fmt.Errorf("seed demo: %w", err)
 		}
 	}
-	if !(dev && env("ADMINITY_DEMO", "1") == "1") {
-		if err := syncPresetPII(ctx, rt.Svc); err != nil {
-			rt.Close()
-			return nil, err
-		}
+	if err := rt.syncPII(ctx); err != nil {
+		rt.Close()
+		return nil, err
 	}
 	if err := MountCRM(ctx, rt.Svc); err != nil {
 		rt.Close()
@@ -287,9 +283,6 @@ func SeedDemo(ctx context.Context, svc *service.CoreService) error {
 		if err := mount.MountModules(ctx, svc, map[string][]string{p.id: {"crm"}}); err != nil {
 			return err
 		}
-	}
-	if err := syncPresetPII(ctx, svc); err != nil {
-		return err
 	}
 	if err := seedSales(ctx, svc); err != nil {
 		return err

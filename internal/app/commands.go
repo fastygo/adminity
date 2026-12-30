@@ -75,6 +75,9 @@ func (install) Run(ctx context.Context, c *console.Console) error {
 	if err := SeedDemo(ctx, rt.Svc); err != nil {
 		return err
 	}
+	if err := rt.syncPII(ctx); err != nil {
+		return err
+	}
 	c.Successf("Adminity is installed in %s.", DataDir())
 	c.Line(fmt.Sprintf("Start it with adminity serve and open %s. For development sign-in, set ADMINITY_ENV=dev.", env("ADMINITY_PATH", "/admin")))
 	if !DevMode() {

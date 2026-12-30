@@ -3,8 +3,8 @@ module github.com/fastygo/adminity
 go 1.27
 
 require (
-	github.com/fastygo/core v0.0.0-20261230141846-36f8d20b85ed
-	github.com/fastygo/crm v0.0.0-20261230141848-479d2a854a4e
+	github.com/fastygo/core v0.0.0-20261230142706-d260cf5c0d46
+	github.com/fastygo/crm v0.0.0-20261230142708-a7e3dffaee3d
 	github.com/fastygo/server v0.0.0-20261229163221-10a6126c991e
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0

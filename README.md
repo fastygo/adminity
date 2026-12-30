@@ -37,10 +37,27 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 | `ADMINITY_DEMO` | `1` | Seed the CRM demo in development mode |
 | `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |
-| ADMINITY_INTAKE_RETENTION | 30d | How long un-promoted intake keeps personal data (7d, 72h, or 0 to disable). Overrides CRM_INTAKE_RETENTION. Promoted intake and permanently erased contacts are scrubbed immediately, including outbox and idempotency copies |
+| CRM_INTAKE_RETENTION | 30d | Single retention setting for un-promoted intake, read by the CRM module (7d, 72h, or 0 to disable). Adminity passes the environment through to CRM. The former ADMINITY_INTAKE_RETENTION is removed; startup fails if it is set. Promoted intake and permanently erased contacts are scrubbed immediately, including outbox and idempotency copies |
 | ADMINITY_INTAKE_RETENTION_INTERVAL | 1h | Interval of the intake retention sweep; a sweep also runs at startup |
-| ADMINITY_PII_UNFLAG | empty | Comma-separated dataset.collection.field entries approved for removing pii at startup. Without approval, startup fails if a stored PII field is no longer PII in the CRM EntityModel |
-| ADMINITY_PII_UNFLAG_FILE | <data>/pii-unflag.txt | Migration file approving the same removals, one entry per line |
+| ADMINITY_PII_UNFLAG | empty | Fallback used only when no migration file exists. Comma-separated specific collection.field entries, such as contacts.phone. Each approval is one-time |
+| ADMINITY_PII_UNFLAG_FILE | <data>/pii-unflag.txt | Primary path for one-time approvals to remove pii flags. A migration file with one collection.field entry per line, such as contacts.phone. See Removing PII flags |
+
+## Removing PII flags
+
+At startup, Adminity adds PII flags from the CRM EntityModel to existing sales datasets. If a stored field is PII but the EntityModel no longer marks it as PII, startup fails unless a one-time approval names that field.
+
+The primary way to approve removal is the migration file <data>/pii-unflag.txt, or the file named by ADMINITY_PII_UNFLAG_FILE:
+
+```text
+# actor: alice
+contacts.phone
+```
+
+Only specific collection.field entries are accepted; wildcards and boolean values fail startup. An entry applies to that field in every synchronized sales dataset (sales and sales_eu). The optional actor comment records who approved the change; otherwise the operating system user is recorded.
+
+If no migration file exists, Adminity falls back to ADMINITY_PII_UNFLAG=contacts.phone. When a migration file exists, this environment variable is ignored.
+
+Each approved removal is recorded once in the core database table _entity_meta, with the dataset, field, actor, source and UTC time. Later startups do not repeat or reuse recorded approvals. If the field is marked PII again, the old approval does not remove it again and startup fails.
 
 ## Console
 

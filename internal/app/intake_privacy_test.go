@@ -243,7 +243,8 @@ func TestIntakePromotionAndContactErasureScrubPII(t *testing.T) {
 
 func TestUnpromotedIntakeRetention(t *testing.T) {
 	privacyDBs(t, func(t *testing.T) {
-		t.Setenv("ADMINITY_INTAKE_RETENTION", "7d")
+		t.Setenv("ADMINITY_INTAKE_RETENTION", "")
+		t.Setenv("CRM_INTAKE_RETENTION", "7d")
 		ctx := context.Background()
 		rt, err := Open(ctx, nil)
 		must(t, err)
@@ -350,7 +351,7 @@ func TestStartupPIISyncRefusesAndApprovesUnflagging(t *testing.T) {
 			}
 
 			// Partial approval must fail without removing any flag.
-			t.Setenv("ADMINITY_PII_UNFLAG", "sales.intake.subject")
+			t.Setenv("ADMINITY_PII_UNFLAG", "intake.subject")
 			if rt, err := Open(ctx, nil); err == nil {
 				rt.Close()
 				t.Fatal("startup succeeded with only partial approval")
@@ -364,8 +365,9 @@ func TestStartupPIISyncRefusesAndApprovesUnflagging(t *testing.T) {
 			must(t, stores.Close())
 
 			migration := filepath.Join(dir, "pii-unflag.txt")
-			must(t, os.WriteFile(migration, []byte(`# approved migration
-sales.intake.message
+			must(t, os.WriteFile(migration, []byte(`# actor: alice
+intake.subject
+intake.message
 `), 0o600))
 			rt, err = Open(ctx, nil)
 			must(t, err)

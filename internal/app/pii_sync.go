@@ -2,53 +2,280 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"os/user"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/fastygo/crm/pkg/presets/sales"
 	"github.com/fastygo/server/pkg/domain"
 	"github.com/fastygo/server/pkg/service"
+	"github.com/fastygo/server/pkg/store/sqlstore"
 )
 
-// syncPresetPII copies "pii": true flags from the CRM sales preset onto existing datasets.
-// It only adds flags. Removing one requires an explicit approval naming dataset.collection.field
-// in ADMINITY_PII_UNFLAG (comma-separated) or in a migration file (ADMINITY_PII_UNFLAG_FILE,
-// or <ADMINITY_DATA>/pii-unflag.txt), one dataset.collection.field per line.
-func syncPresetPII(ctx context.Context, svc *service.CoreService) error {
-	return syncPIIModel(ctx, svc, sales.EntityModel())
+var piiFieldName = regexp.MustCompile("^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$")
+
+type piiApprovals struct {
+	fields map[string]bool
+	source string
+	actor  string
 }
 
-func piiUnflagApprovals() (map[string]bool, error) {
-	approved := map[string]bool{}
-	for _, item := range strings.Split(os.Getenv("ADMINITY_PII_UNFLAG"), ",") {
-		if item = strings.TrimSpace(item); item != "" {
-			approved[item] = true
-		}
-	}
+// syncPresetPII adds preset PII flags without removing any. Removing flags requires
+// a runtime, which records each one-time approval in _entity_meta.
+func syncPresetPII(ctx context.Context, svc *service.CoreService) error {
+	return syncPIIModel(ctx, svc, nil, sales.EntityModel())
+}
+
+func (rt *Runtime) syncPII(ctx context.Context) error {
+	return syncPIIModel(ctx, rt.Svc, rt.sqlStore, sales.EntityModel())
+}
+
+// piiUnflagApprovals reads the migration file first. ADMINITY_PII_UNFLAG is used only
+// when there is no migration file.
+func piiUnflagApprovals() (piiApprovals, error) {
+	out := piiApprovals{fields: map[string]bool{}}
 	file := strings.TrimSpace(os.Getenv("ADMINITY_PII_UNFLAG_FILE"))
 	explicit := file != ""
 	if !explicit {
 		file = filepath.Join(DataDir(), "pii-unflag.txt")
 	}
 	b, err := os.ReadFile(file)
+	var entries []string
+	switch {
+	case err == nil:
+		out.source = "migration-file:" + file
+		for _, line := range strings.Split(string(b), string(rune(10))) {
+			line = strings.TrimSpace(line)
+			if strings.HasPrefix(line, "#") {
+				directive := strings.TrimSpace(strings.TrimPrefix(line, "#"))
+				if strings.HasPrefix(directive, "actor:") {
+					out.actor = strings.TrimSpace(strings.TrimPrefix(directive, "actor:"))
+				}
+				continue
+			}
+			line, _, _ = strings.Cut(line, "#")
+			if line = strings.TrimSpace(line); line != "" {
+				entries = append(entries, line)
+			}
+		}
+	case !explicit && errors.Is(err, os.ErrNotExist):
+		out.source = "env:ADMINITY_PII_UNFLAG"
+		if v := strings.TrimSpace(os.Getenv("ADMINITY_PII_UNFLAG")); v != "" {
+			entries = strings.Split(v, ",")
+		}
+	default:
+		return out, fmt.Errorf("read PII migration file: %w", err)
+	}
+	for _, entry := range entries {
+		entry = strings.TrimSpace(entry)
+		if !piiFieldName.MatchString(entry) {
+			return out, fmt.Errorf("invalid PII unflag approval %q in %s: only specific collection.field entries such as contacts.phone are allowed", entry, out.source)
+		}
+		out.fields[entry] = true
+	}
+	if out.actor == "" {
+		out.actor = "unknown"
+		if u, err := user.Current(); err == nil && u.Username != "" {
+			out.actor = u.Username
+		}
+	}
+	return out, nil
+}
+
+type piiAuditKey struct{ dataset, field string }
+
+func loadPIIAudit(ctx context.Context, st *sqlstore.Store, create bool) (map[piiAuditKey]bool, error) {
+	recorded := map[piiAuditKey]bool{}
+	if st == nil {
+		return recorded, nil
+	}
+	db := st.DB()
+	if create {
+		if _, err := db.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS _entity_meta (dataset_id VARCHAR(255) NOT NULL, field VARCHAR(255) NOT NULL, action VARCHAR(64) NOT NULL, actor TEXT NOT NULL, source TEXT NOT NULL, changed_at VARCHAR(64) NOT NULL, applied INTEGER NOT NULL, PRIMARY KEY (dataset_id, field, action))"); err != nil {
+			return nil, fmt.Errorf("create _entity_meta: %w", err)
+		}
+	}
+	var exists int
+	probe := "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '_entity_meta'"
+	switch st.Dialect().Name() {
+	case "postgres":
+		probe = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = '_entity_meta'"
+	case "mariadb":
+		probe = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '_entity_meta'"
+	}
+	if err := db.QueryRowContext(ctx, probe).Scan(&exists); err != nil {
+		return nil, fmt.Errorf("check _entity_meta: %w", err)
+	}
+	if exists == 0 {
+		return recorded, nil
+	}
+	rows, err := db.QueryContext(ctx, "SELECT dataset_id, field, applied FROM _entity_meta WHERE action = 'pii_unflag'")
 	if err != nil {
-		if !explicit && errors.Is(err, os.ErrNotExist) {
-			return approved, nil
-		}
-		return nil, fmt.Errorf("read PII migration file: %w", err)
+		return nil, fmt.Errorf("read _entity_meta: %w", err)
 	}
-	for _, line := range strings.Split(string(b), "\n") {
-		line, _, _ = strings.Cut(line, "#")
-		if line = strings.TrimSpace(line); line != "" {
-			approved[line] = true
+	defer rows.Close()
+	for rows.Next() {
+		var k piiAuditKey
+		var applied int
+		if err := rows.Scan(&k.dataset, &k.field, &applied); err != nil {
+			return nil, err
+		}
+		// false means the recorded removal was interrupted and still has to be applied.
+		recorded[k] = applied != 0
+	}
+	return recorded, rows.Err()
+}
+
+func modelFields(raw json.RawMessage) map[string]bool {
+	out := map[string]bool{}
+	var m piiSchema
+	if json.Unmarshal(raw, &m) != nil {
+		return out
+	}
+	for _, c := range m.Collections {
+		for _, f := range c.Fields {
+			out[c.Name+"."+f.Name] = true
 		}
 	}
-	return approved, nil
+	return out
+}
+
+func syncPIIModel(ctx context.Context, svc *service.CoreService, st *sqlstore.Store, model json.RawMessage) error {
+	admin := domain.OfflinePrincipal{}
+	all, err := svc.ListDatasets(ctx, admin)
+	if err != nil {
+		return err
+	}
+	approvals, err := piiUnflagApprovals()
+	if err != nil {
+		return err
+	}
+	known := modelFields(model)
+	for _, d := range all {
+		if d.ID == "sales" || d.ID == "sales_eu" {
+			for f := range modelFields(d.EntityModel) {
+				known[f] = true
+			}
+		}
+	}
+	var unknown []string
+	for f := range approvals.fields {
+		if !known[f] {
+			unknown = append(unknown, f)
+		}
+	}
+	if len(unknown) > 0 {
+		sort.Strings(unknown)
+		return fmt.Errorf("invalid PII unflag approval in %s: unknown field(s) %s; use specific collection.field entries such as contacts.phone", approvals.source, strings.Join(unknown, ", "))
+	}
+	audit, err := loadPIIAudit(ctx, st, false)
+	if err != nil {
+		return err
+	}
+	want := piiFlags(model)
+	type change struct {
+		id   string
+		next json.RawMessage
+	}
+	var changes []change
+	var denied []string
+	var fresh []piiAuditKey
+	for _, d := range all {
+		if (d.ID != "sales" && d.ID != "sales_eu") || len(d.EntityModel) == 0 {
+			continue
+		}
+		removals, err := piiRemovals(d.EntityModel, model)
+		if err != nil {
+			return fmt.Errorf("sync PII flags for dataset %q: %w", d.ID, err)
+		}
+		var remove []string
+		for _, r := range removals {
+			k := piiAuditKey{dataset: d.ID, field: r}
+			applied, recorded := audit[k]
+			switch {
+			case recorded && !applied:
+				// Finish an interrupted removal recorded by a previous start.
+				remove = append(remove, r)
+			case !recorded && approvals.fields[r] && st != nil:
+				remove = append(remove, r)
+				fresh = append(fresh, k)
+			default:
+				denied = append(denied, d.ID+"."+r)
+			}
+		}
+		next, changed, err := applyPIIFlags(d.EntityModel, want)
+		if err != nil {
+			return err
+		}
+		if len(remove) > 0 {
+			next, err = removePIIFlags(next, remove)
+			if err != nil {
+				return err
+			}
+			changed = true
+		}
+		if changed {
+			changes = append(changes, change{id: d.ID, next: next})
+		}
+	}
+	if len(denied) > 0 {
+		sort.Strings(denied)
+		return fmt.Errorf("PII flag sync refused: existing dataset marks fields as pii that EntityModel no longer marks as pii: %s; restore the pii flags in EntityModel or add a new one-time approval for the collection.field in the PII migration file (primary) or ADMINITY_PII_UNFLAG (fallback); previously applied approvals cannot be reused",
+			strings.Join(denied, ", "))
+	}
+	if st != nil {
+		q := func(s string) string { return sqlstore.Rebind(s, st.Dialect()) }
+		if len(fresh) > 0 {
+			if _, err := loadPIIAudit(ctx, st, true); err != nil {
+				return err
+			}
+			tx, err := st.DB().BeginTx(ctx, nil)
+			if err != nil {
+				return err
+			}
+			defer tx.Rollback()
+			now := time.Now().UTC().Format(time.RFC3339Nano)
+			for _, k := range fresh {
+				if _, err := tx.ExecContext(ctx, q("INSERT INTO _entity_meta (dataset_id, field, action, actor, source, changed_at, applied) VALUES (?, ?, 'pii_unflag', ?, ?, ?, 0)"),
+					k.dataset, k.field, approvals.actor, approvals.source, now); err != nil {
+					return fmt.Errorf("record PII unflag in _entity_meta: %w", err)
+				}
+			}
+			if err := tx.Commit(); err != nil {
+				return err
+			}
+		}
+		for _, c := range changes {
+			if _, err := svc.SetDatasetSchema(ctx, admin, c.id, c.next); err != nil {
+				return err
+			}
+		}
+		for k, applied := range audit {
+			if !applied {
+				fresh = append(fresh, k)
+			}
+		}
+		for _, k := range fresh {
+			if _, err := st.DB().ExecContext(ctx, q("UPDATE _entity_meta SET applied = 1 WHERE dataset_id = ? AND field = ? AND action = 'pii_unflag'"), k.dataset, k.field); err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return fmt.Errorf("complete PII unflag in _entity_meta: %w", err)
+			}
+		}
+		return nil
+	}
+	for _, c := range changes {
+		if _, err := svc.SetDatasetSchema(ctx, admin, c.id, c.next); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type piiCollection struct {
@@ -96,67 +323,6 @@ func piiRemovals(existing, model json.RawMessage) ([]string, error) {
 	}
 	sort.Strings(out)
 	return out, nil
-}
-
-func syncPIIModel(ctx context.Context, svc *service.CoreService, model json.RawMessage) error {
-	admin := domain.OfflinePrincipal{}
-	approved, err := piiUnflagApprovals()
-	if err != nil {
-		return err
-	}
-	want := piiFlags(model)
-	all, err := svc.ListDatasets(ctx, admin)
-	if err != nil {
-		return err
-	}
-	type change struct {
-		id   string
-		next json.RawMessage
-	}
-	var changes []change
-	var denied []string
-	for _, d := range all {
-		if (d.ID != "sales" && d.ID != "sales_eu") || len(d.EntityModel) == 0 {
-			continue
-		}
-		removals, err := piiRemovals(d.EntityModel, model)
-		if err != nil {
-			return fmt.Errorf("sync PII flags for dataset %q: %w", d.ID, err)
-		}
-		var remove []string
-		for _, r := range removals {
-			if approved[d.ID+"."+r] {
-				remove = append(remove, r)
-			} else {
-				denied = append(denied, d.ID+"."+r)
-			}
-		}
-		next, changed, err := applyPIIFlags(d.EntityModel, want)
-		if err != nil {
-			return err
-		}
-		if len(remove) > 0 {
-			next, err = removePIIFlags(next, remove)
-			if err != nil {
-				return err
-			}
-			changed = true
-		}
-		if changed {
-			changes = append(changes, change{id: d.ID, next: next})
-		}
-	}
-	if len(denied) > 0 {
-		sort.Strings(denied)
-		return fmt.Errorf("PII flag sync refused: existing dataset marks fields as pii that EntityModel no longer marks as pii: %s; restore the pii flags in EntityModel or approve removal with ADMINITY_PII_UNFLAG=%s or a PII migration file",
-			strings.Join(denied, ", "), strings.Join(denied, ","))
-	}
-	for _, c := range changes {
-		if _, err := svc.SetDatasetSchema(ctx, admin, c.id, c.next); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func removePIIFlags(raw json.RawMessage, remove []string) (json.RawMessage, error) {
