@@ -1,7 +1,8 @@
 <script lang="ts">
   import Icon from "../lib/Icon.svelte";
   import Cell from "./Cell.svelte";
-  import { api, ApiError, base, download, key, type Resource, type Row } from "../lib/api";
+  import { api, ApiError, base, download, key, type Field, type Resource, type Row } from "../lib/api";
+  import { formatMoneyTotal } from "../lib/money";
   import { app, t, toast, can, loadMeta } from "../lib/state.svelte";
   import { router, navigate, href } from "../lib/router.svelte";
 
@@ -15,6 +16,12 @@
   let prevCursors = $state<string[]>([]);
   let tabs = $state<{ value: string; count?: number }[]>([]);
   let totals = $state<Record<string, number>>({});
+  let currencyTotals = $state<Record<string, Record<string, number>>>({});
+  function totalText(f: Field): string {
+    const n = totals[f.name];
+    if (n === undefined) return "";
+    return f.column === "money" ? formatMoneyTotal(n, currencyTotals[f.name], f.type, app.locale) : n.toLocaleString(app.locale);
+  }
   let trashCount = $state(0);
   let loading = $state(true);
   let error = $state("");
@@ -84,6 +91,7 @@
       hasMore = Boolean(out.hasMore);
       tabs = out.tabs ?? [];
       totals = out.totals ?? {};
+      currencyTotals = out.currencyTotals ?? {};
       trashCount = out.trashCount ?? 0;
       selected = [];
     } catch (e) {
@@ -350,7 +358,7 @@
           <tfoot>
             <tr>
               <td></td>
-              {#each visibleFields as f}<td class={{ num: ["number", "money"].includes(f.column) }}>{totals[f.name] !== undefined ? totals[f.name].toLocaleString(app.locale) : ""}</td>{/each}
+              {#each visibleFields as f}<td class={{ num: ["number", "money"].includes(f.column) }}>{totalText(f)}</td>{/each}
               <td></td>
             </tr>
           </tfoot>

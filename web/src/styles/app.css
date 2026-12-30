@@ -43,11 +43,11 @@ label { font-weight: 500; }
 
 button[role="switch"] {
   position: relative; width: 40px; height: 24px; padding: 0; flex: none;
-  border: 1px solid transparent; border-radius: 999px; background: var(--input); cursor: pointer;
+  border: 0; border-radius: 999px; background: var(--input); cursor: pointer;
   transition: background 120ms;
 }
 button[role="switch"]::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px;
   border-radius: 999px; background: var(--background); transition: transform 120ms;
 }
 button[role="switch"][aria-checked="true"] { background: var(--primary); }
@@ -225,13 +225,19 @@ table.data .check { width: 40px; padding-right: 0; }
 
 /* Compact switch: 32x16 track, 8px thumb with 4px inset. */
 :root[data-density="compact"] button[role="switch"] { width: 32px; height: 16px; }
-:root[data-density="compact"] button[role="switch"]::after { top: 3px; left: 3px; width: 8px; height: 8px; }
+:root[data-density="compact"] button[role="switch"]::after { top: 4px; left: 4px; width: 8px; height: 8px; }
 
 /* Chart: fixed 240px plot with readable labels (docs/ui-contract.md). */
 .chart-plot svg { width: 100%; height: 240px; display: block; }
 .chart-legend { padding: 0 16px 16px; display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.chart-legend .swatch { display: inline-block; width: 16px; height: 4px; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
-.notif-badge { min-width: 16px; min-height: 16px; height: 16px; padding: 0 4px; font-size: 12px; line-height: 16px; justify-content: center; }
+.chart-legend .swatch { display: inline-block; width: 16px; height: 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
+.notif-button { position: relative; }
+.notif-badge {
+  position: absolute; top: 0; right: 0; width: max-content; min-width: 16px; max-width: 100%;
+  min-height: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  font-size: 12px; line-height: 16px; justify-content: center; white-space: nowrap;
+  background: var(--primary); color: var(--primary-foreground); pointer-events: none;
+}
 
 /* Keep the search icon clear of the placeholder in compact density (the compact padding shorthand resets padding-left). */
 :root[data-density="compact"] .toolbar .search input[type="search"] { padding-left: 40px; }
@@ -241,3 +247,20 @@ table.data thead th { height: 40px; }
 :root[data-density="compact"] table.data tbody tr, :root[data-density="compact"] table.data tbody td, :root[data-density="compact"] table.data tfoot td { height: 40px; }
 :root[data-density="compact"] table.data thead th { height: 32px; }
 :root[data-density="compact"] .tabs button { min-height: 32px; height: 32px; }
+
+/* Native date and time inputs otherwise grow past the control height in some browsers. */
+input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"], input[type="week"] {
+  height: 40px; min-height: 40px; line-height: 24px; padding-top: 0; padding-bottom: 0;
+}
+:root[data-density="compact"] input[type="date"],
+:root[data-density="compact"] input[type="datetime-local"],
+:root[data-density="compact"] input[type="time"],
+:root[data-density="compact"] input[type="month"],
+:root[data-density="compact"] input[type="week"] {
+  height: 32px; min-height: 32px; line-height: 24px; padding-top: 0; padding-bottom: 0;
+}
+
+/* Icons are 16px everywhere in compact density (docs/ui-contract.md). */
+:root[data-density="compact"] .nav .icon-svg,
+:root[data-density="compact"] .brand .logo .icon-svg,
+:root[data-density="compact"] .empty .icon-svg { width: 16px; height: 16px; }

@@ -2,6 +2,8 @@
   import type { Field, Row } from "../lib/api";
   import { app, t } from "../lib/state.svelte";
   import { href } from "../lib/router.svelte";
+  import { formatMoney } from "../lib/money";
+  import { isDateOnly } from "../lib/temporal";
 
   let { row, field, dataset, ontoggle, editable = false }: { row: Row; field: Field; dataset: string; ontoggle?: (v: boolean) => void; editable?: boolean } = $props();
   const v = $derived(row.data[field.name]);
@@ -15,11 +17,7 @@
   }
   function money(n: number): string {
     const amount = field.type === "money" ? n / 100 : n;
-    const cur = typeof row.data.currency === "string" && /^[A-Z]{3}$/.test(row.data.currency) ? row.data.currency : "";
-    if (cur) {
-      try { return amount.toLocaleString(app.locale, { style: "currency", currency: cur }); } catch {}
-    }
-    return amount.toLocaleString(app.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return formatMoney(amount, row.data.currency, app.locale);
   }
   function fmtDate(x: string, withTime: boolean): string {
     // Plain YYYY-MM-DD dates are parsed as local dates to avoid a timezone day shift.
@@ -50,7 +48,7 @@
 {:else if field.column === "date"}
   {v ? fmtDate(String(v), false) : t("none")}
 {:else if field.column === "datetime"}
-  {v ? fmtDate(String(v), true) : t("none")}
+  {v ? fmtDate(String(v), !isDateOnly(v)) : t("none")}
 {:else if typeof v === "boolean"}
   {v ? t("yes") : t("no")}
 {:else}

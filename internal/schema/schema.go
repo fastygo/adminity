@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/fastygo/server/pkg/entity"
@@ -24,6 +25,8 @@ type Field struct {
 	Target   string   `json:"target,omitempty"`
 	Sortable bool     `json:"sortable"`
 	Readonly bool     `json:"readonly,omitempty"`
+	// temporalFixed is set when the schema declares the date or datetime presentation explicitly.
+	temporalFixed bool
 }
 
 // Resource is one collection as a panel resource.
@@ -177,12 +180,28 @@ func Resources(dataset string, raw json.RawMessage) ([]Resource, error) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return nil, err
 	}
+	// Entity v3 may carry optional format or default metadata; read it without changing the core model.
+	var hints struct {
+		Collections []struct {
+			Fields []map[string]json.RawMessage `json:"fields"`
+		} `json:"collections"`
+	}
+	_ = json.Unmarshal(raw, &hints)
+	hintFor := func(ci, fi int) temporalHint {
+		var h temporalHint
+		if ci < len(hints.Collections) && fi < len(hints.Collections[ci].Fields) {
+			f := hints.Collections[ci].Fields[fi]
+			_ = json.Unmarshal(f["format"], &h.format)
+			_ = json.Unmarshal(f["default"], &h.value)
+		}
+		return h
+	}
 	names := make([]string, 0, len(m.Collections))
 	for _, c := range m.Collections {
 		names = append(names, c.Name)
 	}
 	out := make([]Resource, 0, len(m.Collections))
-	for _, c := range m.Collections {
+	for ci, c := range m.Collections {
 		r := Resource{
 			Dataset:    dataset,
 			Collection: c.Name,
@@ -190,7 +209,7 @@ func Resources(dataset string, raw json.RawMessage) ([]Resource, error) {
 			Singular:   strings.TrimSuffix(Label(c.Name), "s"),
 			Icon:       "database",
 		}
-		for _, f := range c.Fields {
+		for fi, f := range c.Fields {
 			fd := Field{
 				Name:     f.Name,
 				Label:    Label(f.Name),
@@ -211,7 +230,7 @@ func Resources(dataset string, raw json.RawMessage) ([]Resource, error) {
 					fd.Control, fd.Column = "belongsTo", "belongsTo"
 				}
 			}
-			inferPresentation(&fd, c.Fields)
+			inferPresentation(&fd, c.Fields, hintFor(ci, fi))
 			r.Fields = append(r.Fields, fd)
 		}
 		markManaged(&r)
@@ -277,20 +296,113 @@ func markManaged(r *Resource) {
 	}
 }
 
+type temporalHint struct {
+	format string
+	value  string
+}
+
+// IsDateOnly reports whether v is a calendar date without a time (YYYY-MM-DD).
+func IsDateOnly(v string) bool {
+	if len(v) != 10 {
+		return false
+	}
+	_, err := time.Parse("2006-01-02", v)
+	return err == nil
+}
+
+func dateOnlyName(name string) bool {
+	n := strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(name, "_", ""), "-", ""))
+	switch n {
+	case "date", "dueat", "birthday", "birthdate":
+		return true
+	}
+	return strings.HasSuffix(name, "Date") || strings.HasSuffix(name, "_date") ||
+		(strings.HasSuffix(name, "On") && len(name) > 2) || strings.HasSuffix(name, "_on")
+}
+
+// RefineTemporal adjusts inferred string date fields to the shape of stored values.
+// Explicit schema types and formats are left unchanged.
+func RefineTemporal(r Resource, rows []map[string]any) Resource {
+	var fields []Field
+	for i, f := range r.Fields {
+		if f.Type != "string" || f.temporalFixed || f.Target != "" || (f.Control != "datetime" && f.Control != "date") {
+			continue
+		}
+		dates, times := 0, 0
+		for _, row := range rows {
+			v, ok := row[f.Name].(string)
+			if !ok || v == "" {
+				continue
+			}
+			if IsDateOnly(v) {
+				dates++
+			} else if len(v) > 10 && IsDateOnly(v[:10]) && (v[10] == 'T' || v[10] == ' ') {
+				times++
+			}
+		}
+		want := f.Control
+		if dates > 0 && times == 0 {
+			want = "date"
+		} else if times > 0 && dates == 0 {
+			want = "datetime"
+		}
+		if want != f.Control {
+			if fields == nil {
+				fields = append([]Field(nil), r.Fields...)
+			}
+			fields[i].Control, fields[i].Column = want, want
+		}
+	}
+	if fields != nil {
+		r.Fields = fields
+	}
+	return r
+}
+
 // inferPresentation refines controls for CRM presets that store dates, categories and
 // amounts as plain strings or numbers: *At strings become datetime, category names become
 // badges, and "amount" becomes money when the collection also has a currency field.
-func inferPresentation(fd *Field, siblings []entity.Field) {
+func inferPresentation(fd *Field, siblings []entity.Field, hints ...temporalHint) {
 	if fd.Target != "" {
 		return
 	}
 	if fd.Type == "datetime" || fd.Type == "timestamp" {
 		fd.Column = "datetime"
+		fd.temporalFixed = true
 		return
 	}
-	if fd.Type == "string" && strings.HasSuffix(fd.Name, "At") && len(fd.Name) > 2 {
-		fd.Control, fd.Column = "datetime", "datetime"
+	if fd.Type == "date" {
+		fd.temporalFixed = true
 		return
+	}
+	if fd.Type == "string" {
+		var h temporalHint
+		if len(hints) > 0 {
+			h = hints[0]
+		}
+		switch h.format {
+		case "date":
+			fd.Control, fd.Column = "date", "date"
+			fd.temporalFixed = true
+			return
+		case "date-time", "datetime":
+			fd.Control, fd.Column = "datetime", "datetime"
+			fd.temporalFixed = true
+			return
+		}
+		isAt := (strings.HasSuffix(fd.Name, "At") && len(fd.Name) > 2) || strings.HasSuffix(fd.Name, "_at")
+		if isAt || dateOnlyName(fd.Name) {
+			kind := "datetime"
+			if IsDateOnly(h.value) {
+				kind = "date"
+			} else if len(h.value) > 10 && IsDateOnly(h.value[:10]) {
+				kind = "datetime"
+			} else if dateOnlyName(fd.Name) {
+				kind = "date"
+			}
+			fd.Control, fd.Column = kind, kind
+			return
+		}
 	}
 	if fd.Type == "string" && len(fd.Options) == 0 {
 		switch fd.Name {

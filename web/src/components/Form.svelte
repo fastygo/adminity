@@ -2,6 +2,7 @@
   import Icon from "../lib/Icon.svelte";
   import Combobox from "./Combobox.svelte";
   import { api, ApiError, type Field, type Resource, type Row } from "../lib/api";
+  import { temporalControl, toLocalInput, saveDateTime } from "../lib/temporal";
   import { t, toast } from "../lib/state.svelte";
   import { navigate, href } from "../lib/router.svelte";
 
@@ -22,10 +23,13 @@
     if (f.control === "toggle") return v === true;
     if (f.control === "manyToMany") return Array.isArray(v) ? v : [];
     if (f.control === "json") return v === undefined || v === null ? "" : JSON.stringify(v, null, 2);
-    if (f.control === "datetime" && typeof v === "string") return v.slice(0, 16);
+    const temporal = temporalControl(f, v);
+    if (temporal === "datetime" && typeof v === "string") return toLocalInput(v);
     if (v === null || v === undefined) return "";
     return v;
   }
+
+  const tc = (f: Field) => temporalControl(f, record?.data[f.name]);
 
   $effect(() => {
     const d = dataset, c = collection, rid = id;
@@ -63,6 +67,7 @@
     for (const f of resource!.fields) {
       if (f.readonly) continue;
       let v = values[f.name];
+      if (tc(f) === "datetime") v = saveDateTime(v, record?.data[f.name]);
       if (f.control === "number" || f.control === "money" || f.control === "decimal") v = v === "" ? null : Number(String(v).replace(",", "."));
       data[f.name] = v;
     }
@@ -136,9 +141,9 @@
             <Combobox id={"in-" + f.name} mode="multiple" value={Array.isArray(values[f.name]) ? values[f.name] : []} options={options[f.target] ?? []} disabled={Boolean(f.readonly)} invalid={Boolean(errors[f.name])} onchange={(v) => { values[f.name] = v; changed(); }} />
           {:else if f.control === "number" || f.control === "money" || f.control === "decimal"}
             <input id={"in-" + f.name} type="number" step={f.control === "number" && f.type === "integer" ? "1" : "any"} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined} />
-          {:else if f.control === "date"}
+          {:else if tc(f) === "date"}
             <input id={"in-" + f.name} type="date" bind:value={values[f.name]} oninput={changed} />
-          {:else if f.control === "datetime"}
+          {:else if tc(f) === "datetime"}
             <input id={"in-" + f.name} type="datetime-local" bind:value={values[f.name]} oninput={changed} />
           {:else}
             <input id={"in-" + f.name} type={f.control === "email" ? "email" : f.control === "url" ? "url" : "text"} bind:value={values[f.name]} oninput={changed} aria-invalid={errors[f.name] ? "true" : undefined} />

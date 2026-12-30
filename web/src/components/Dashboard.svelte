@@ -2,9 +2,10 @@
   import Icon from "../lib/Icon.svelte";
   import { api, type Resource } from "../lib/api";
   import { app, t } from "../lib/state.svelte";
+  import { formatMoneyTotal } from "../lib/money";
   import { href } from "../lib/router.svelte";
 
-  let stats = $state<{ resource: Resource; count: number; sum?: number; sumField?: string }[]>([]);
+  let stats = $state<{ resource: Resource; count: number; sum?: number; sumField?: string; sumByCurrency?: Record<string, number> }[]>([]);
   let labels = $state<string[]>([]);
   let series = $state<Record<string, number[]>>({});
   let breakdown = $state<{ resource: Resource; field: string; items: { value: string; count: number }[] }[]>([]);
@@ -44,6 +45,11 @@
     const d = new Date(v + (v.length === 10 ? "T00:00:00" : ""));
     return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString(app.locale, { month: "short", day: "numeric" });
   }
+  function sumText(s: (typeof stats)[number]): string {
+    const f = s.resource.fields.find((x) => x.name === s.sumField);
+    if (f?.column === "money") return formatMoneyTotal(s.sum ?? 0, s.sumByCurrency, f.type, app.locale);
+    return (s.sum ?? 0).toLocaleString(app.locale);
+  }
   const bars = $derived(breakdown[0]);
   const barMax = $derived(Math.max(1, ...(bars?.items ?? []).map((b) => b.count)));
 </script>
@@ -55,7 +61,7 @@
     <a class="card stat" href={href("/r/" + s.resource.dataset + "/" + s.resource.collection)}>
       <span class="muted row"><Icon name="database" small />{s.resource.label}</span>
       <span class="value">{s.count.toLocaleString(app.locale)}</span>
-      {#if s.sum !== undefined}<span class="muted">Σ {s.sumField}: {s.sum.toLocaleString(app.locale)}</span>{/if}
+      {#if s.sum !== undefined}<span class="muted">Σ {s.sumField}: {sumText(s)}</span>{/if}
     </a>
   {/each}
 </div>

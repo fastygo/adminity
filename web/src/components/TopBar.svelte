@@ -59,8 +59,8 @@
   </button>
   <div class="spacer"></div>
   <div class="menu notif-menu">
-    <button class="icon ghost" aria-label={t("notifications")} aria-haspopup="menu" aria-expanded={notifOpen} onclick={() => { notifOpen = !notifOpen; if (notifOpen) loadNotifs(); }}>
-      <Icon name="bell" />{#if unread > 0}<span class="badge notif-badge">{unread}</span>{/if}
+    <button class="icon ghost notif-button" aria-label={t("notifications")} aria-haspopup="menu" aria-expanded={notifOpen} onclick={() => { notifOpen = !notifOpen; if (notifOpen) loadNotifs(); }}>
+      <Icon name="bell" />{#if unread > 0}<span class="badge notif-badge">{unread > 99 ? "99+" : unread}</span>{/if}
     </button>
     {#if notifOpen}
       <div class="menu-list" role="menu" style="min-width: 280px; max-height: 360px; overflow: auto">

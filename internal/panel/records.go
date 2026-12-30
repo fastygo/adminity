@@ -383,6 +383,7 @@ func (p *Panel) handleList(w http.ResponseWriter, r *http.Request, s meta.Sessio
 			rows = append(rows, rowOf(rec))
 		}
 		p.resolveRelations(r.Context(), s, res, rows)
+		res = temporalResource(res, rows)
 
 		cheapSinglePage := lq.Cursor == "" && page.NextCursor == ""
 		tabs := schemaTabs(res, rows, cheapSinglePage && lq.Tab == "")
@@ -391,14 +392,15 @@ func (p *Panel) handleList(w http.ResponseWriter, r *http.Request, s meta.Sessio
 			totals = computeTotals(res, rows)
 		}
 		resp := map[string]any{
-			"resource":   res,
-			"records":    rows,
-			"nextCursor": page.NextCursor,
-			"hasMore":    page.NextCursor != "",
-			"perPage":    lq.PerPage,
-			"tabs":       tabs,
-			"totals":     totals,
-			"trashCount": trashCount,
+			"resource":       res,
+			"records":        rows,
+			"nextCursor":     page.NextCursor,
+			"hasMore":        page.NextCursor != "",
+			"perPage":        lq.PerPage,
+			"tabs":           tabs,
+			"totals":         totals,
+			"currencyTotals": currencyTotals(res, rows),
+			"trashCount":     trashCount,
 		}
 		if cheapSinglePage {
 			resp["total"] = len(rows)
@@ -468,22 +470,31 @@ func (p *Panel) handleList(w http.ResponseWriter, r *http.Request, s meta.Sessio
 		nextCursor = encodeRowCursor(page[len(page)-1].ID)
 	}
 	p.resolveRelations(r.Context(), s, res, page)
+	res = temporalResource(res, filtered)
 	totals := computeTotals(res, filtered)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"resource":   res,
-		"records":    page,
-		"total":      len(filtered),
-		"nextCursor": nextCursor,
-		"hasMore":    nextCursor != "",
-		"perPage":    lq.PerPage,
-		"tabs":       tabs,
-		"totals":     totals,
-		"trashCount": trashCount,
+		"resource":       res,
+		"records":        page,
+		"total":          len(filtered),
+		"nextCursor":     nextCursor,
+		"hasMore":        nextCursor != "",
+		"perPage":        lq.PerPage,
+		"tabs":           tabs,
+		"totals":         totals,
+		"currencyTotals": currencyTotals(res, filtered),
+		"trashCount":     trashCount,
 	})
 }
 
 // resolveRelations adds "<field>__label" for belongsTo and manyToMany values.
 func (p *Panel) resolveRelations(ctx context.Context, s meta.Session, res schema.Resource, rows []Row) {
+	p.resolveRelationsDepth(ctx, s, res, rows, 0)
+}
+
+func (p *Panel) resolveRelationsDepth(ctx context.Context, s meta.Session, res schema.Resource, rows []Row, depth int) {
+	if len(rows) == 0 || depth > 3 {
+		return
+	}
 	cache := map[string]map[string]string{}
 	labels := func(target string) map[string]string {
 		if m, ok := cache[target]; ok {
@@ -492,12 +503,16 @@ func (p *Panel) resolveRelations(ctx context.Context, s meta.Session, res schema
 		m := map[string]string{}
 		if tr, err := p.resource(ctx, res.Dataset, target); err == nil {
 			if recs, err := p.svc.ListRecords(ctx, p.principal(s), res.Dataset, target); err == nil {
+				targets := make([]Row, 0, len(recs))
 				for _, rec := range recs {
-					label := str(rec.Data[tr.TitleField])
-					if label == "" {
-						label = rec.ID
-					}
-					m[rec.ID] = label
+					targets = append(targets, rowOf(rec))
+				}
+				// A related record may itself be titled by a relation (for example an activity titled by its deal).
+				if tf, ok := tr.Field(tr.TitleField); ok && tf.Target != "" && tf.Target != target {
+					p.resolveRelationsDepth(ctx, s, tr, targets, depth+1)
+				}
+				for _, rec := range targets {
+					m[rec.ID] = recordLabel(tr, rec)
 				}
 			}
 		}
@@ -679,6 +694,7 @@ func (p *Panel) handleGet(w http.ResponseWriter, r *http.Request, s meta.Session
 	}
 	rows := []Row{rowOf(rec)}
 	p.resolveRelations(r.Context(), s, res, rows)
+	res = temporalResource(res, rows)
 	related := []map[string]any{}
 	all, _ := p.resources(r.Context())
 	for _, other := range all {
@@ -709,6 +725,8 @@ func (p *Panel) handleGet(w http.ResponseWriter, r *http.Request, s meta.Session
 			if len(items) > 50 {
 				items = items[:50]
 			}
+			p.resolveRelations(r.Context(), s, other, items)
+			other = temporalResource(other, items)
 			related = append(related, map[string]any{"resource": other, "field": f.Name, "records": items, "total": len(items)})
 		}
 	}
@@ -929,11 +947,13 @@ func (p *Panel) handleOptions(w http.ResponseWriter, r *http.Request, s meta.Ses
 	}
 	q := strings.ToLower(r.URL.Query().Get("q"))
 	out := []map[string]string{}
+	optionRows := make([]Row, 0, len(recs))
 	for _, rec := range recs {
-		label := str(rec.Data[res.TitleField])
-		if label == "" {
-			label = rec.ID
-		}
+		optionRows = append(optionRows, rowOf(rec))
+	}
+	p.resolvedLabelRows(r.Context(), s, res, optionRows)
+	for _, rec := range optionRows {
+		label := recordLabel(res, rec)
 		if q != "" && !strings.Contains(strings.ToLower(label), q) {
 			continue
 		}
@@ -962,21 +982,24 @@ func (p *Panel) handleSearch(w http.ResponseWriter, r *http.Request, s meta.Sess
 		if q != "" {
 			recs, err := p.svc.ListRecords(r.Context(), p.principal(s), res.Dataset, res.Collection)
 			if err == nil {
+				rows := make([]Row, 0, len(recs))
 				for _, rec := range recs {
-					label := str(rec.Data[res.TitleField])
+					rows = append(rows, rowOf(rec))
+				}
+				p.resolveRelations(r.Context(), s, res, rows)
+				for _, rec := range rows {
+					label := recordLabel(res, rec)
 					match := strings.Contains(strings.ToLower(label), q) || strings.Contains(strings.ToLower(rec.ID), q)
 					if !match {
 						for _, f := range res.Fields {
-							if !f.PII && strings.Contains(strings.ToLower(str(rec.Data[f.Name])), q) {
+							if !f.PII && (strings.Contains(strings.ToLower(str(rec.Data[f.Name])), q) ||
+								(f.Target != "" && strings.Contains(strings.ToLower(str(rec.Data[f.Name+"__label"])), q))) {
 								match = true
 								break
 							}
 						}
 					}
 					if match {
-						if label == "" {
-							label = rec.ID
-						}
 						items = append(items, map[string]string{"id": rec.ID, "label": label})
 					}
 					if len(items) >= 5 {

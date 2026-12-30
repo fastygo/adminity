@@ -56,6 +56,13 @@ func (p *Panel) handleDashboard(w http.ResponseWriter, r *http.Request, s meta.S
 				}
 				stat["sum"] = sum
 				stat["sumField"] = f.Name
+				if f.Column == "money" {
+					rows := make([]Row, 0, len(recs))
+					for _, rec := range recs {
+						rows = append(rows, rowOf(rec))
+					}
+					stat["sumByCurrency"] = currencyTotals(res, rows)[f.Name]
+				}
 			}
 		}
 		stats = append(stats, stat)

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from "../lib/Icon.svelte";
   import Cell from "./Cell.svelte";
+  import { temporalControl, toLocalInput, saveDateTime } from "../lib/temporal";
   import { api, ApiError, type Resource, type Row } from "../lib/api";
   import { app, t, toast, can, loadMeta } from "../lib/state.svelte";
   import { navigate, href } from "../lib/router.svelte";
@@ -32,7 +33,10 @@
 
   async function saveInline(f: string) {
     try {
-      await api("/resources/" + rk + "/records/" + id, { method: "PATCH", json: { version: record!.version, data: { [f]: draft } } });
+      const field = resource?.fields.find((x) => x.name === f);
+      const original = record!.data[f];
+      const value = field && temporalControl(field, original) === "datetime" ? saveDateTime(draft, original) : draft;
+      await api("/resources/" + rk + "/records/" + id, { method: "PATCH", json: { version: record!.version, data: { [f]: value } } });
       editing = null;
       toast(t("saved"));
       await load();
@@ -51,6 +55,12 @@
       toast(e instanceof Error ? e.message : String(e), true);
     }
   }
+  function relatedTitle(res: Resource, row: Row, name: string): string {
+    const v = row.data[name + "__label"] ?? row.data[name];
+    if (v === null || v === undefined || v === "") return row.id;
+    return Array.isArray(v) ? v.join(", ") : String(v);
+  }
+
   const title = $derived(record && resource ? (record.data[resource.titleField + "__label"] ?? record.data[resource.titleField] ?? record.id) : "");
 </script>
 
@@ -72,13 +82,13 @@
             <dt>{f.label}</dt>
             <dd>
               {#if editing === f.name}
-                <input bind:value={draft} aria-label={f.label} onkeydown={(e) => { if (e.key === "Enter") saveInline(f.name); if (e.key === "Escape") editing = null; }} />
+                <input type={temporalControl(f, record.data[f.name]) === "datetime" ? "datetime-local" : temporalControl(f, record.data[f.name]) === "date" ? "date" : "text"} bind:value={draft} aria-label={f.label} onkeydown={(e) => { if (e.key === "Enter") saveInline(f.name); if (e.key === "Escape") editing = null; }} />
                 <button class="sm primary" onclick={() => saveInline(f.name)}>{t("save")}</button>
                 <button class="sm" onclick={() => (editing = null)}>{t("cancel")}</button>
               {:else}
                 <Cell row={record} field={f} {dataset} editable={can(rk, "update")} ontoggle={async (v) => { draft = v; editing = f.name; await saveInline(f.name); }} />
                 {#if can(rk, "update") && !["toggle", "belongsTo", "manyToMany"].includes(f.control)}
-                  <button class="icon ghost sm" aria-label={t("edit") + " " + f.label} onclick={() => { draft = record!.data[f.name] ?? ""; editing = f.name; }}><Icon name="edit" small /></button>
+                  <button class="icon ghost sm" aria-label={t("edit") + " " + f.label} onclick={() => { const original = record!.data[f.name]; draft = temporalControl(f, original) === "datetime" ? toLocalInput(original) : original ?? ""; editing = f.name; }}><Icon name="edit" small /></button>
                 {/if}
               {/if}
             </dd>
@@ -99,7 +109,7 @@
             {#each rel.records as row}
               <tr>
                 {#each rel.resource.fields.slice(0, 5) as f, i}
-                  <td>{#if i === 0}<a href={href("/r/" + rel.resource.dataset + "/" + rel.resource.collection + "/" + row.id)}><strong>{row.data[f.name + "__label"] ?? row.data[f.name] ?? row.id}</strong></a>{:else}<Cell {row} field={f} dataset={rel.resource.dataset} />{/if}</td>
+                  <td>{#if i === 0}<a href={href("/r/" + rel.resource.dataset + "/" + rel.resource.collection + "/" + row.id)}><strong>{relatedTitle(rel.resource, row, f.name)}</strong></a>{:else}<Cell {row} field={f} dataset={rel.resource.dataset} />{/if}</td>
                 {/each}
               </tr>
             {/each}

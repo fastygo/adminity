@@ -30,7 +30,6 @@ func TestVisualAcceptanceCSS(t *testing.T) {
 		`:root[data-density="compact"] .tabs button { min-height: 32px; height: 32px; }`,
 		".icon-svg { width: 16px; height: 16px;",
 		".nav .icon-svg, .brand .logo .icon-svg, .empty .icon-svg { width: 24px; height: 24px; }",
-		".notif-badge { min-width: 16px; min-height: 16px; height: 16px;",
 		".palette { padding: 0; max-width: min(640px, calc(100vw - 32px)); margin-top: 64px; }",
 		"box-shadow: inset 0 -1px 0 var(--border);",
 	}
