@@ -157,25 +157,6 @@
         }
       }
     },
-    "toggleTask": {
-      "type": "api",
-      "operation": "patch_api_resources_dataset_collection_records_id",
-      "params": {
-        "dataset": {
-          "$": "crm.dataset"
-        },
-        "collection": "tasks",
-        "id": {
-          "$": "task.id"
-        },
-        "version": {
-          "$": "task.version"
-        },
-        "done": {
-          "$": "task.data.done"
-        }
-      }
-    },
     "moveToNew": {
       "type": "api",
       "operation": "post_api_modules_crm_dataset_stage_transition",
@@ -259,6 +240,55 @@
           "children": [
             {
               "use": "Box",
+              "as": "nav",
+              "name": "breadcrumb",
+              "props": {
+                "gap": 8
+              },
+              "aria": {
+                "role": "navigation",
+                "attributes": {
+                  "aria-label": {
+                    "t": "crm.breadcrumb"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "use": "Link",
+                  "text": {
+                    "t": "crm.deals"
+                  },
+                  "on": {
+                    "click": "back"
+                  }
+                },
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.breadcrumbSeparator"
+                  },
+                  "aria": {
+                    "attributes": {
+                      "aria-hidden": true
+                    }
+                  }
+                },
+                {
+                  "use": "Text",
+                  "text": {
+                    "$": "deal.record.data.title"
+                  },
+                  "aria": {
+                    "attributes": {
+                      "aria-current": "page"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "use": "Box",
               "as": "header",
               "children": [
                 {
@@ -316,6 +346,160 @@
                   "children": [
                     {
                       "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.moveTo.new"
+                      },
+                      "on": {
+                        "click": "moveToNew"
+                      },
+                      "visible": {
+                        "any": [
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "lost"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.moveTo.qualified"
+                      },
+                      "on": {
+                        "click": "moveToQualified"
+                      },
+                      "visible": {
+                        "any": [
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "new"
+                            ]
+                          },
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "proposal"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.moveTo.proposal"
+                      },
+                      "on": {
+                        "click": "moveToProposal"
+                      },
+                      "visible": {
+                        "any": [
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "qualified"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.moveTo.won"
+                      },
+                      "on": {
+                        "click": "moveToWon"
+                      },
+                      "visible": {
+                        "any": [
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "proposal"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.moveTo.lost"
+                      },
+                      "on": {
+                        "click": "moveToLost"
+                      },
+                      "visible": {
+                        "any": [
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "new"
+                            ]
+                          },
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "qualified"
+                            ]
+                          },
+                          {
+                            "equals": [
+                              {
+                                "$": "deal.record.data.stage"
+                              },
+                              "proposal"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.refreshTimeline"
+                      },
+                      "on": {
+                        "click": "loadTimeline"
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "ghost",
+                      "text": {
+                        "t": "crm.scanStale"
+                      },
+                      "on": {
+                        "click": "scanStale"
+                      }
+                    },
+                    {
+                      "use": "Button",
                       "variant": "ghost",
                       "text": {
                         "t": "crm.backToDeals"
@@ -344,186 +528,19 @@
                         "click": "edit"
                       }
                     }
-                  ]
-                }
-              ]
-            },
-            {
-              "use": "Card",
-              "variant": "default",
-              "as": "section",
-              "slots": {
-                "header": [
-                  {
-                    "use": "Text",
-                    "text": {
-                      "t": "crm.workflow"
-                    },
-                    "as": "h2"
-                  }
-                ],
-                "body": [
-                  {
-                    "use": "Box",
-                    "children": [
-                      {
-                        "use": "Button",
-                        "variant": "outline",
-                        "text": {
-                          "t": "crm.moveTo.new"
-                        },
-                        "on": {
-                          "click": "moveToNew"
-                        },
-                        "visible": {
-                          "any": [
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "lost"
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "use": "Button",
-                        "variant": "outline",
-                        "text": {
-                          "t": "crm.moveTo.qualified"
-                        },
-                        "on": {
-                          "click": "moveToQualified"
-                        },
-                        "visible": {
-                          "any": [
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "new"
-                              ]
-                            },
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "proposal"
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "use": "Button",
-                        "variant": "outline",
-                        "text": {
-                          "t": "crm.moveTo.proposal"
-                        },
-                        "on": {
-                          "click": "moveToProposal"
-                        },
-                        "visible": {
-                          "any": [
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "qualified"
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "use": "Button",
-                        "variant": "outline",
-                        "text": {
-                          "t": "crm.moveTo.won"
-                        },
-                        "on": {
-                          "click": "moveToWon"
-                        },
-                        "visible": {
-                          "any": [
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "proposal"
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "use": "Button",
-                        "variant": "outline",
-                        "text": {
-                          "t": "crm.moveTo.lost"
-                        },
-                        "on": {
-                          "click": "moveToLost"
-                        },
-                        "visible": {
-                          "any": [
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "new"
-                              ]
-                            },
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "qualified"
-                              ]
-                            },
-                            {
-                              "equals": [
-                                {
-                                  "$": "deal.record.data.stage"
-                                },
-                                "proposal"
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "use": "Button",
-                        "variant": "outline",
-                        "text": {
-                          "t": "crm.refreshTimeline"
-                        },
-                        "on": {
-                          "click": "loadTimeline"
-                        }
-                      },
-                      {
-                        "use": "Button",
-                        "variant": "ghost",
-                        "text": {
-                          "t": "crm.scanStale"
-                        },
-                        "on": {
-                          "click": "scanStale"
-                        }
+                  ],
+                  "name": "header",
+                  "aria": {
+                    "role": "group",
+                    "attributes": {
+                      "aria-label": {
+                        "t": "crm.actions"
                       }
-                    ]
+                    }
                   }
-                ]
-              }
+                }
+              ],
+              "name": "header"
             },
             {
               "use": "Card",
@@ -544,7 +561,6 @@
                     "use": "Box",
                     "as": "dl",
                     "props": {
-                      "columns": 3,
                       "gap": 24
                     },
                     "children": [
@@ -571,7 +587,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -600,7 +622,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -629,7 +657,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -658,7 +692,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -683,7 +723,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -711,7 +757,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -736,7 +788,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -765,7 +823,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -791,7 +855,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -817,7 +887,13 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       },
                       {
                         "use": "Box",
@@ -843,9 +919,20 @@
                               }
                             ]
                           }
-                        ]
+                        ],
+                        "columns": {
+                          "base": 1
+                        },
+                        "props": {
+                          "gap": 4
+                        }
                       }
-                    ]
+                    ],
+                    "columns": {
+                      "base": 1,
+                      "md": 2,
+                      "lg": 3
+                    }
                   }
                 ]
               }
@@ -945,7 +1032,7 @@
                             {
                               "use": "Text",
                               "text": {
-                                "t": "crm.field.contactId"
+                                "t": "crm.field.contact"
                               }
                             },
                             {
@@ -1177,21 +1264,34 @@
                                     "format": "date"
                                   },
                                   {
-                                    "use": "Checkbox",
+                                    "use": "Box",
                                     "as": "td",
-                                    "name": "done",
-                                    "label": {
-                                      "t": "crm.field.done"
-                                    },
-                                    "bind": {
-                                      "checked": {
-                                        "$": "task.data.done",
-                                        "mode": "two-way"
+                                    "children": [
+                                      {
+                                        "use": "Switch",
+                                        "name": "done",
+                                        "disabled": true,
+                                        "bind": {
+                                          "checked": {
+                                            "$": "task.data.done",
+                                            "mode": "read"
+                                          }
+                                        },
+                                        "aria": {
+                                          "role": "switch",
+                                          "attributes": {
+                                            "aria-label": {
+                                              "t": "crm.field.done"
+                                            },
+                                            "aria-checked": {
+                                              "$": "task.data.done"
+                                            },
+                                            "aria-disabled": true,
+                                            "aria-readonly": true
+                                          }
+                                        }
                                       }
-                                    },
-                                    "on": {
-                                      "change": "toggleTask"
-                                    }
+                                    ]
                                   }
                                 ]
                               }
@@ -1234,7 +1334,10 @@
                 }
               }
             }
-          ]
+          ],
+          "columns": {
+            "base": 1
+          }
         }
       }
     ]

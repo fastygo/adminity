@@ -165,25 +165,6 @@
       }
     }
   },
-  "toggleTask": {
-    "type": "api",
-    "operation": "patch_api_resources_dataset_collection_records_id",
-    "params": {
-      "dataset": {
-        "$": "crm.dataset"
-      },
-      "collection": "tasks",
-      "id": {
-        "$": "task.id"
-      },
-      "version": {
-        "$": "task.version"
-      },
-      "done": {
-        "$": "task.data.done"
-      }
-    }
-  },
   "moveToNew": {
     "type": "api",
     "operation": "post_api_modules_crm_dataset_stage_transition",
@@ -257,6 +238,8 @@
     "crm.addActivity": "Add activity",
     "crm.addTask": "Add task",
     "crm.backToDeals": "Back to deals",
+    "crm.breadcrumb": "Breadcrumb",
+    "crm.breadcrumbSeparator": "/",
     "crm.cancel": "Cancel",
     "crm.clear": "Clear",
     "crm.close": "Close",
@@ -283,6 +266,7 @@
     "crm.field.amount": "Amount",
     "crm.field.body": "Body",
     "crm.field.company": "Company",
+    "crm.field.contact": "Contact",
     "crm.field.contactId": "Contact ID",
     "crm.field.createdAt": "Created at",
     "crm.field.currency": "Currency",
@@ -344,6 +328,8 @@
     "crm.addActivity": "Добавить активность",
     "crm.addTask": "Добавить задачу",
     "crm.backToDeals": "Назад к сделкам",
+    "crm.breadcrumb": "Навигационная цепочка",
+    "crm.breadcrumbSeparator": "/",
     "crm.cancel": "Отмена",
     "crm.clear": "Очистить",
     "crm.close": "Закрыть",
@@ -370,6 +356,7 @@
     "crm.field.amount": "Сумма",
     "crm.field.body": "Текст",
     "crm.field.company": "Компания",
+    "crm.field.contact": "Контакт",
     "crm.field.contactId": "ID контакта",
     "crm.field.createdAt": "Дата создания",
     "crm.field.currency": "Валюта",
@@ -466,7 +453,12 @@
     {#if getPath(ctx(), "deal.loading")}
       <div class="skeleton skeleton-block" aria-hidden="true"></div>
     {:else}
-      <div class="row">
+      <div class="spec-grid" style="--cols-base: 1">
+        <nav class="row" style="gap: 8px" role="navigation" aria-label={tr("crm.breadcrumb")}>
+          <a href="#/" onclick={(e) => { e.preventDefault(); runAction("back", {}); }}>{fmtSpecValue(tr("crm.deals"))}</a>
+          <span aria-hidden={"true"}>{fmtSpecValue(tr("crm.breadcrumbSeparator"))}</span>
+          <span aria-current="page">{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
+        </nav>
         <header class="row">
           <div class="row">
             <h1>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</h1>
@@ -476,7 +468,24 @@
               <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.status")))}</span>
             </div>
           </div>
-          <div class="row">
+          <div class="row" role="group" aria-label={tr("crm.actions")}>
+            {#if ((getPath(ctx(), "deal.record.data.stage") === "lost"))}
+              <button type="button" onclick={() => { runAction("moveToNew", {}); }}>{fmtSpecValue(tr("crm.moveTo.new"))}</button>
+            {/if}
+            {#if ((getPath(ctx(), "deal.record.data.stage") === "new") || (getPath(ctx(), "deal.record.data.stage") === "proposal"))}
+              <button type="button" onclick={() => { runAction("moveToQualified", {}); }}>{fmtSpecValue(tr("crm.moveTo.qualified"))}</button>
+            {/if}
+            {#if ((getPath(ctx(), "deal.record.data.stage") === "qualified"))}
+              <button type="button" onclick={() => { runAction("moveToProposal", {}); }}>{fmtSpecValue(tr("crm.moveTo.proposal"))}</button>
+            {/if}
+            {#if ((getPath(ctx(), "deal.record.data.stage") === "proposal"))}
+              <button type="button" onclick={() => { runAction("moveToWon", {}); }}>{fmtSpecValue(tr("crm.moveTo.won"))}</button>
+            {/if}
+            {#if ((getPath(ctx(), "deal.record.data.stage") === "new") || (getPath(ctx(), "deal.record.data.stage") === "qualified") || (getPath(ctx(), "deal.record.data.stage") === "proposal"))}
+              <button type="button" onclick={() => { runAction("moveToLost", {}); }}>{fmtSpecValue(tr("crm.moveTo.lost"))}</button>
+            {/if}
+            <button type="button" onclick={() => { runAction("loadTimeline", {}); }}>{fmtSpecValue(tr("crm.refreshTimeline"))}</button>
+            <button type="button" class="ghost" onclick={() => { runAction("scanStale", {}); }}>{fmtSpecValue(tr("crm.scanStale"))}</button>
             <button type="button" class="ghost" onclick={() => { runAction("back", {}); }}>{fmtSpecValue(tr("crm.backToDeals"))}</button>
             <button type="button" class="danger" onclick={() => { runAction("delete", {}); }}>{fmtSpecValue(tr("crm.delete"))}</button>
             <button type="button" class="primary" onclick={() => { runAction("edit", {}); }}>{fmtSpecValue(tr("crm.edit"))}</button>
@@ -484,97 +493,71 @@
         </header>
         <section class="card">
           <div class="card-head">
-            <h2>{fmtSpecValue(tr("crm.workflow"))}</h2>
-          </div>
-          <div class="card-body stack">
-            <div class="row">
-              {#if ((getPath(ctx(), "deal.record.data.stage") === "lost"))}
-                <button type="button" onclick={() => { runAction("moveToNew", {}); }}>{fmtSpecValue(tr("crm.moveTo.new"))}</button>
-              {/if}
-              {#if ((getPath(ctx(), "deal.record.data.stage") === "new") || (getPath(ctx(), "deal.record.data.stage") === "proposal"))}
-                <button type="button" onclick={() => { runAction("moveToQualified", {}); }}>{fmtSpecValue(tr("crm.moveTo.qualified"))}</button>
-              {/if}
-              {#if ((getPath(ctx(), "deal.record.data.stage") === "qualified"))}
-                <button type="button" onclick={() => { runAction("moveToProposal", {}); }}>{fmtSpecValue(tr("crm.moveTo.proposal"))}</button>
-              {/if}
-              {#if ((getPath(ctx(), "deal.record.data.stage") === "proposal"))}
-                <button type="button" onclick={() => { runAction("moveToWon", {}); }}>{fmtSpecValue(tr("crm.moveTo.won"))}</button>
-              {/if}
-              {#if ((getPath(ctx(), "deal.record.data.stage") === "new") || (getPath(ctx(), "deal.record.data.stage") === "qualified") || (getPath(ctx(), "deal.record.data.stage") === "proposal"))}
-                <button type="button" onclick={() => { runAction("moveToLost", {}); }}>{fmtSpecValue(tr("crm.moveTo.lost"))}</button>
-              {/if}
-              <button type="button" onclick={() => { runAction("loadTimeline", {}); }}>{fmtSpecValue(tr("crm.refreshTimeline"))}</button>
-              <button type="button" class="ghost" onclick={() => { runAction("scanStale", {}); }}>{fmtSpecValue(tr("crm.scanStale"))}</button>
-            </div>
-          </div>
-        </section>
-        <section class="card">
-          <div class="card-head">
             <h2>{fmtSpecValue(tr("crm.details"))}</h2>
           </div>
           <div class="card-body stack">
-            <dl class="row" style="gap: 24px">
-              <div class="row">
+            <dl class="spec-grid" style="--cols-base: 1; --cols-md: 2; --cols-lg: 3; gap: 24px">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.title"))}</dt>
                 <dd class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.title"))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.pipeline"))}</dt>
                 <dd class="row">
                   <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.pipeline")))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.stage"))}</dt>
                 <dd class="row">
                   <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.stage")))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.amount"))}</dt>
                 <dd class="row">
                   <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(ctx(), "deal.record.data.amount"), "money", getPath(ctx(), "deal.record.data.currency"))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.currency"))}</dt>
                 <dd class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.currency"))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.contactId"))}</dt>
                 <dd class="row">
                   <a href="#/" onclick={(e) => { e.preventDefault(); runAction("openContact", {}); }}>{fmtSpecValue(getPath(ctx(), "deal.record.data.contactId__label"))}</a>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.sourceDatasetId"))}</dt>
                 <dd class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.sourceDatasetId"))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.status"))}</dt>
                 <dd class="row">
                   <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "deal.record.data.status")))}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.lastActivityAt"))}</dt>
                 <dd class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.data.lastActivityAt"), "datetime")}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.createdAt"))}</dt>
                 <dd class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.createdAt"), "datetime")}</span>
                 </dd>
               </div>
-              <div class="row">
+              <div class="spec-grid" style="--cols-base: 1; gap: 4px">
                 <dt>{fmtSpecValue(tr("crm.field.updatedAt"))}</dt>
                 <dd class="row">
                   <span>{fmtSpecValue(getPath(ctx(), "deal.record.updatedAt"), "datetime")}</span>
@@ -602,7 +585,7 @@
                   <table class="data">
                     <thead><tr>
                         <th><span>{fmtSpecValue(tr("crm.field.dealId"))}</span></th>
-                        <th><span>{fmtSpecValue(tr("crm.field.contactId"))}</span></th>
+                        <th><span>{fmtSpecValue(tr("crm.field.contact"))}</span></th>
                         <th><span>{fmtSpecValue(tr("crm.field.kind"))}</span></th>
                         <th><span>{fmtSpecValue(tr("crm.field.body"))}</span></th>
                         <th><span>{fmtSpecValue(tr("crm.field.occurredAt"))}</span></th>
@@ -653,7 +636,11 @@
                           <td>{fmtSpecValue(getPath(task, "data.dealId__label"))}</td>
                           <td>{fmtSpecValue(getPath(task, "data.title"))}</td>
                           <td>{fmtSpecValue(getPath(task, "data.dueAt"), "date")}</td>
-                          <td><label class="row" style="gap: 6px"><input type="checkbox" checked={Boolean(getPath(task, "data.done"))} onchange={() => { runAction("toggleTask", { task }); }} /> <span>{tr("crm.field.done")}</span></label></td>
+                          <td>
+                            <div class="spec-node" data-use="Switch" role="switch" aria-label={tr("crm.field.done")} aria-checked={getPath(task, "data.done")} aria-disabled={"true"} aria-readonly={"true"}>
+
+                            </div>
+                          </td>
                         </tr>
                       {/each}
                     </tbody>

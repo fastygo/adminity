@@ -127,7 +127,10 @@
     },
     "importCsv": {
       "type": "event",
-      "event": "importCsv"
+      "event": "importCsv",
+      "params": {
+        "target": "csvFile"
+      }
     },
     "openTrash": {
       "type": "event",
@@ -166,10 +169,6 @@
         },
         "collection": "deals"
       }
-    },
-    "cancelImportCsv": {
-      "type": "event",
-      "event": "cancelImportCsv"
     },
     "closeTrash": {
       "type": "event",
@@ -265,6 +264,23 @@
                 }
               },
               {
+                "use": "Input",
+                "name": "csvFile",
+                "type": "file",
+                "accept": ".csv,text/csv",
+                "visuallyHidden": true,
+                "aria": {
+                  "attributes": {
+                    "aria-label": {
+                      "t": "crm.importFile"
+                    }
+                  }
+                },
+                "on": {
+                  "change": "submitImportCsv"
+                }
+              },
+              {
                 "use": "Button",
                 "variant": "outline",
                 "text": {
@@ -300,6 +316,23 @@
             ]
           }
         ]
+      },
+      {
+        "when": {
+          "exists": {
+            "$": "state.importError"
+          }
+        },
+        "then": {
+          "use": "Text",
+          "name": "importError",
+          "text": {
+            "$": "state.importError"
+          },
+          "aria": {
+            "role": "alert"
+          }
+        }
       },
       {
         "use": "Box",
@@ -1082,105 +1115,6 @@
             ]
           }
         }
-      },
-      {
-        "use": "Dialog",
-        "name": "importCsv",
-        "overlayLayer": "modal",
-        "focus": {
-          "trap": true,
-          "initial": "first",
-          "restore": "trigger"
-        },
-        "visible": {
-          "$": "state.importCsv"
-        },
-        "aria": {
-          "role": "dialog",
-          "attributes": {
-            "aria-modal": true,
-            "aria-label": {
-              "t": "crm.importCsv"
-            }
-          }
-        },
-        "children": [
-          {
-            "use": "Text",
-            "as": "h2",
-            "text": {
-              "t": "crm.importCsv"
-            }
-          },
-          {
-            "use": "FormField",
-            "slots": {
-              "label": [
-                {
-                  "use": "Label",
-                  "name": "csvFile",
-                  "text": {
-                    "t": "crm.importFile"
-                  }
-                }
-              ],
-              "control": [
-                {
-                  "use": "Input",
-                  "name": "csvFile",
-                  "label": {
-                    "t": "crm.importFile"
-                  },
-                  "type": "file",
-                  "accept": ".csv"
-                }
-              ]
-            }
-          },
-          {
-            "when": {
-              "exists": {
-                "$": "state.importError"
-              }
-            },
-            "then": {
-              "use": "Text",
-              "name": "importError",
-              "text": {
-                "$": "state.importError"
-              },
-              "aria": {
-                "role": "alert"
-              }
-            }
-          },
-          {
-            "use": "Box",
-            "name": "actions",
-            "children": [
-              {
-                "use": "Button",
-                "variant": "outline",
-                "text": {
-                  "t": "crm.cancel"
-                },
-                "on": {
-                  "click": "cancelImportCsv"
-                }
-              },
-              {
-                "use": "Button",
-                "variant": "primary",
-                "text": {
-                  "t": "crm.importSubmit"
-                },
-                "on": {
-                  "click": "submitImportCsv"
-                }
-              }
-            ]
-          }
-        ]
       },
       {
         "use": "Sheet",
