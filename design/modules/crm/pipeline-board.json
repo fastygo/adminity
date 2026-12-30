@@ -1,0 +1,1571 @@
+{
+  "specVersion": 1,
+  "kind": "screen",
+  "id": "crm-pipeline-board",
+  "route": "/r/sales/deals-board",
+  "title": {
+    "t": "crm.pipelineBoard"
+  },
+  "description": "Pipeline board with one column per deal stage; each column shows its deal count and totals per currency. Static string parameters are not supported by screen schema v1; crm.* bindings denote the constant named by their final segment, except crm.dataset, which is the active CRM dataset (sales by default). Each currencyTotals.amount.entries list represents the entries of the API currencyTotals.amount map as currency and amount pairs. Filter parameters map to the API filter.<field> query parameters. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
+  "data": {
+    "contactOptions": {
+      "operation": "get_api_resources_dataset_collection_options",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.contacts"
+        }
+      }
+    },
+    "stageNew": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "q": {
+          "$": "filters.q"
+        },
+        "filterPipeline": {
+          "$": "filters.pipeline"
+        },
+        "filterStage": {
+          "$": "crm.stage.new"
+        },
+        "filterContactId": {
+          "$": "filters.contactId"
+        },
+        "filterStatus": {
+          "$": "filters.status"
+        },
+        "filterLastActivityAtFrom": {
+          "$": "filters.lastActivityAt.from"
+        },
+        "filterLastActivityAtTo": {
+          "$": "filters.lastActivityAt.to"
+        },
+        "sort": {
+          "$": "crm.sort.-lastActivityAt"
+        },
+        "limit": 200
+      }
+    },
+    "stageQualified": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "q": {
+          "$": "filters.q"
+        },
+        "filterPipeline": {
+          "$": "filters.pipeline"
+        },
+        "filterStage": {
+          "$": "crm.stage.qualified"
+        },
+        "filterContactId": {
+          "$": "filters.contactId"
+        },
+        "filterStatus": {
+          "$": "filters.status"
+        },
+        "filterLastActivityAtFrom": {
+          "$": "filters.lastActivityAt.from"
+        },
+        "filterLastActivityAtTo": {
+          "$": "filters.lastActivityAt.to"
+        },
+        "sort": {
+          "$": "crm.sort.-lastActivityAt"
+        },
+        "limit": 200
+      }
+    },
+    "stageProposal": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "q": {
+          "$": "filters.q"
+        },
+        "filterPipeline": {
+          "$": "filters.pipeline"
+        },
+        "filterStage": {
+          "$": "crm.stage.proposal"
+        },
+        "filterContactId": {
+          "$": "filters.contactId"
+        },
+        "filterStatus": {
+          "$": "filters.status"
+        },
+        "filterLastActivityAtFrom": {
+          "$": "filters.lastActivityAt.from"
+        },
+        "filterLastActivityAtTo": {
+          "$": "filters.lastActivityAt.to"
+        },
+        "sort": {
+          "$": "crm.sort.-lastActivityAt"
+        },
+        "limit": 200
+      }
+    },
+    "stageWon": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "q": {
+          "$": "filters.q"
+        },
+        "filterPipeline": {
+          "$": "filters.pipeline"
+        },
+        "filterStage": {
+          "$": "crm.stage.won"
+        },
+        "filterContactId": {
+          "$": "filters.contactId"
+        },
+        "filterStatus": {
+          "$": "filters.status"
+        },
+        "filterLastActivityAtFrom": {
+          "$": "filters.lastActivityAt.from"
+        },
+        "filterLastActivityAtTo": {
+          "$": "filters.lastActivityAt.to"
+        },
+        "sort": {
+          "$": "crm.sort.-lastActivityAt"
+        },
+        "limit": 200
+      }
+    },
+    "stageLost": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "q": {
+          "$": "filters.q"
+        },
+        "filterPipeline": {
+          "$": "filters.pipeline"
+        },
+        "filterStage": {
+          "$": "crm.stage.lost"
+        },
+        "filterContactId": {
+          "$": "filters.contactId"
+        },
+        "filterStatus": {
+          "$": "filters.status"
+        },
+        "filterLastActivityAtFrom": {
+          "$": "filters.lastActivityAt.from"
+        },
+        "filterLastActivityAtTo": {
+          "$": "filters.lastActivityAt.to"
+        },
+        "sort": {
+          "$": "crm.sort.-lastActivityAt"
+        },
+        "limit": 200
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/sales/deals/:id",
+      "params": {
+        "id": {
+          "$": "deal.id"
+        }
+      }
+    },
+    "createDeal": {
+      "type": "navigate",
+      "route": "/r/sales/deals/new"
+    },
+    "openContact": {
+      "type": "navigate",
+      "route": "/r/sales/contacts/:id",
+      "params": {
+        "id": {
+          "$": "deal.data.contactId"
+        }
+      }
+    },
+    "applySearch": {
+      "type": "event",
+      "event": "applySearch"
+    },
+    "applyFilters": {
+      "type": "event",
+      "event": "applyFilters"
+    },
+    "clearFilters": {
+      "type": "event",
+      "event": "clearFilters"
+    },
+    "backToDeals": {
+      "type": "navigate",
+      "route": "/r/sales/deals"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Box",
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.pipelineBoard"
+                },
+                "as": "h1"
+              }
+            ]
+          },
+          {
+            "use": "Box",
+            "children": [
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.deals"
+                },
+                "on": {
+                  "click": "backToDeals"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "primary",
+                "text": {
+                  "t": "crm.new"
+                },
+                "on": {
+                  "click": "createDeal"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "use": "Box",
+        "aria": {
+          "role": "search",
+          "attributes": {
+            "aria-label": {
+              "t": "crm.search"
+            }
+          }
+        },
+        "children": [
+          {
+            "use": "Input",
+            "name": "q",
+            "icon": {
+              "start": "search"
+            },
+            "label": {
+              "t": "crm.search"
+            },
+            "bind": {
+              "value": {
+                "$": "filters.q",
+                "mode": "two-way"
+              },
+              "actions": {
+                "submit": {
+                  "action": "applySearch"
+                }
+              }
+            },
+            "keyboard": {
+              "Enter": "applySearch"
+            }
+          }
+        ]
+      },
+      {
+        "use": "Box",
+        "name": "filters",
+        "aria": {
+          "role": "group",
+          "attributes": {
+            "aria-label": {
+              "t": "crm.filters"
+            }
+          }
+        },
+        "children": [
+          {
+            "use": "Form",
+            "on": {
+              "submit": "applyFilters"
+            },
+            "children": [
+              {
+                "use": "FormField",
+                "name": "pipeline",
+                "label": {
+                  "t": "crm.field.pipeline"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.pipeline"
+                      },
+                      "name": "pipeline"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Input",
+                      "name": "pipeline",
+                      "label": {
+                        "t": "crm.field.pipeline"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.pipeline",
+                          "mode": "two-way"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "contactId",
+                "label": {
+                  "t": "crm.field.contactId"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.contactId"
+                      },
+                      "name": "contactId"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Select",
+                      "name": "contactId",
+                      "label": {
+                        "t": "crm.field.contactId"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.contactId",
+                          "mode": "two-way"
+                        },
+                        "options": {
+                          "source": "contactOptions",
+                          "field": "options",
+                          "mode": "read"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "status",
+                "label": {
+                  "t": "crm.field.status"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.status"
+                      },
+                      "name": "status"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Input",
+                      "name": "status",
+                      "label": {
+                        "t": "crm.field.status"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.status",
+                          "mode": "two-way"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "lastActivityAt",
+                "label": {
+                  "t": "crm.field.lastActivityAt"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.lastActivityAt"
+                      },
+                      "name": "lastActivityAt"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "use": "DateInput",
+                          "name": "lastActivityAt.from",
+                          "label": {
+                            "t": "crm.field.lastActivityAt.from"
+                          },
+                          "on": {
+                            "change": "applyFilters"
+                          },
+                          "props": {
+                            "format": {
+                              "$": "crm.format.date"
+                            }
+                          },
+                          "bind": {
+                            "value": {
+                              "$": "filters.lastActivityAt.from",
+                              "mode": "two-way"
+                            }
+                          }
+                        },
+                        {
+                          "use": "DateInput",
+                          "name": "lastActivityAt.to",
+                          "label": {
+                            "t": "crm.field.lastActivityAt.to"
+                          },
+                          "on": {
+                            "change": "applyFilters"
+                          },
+                          "props": {
+                            "format": {
+                              "$": "crm.format.date"
+                            }
+                          },
+                          "bind": {
+                            "value": {
+                              "$": "filters.lastActivityAt.to",
+                              "mode": "two-way"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "ghost",
+                "text": {
+                  "t": "crm.clear"
+                },
+                "on": {
+                  "click": "clearFilters"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "use": "Box",
+        "name": "pipeline",
+        "props": {
+          "columns": 5,
+          "gap": 16
+        },
+        "children": [
+          {
+            "use": "Card",
+            "variant": "default",
+            "name": "new",
+            "label": {
+              "t": "crm.stage.new"
+            },
+            "as": "section",
+            "slots": {
+              "header": [
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.stage.new"
+                  },
+                  "as": "h2"
+                },
+                {
+                  "use": "Badge",
+                  "variant": "neutral",
+                  "name": "count",
+                  "text": {
+                    "$": "stageNew.total"
+                  },
+                  "label": {
+                    "t": "crm.count"
+                  },
+                  "props": {
+                    "height": 24
+                  }
+                },
+                {
+                  "use": "Box",
+                  "label": {
+                    "t": "crm.total"
+                  },
+                  "children": [
+                    {
+                      "each": {
+                        "$": "stageNew.currencyTotals.amount.entries"
+                      },
+                      "as": "total",
+                      "key": {
+                        "$": "total.currency"
+                      },
+                      "do": {
+                        "use": "Text",
+                        "name": "sum",
+                        "text": {
+                          "$": "total.amount"
+                        },
+                        "props": {
+                          "format": {
+                            "$": "crm.format.money-major"
+                          },
+                          "currencyField": {
+                            "$": "crm.field.currency"
+                          },
+                          "textAlign": {
+                            "$": "crm.textAlign.end"
+                          },
+                          "fontVariantNumeric": {
+                            "$": "crm.fontVariantNumeric.tabular-nums"
+                          }
+                        },
+                        "bind": {
+                          "currency": {
+                            "$": "total.currency",
+                            "mode": "read"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "body": [
+                {
+                  "when": {
+                    "$": "stageNew.loading"
+                  },
+                  "then": {
+                    "use": "Skeleton",
+                    "variant": "block",
+                    "aria": {
+                      "attributes": {
+                        "aria-busy": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "when": {
+                      "equals": [
+                        {
+                          "$": "stageNew.total"
+                        },
+                        0
+                      ]
+                    },
+                    "then": {
+                      "use": "EmptyState",
+                      "variant": "default",
+                      "icon": "database",
+                      "text": {
+                        "t": "crm.emptyStage"
+                      }
+                    },
+                    "else": {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "stageNew.records"
+                          },
+                          "as": "deal",
+                          "key": {
+                            "$": "deal.id"
+                          },
+                          "do": {
+                            "use": "Card",
+                            "variant": "default",
+                            "label": {
+                              "$": "deal.data.title"
+                            },
+                            "as": "article",
+                            "slots": {
+                              "body": [
+                                {
+                                  "use": "Link",
+                                  "name": "title",
+                                  "text": {
+                                    "$": "deal.data.title"
+                                  },
+                                  "on": {
+                                    "click": "openRecord"
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "amount",
+                                  "text": {
+                                    "$": "deal.data.amount"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.money-major"
+                                    },
+                                    "currencyField": {
+                                      "$": "crm.field.currency"
+                                    },
+                                    "textAlign": {
+                                      "$": "crm.textAlign.end"
+                                    },
+                                    "fontVariantNumeric": {
+                                      "$": "crm.fontVariantNumeric.tabular-nums"
+                                    }
+                                  },
+                                  "bind": {
+                                    "currency": {
+                                      "$": "deal.data.currency",
+                                      "mode": "read"
+                                    }
+                                  }
+                                },
+                                {
+                                  "when": {
+                                    "exists": {
+                                      "$": "deal.data.contactId"
+                                    }
+                                  },
+                                  "then": {
+                                    "use": "Link",
+                                    "name": "contactId",
+                                    "text": {
+                                      "$": "deal.data.contactId__label"
+                                    },
+                                    "on": {
+                                      "click": "openContact"
+                                    }
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "lastActivityAt",
+                                  "text": {
+                                    "$": "deal.data.lastActivityAt"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.datetime"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "use": "Card",
+            "variant": "default",
+            "name": "qualified",
+            "label": {
+              "t": "crm.stage.qualified"
+            },
+            "as": "section",
+            "slots": {
+              "header": [
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.stage.qualified"
+                  },
+                  "as": "h2"
+                },
+                {
+                  "use": "Badge",
+                  "variant": "neutral",
+                  "name": "count",
+                  "text": {
+                    "$": "stageQualified.total"
+                  },
+                  "label": {
+                    "t": "crm.count"
+                  },
+                  "props": {
+                    "height": 24
+                  }
+                },
+                {
+                  "use": "Box",
+                  "label": {
+                    "t": "crm.total"
+                  },
+                  "children": [
+                    {
+                      "each": {
+                        "$": "stageQualified.currencyTotals.amount.entries"
+                      },
+                      "as": "total",
+                      "key": {
+                        "$": "total.currency"
+                      },
+                      "do": {
+                        "use": "Text",
+                        "name": "sum",
+                        "text": {
+                          "$": "total.amount"
+                        },
+                        "props": {
+                          "format": {
+                            "$": "crm.format.money-major"
+                          },
+                          "currencyField": {
+                            "$": "crm.field.currency"
+                          },
+                          "textAlign": {
+                            "$": "crm.textAlign.end"
+                          },
+                          "fontVariantNumeric": {
+                            "$": "crm.fontVariantNumeric.tabular-nums"
+                          }
+                        },
+                        "bind": {
+                          "currency": {
+                            "$": "total.currency",
+                            "mode": "read"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "body": [
+                {
+                  "when": {
+                    "$": "stageQualified.loading"
+                  },
+                  "then": {
+                    "use": "Skeleton",
+                    "variant": "block",
+                    "aria": {
+                      "attributes": {
+                        "aria-busy": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "when": {
+                      "equals": [
+                        {
+                          "$": "stageQualified.total"
+                        },
+                        0
+                      ]
+                    },
+                    "then": {
+                      "use": "EmptyState",
+                      "variant": "default",
+                      "icon": "database",
+                      "text": {
+                        "t": "crm.emptyStage"
+                      }
+                    },
+                    "else": {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "stageQualified.records"
+                          },
+                          "as": "deal",
+                          "key": {
+                            "$": "deal.id"
+                          },
+                          "do": {
+                            "use": "Card",
+                            "variant": "default",
+                            "label": {
+                              "$": "deal.data.title"
+                            },
+                            "as": "article",
+                            "slots": {
+                              "body": [
+                                {
+                                  "use": "Link",
+                                  "name": "title",
+                                  "text": {
+                                    "$": "deal.data.title"
+                                  },
+                                  "on": {
+                                    "click": "openRecord"
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "amount",
+                                  "text": {
+                                    "$": "deal.data.amount"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.money-major"
+                                    },
+                                    "currencyField": {
+                                      "$": "crm.field.currency"
+                                    },
+                                    "textAlign": {
+                                      "$": "crm.textAlign.end"
+                                    },
+                                    "fontVariantNumeric": {
+                                      "$": "crm.fontVariantNumeric.tabular-nums"
+                                    }
+                                  },
+                                  "bind": {
+                                    "currency": {
+                                      "$": "deal.data.currency",
+                                      "mode": "read"
+                                    }
+                                  }
+                                },
+                                {
+                                  "when": {
+                                    "exists": {
+                                      "$": "deal.data.contactId"
+                                    }
+                                  },
+                                  "then": {
+                                    "use": "Link",
+                                    "name": "contactId",
+                                    "text": {
+                                      "$": "deal.data.contactId__label"
+                                    },
+                                    "on": {
+                                      "click": "openContact"
+                                    }
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "lastActivityAt",
+                                  "text": {
+                                    "$": "deal.data.lastActivityAt"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.datetime"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "use": "Card",
+            "variant": "default",
+            "name": "proposal",
+            "label": {
+              "t": "crm.stage.proposal"
+            },
+            "as": "section",
+            "slots": {
+              "header": [
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.stage.proposal"
+                  },
+                  "as": "h2"
+                },
+                {
+                  "use": "Badge",
+                  "variant": "neutral",
+                  "name": "count",
+                  "text": {
+                    "$": "stageProposal.total"
+                  },
+                  "label": {
+                    "t": "crm.count"
+                  },
+                  "props": {
+                    "height": 24
+                  }
+                },
+                {
+                  "use": "Box",
+                  "label": {
+                    "t": "crm.total"
+                  },
+                  "children": [
+                    {
+                      "each": {
+                        "$": "stageProposal.currencyTotals.amount.entries"
+                      },
+                      "as": "total",
+                      "key": {
+                        "$": "total.currency"
+                      },
+                      "do": {
+                        "use": "Text",
+                        "name": "sum",
+                        "text": {
+                          "$": "total.amount"
+                        },
+                        "props": {
+                          "format": {
+                            "$": "crm.format.money-major"
+                          },
+                          "currencyField": {
+                            "$": "crm.field.currency"
+                          },
+                          "textAlign": {
+                            "$": "crm.textAlign.end"
+                          },
+                          "fontVariantNumeric": {
+                            "$": "crm.fontVariantNumeric.tabular-nums"
+                          }
+                        },
+                        "bind": {
+                          "currency": {
+                            "$": "total.currency",
+                            "mode": "read"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "body": [
+                {
+                  "when": {
+                    "$": "stageProposal.loading"
+                  },
+                  "then": {
+                    "use": "Skeleton",
+                    "variant": "block",
+                    "aria": {
+                      "attributes": {
+                        "aria-busy": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "when": {
+                      "equals": [
+                        {
+                          "$": "stageProposal.total"
+                        },
+                        0
+                      ]
+                    },
+                    "then": {
+                      "use": "EmptyState",
+                      "variant": "default",
+                      "icon": "database",
+                      "text": {
+                        "t": "crm.emptyStage"
+                      }
+                    },
+                    "else": {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "stageProposal.records"
+                          },
+                          "as": "deal",
+                          "key": {
+                            "$": "deal.id"
+                          },
+                          "do": {
+                            "use": "Card",
+                            "variant": "default",
+                            "label": {
+                              "$": "deal.data.title"
+                            },
+                            "as": "article",
+                            "slots": {
+                              "body": [
+                                {
+                                  "use": "Link",
+                                  "name": "title",
+                                  "text": {
+                                    "$": "deal.data.title"
+                                  },
+                                  "on": {
+                                    "click": "openRecord"
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "amount",
+                                  "text": {
+                                    "$": "deal.data.amount"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.money-major"
+                                    },
+                                    "currencyField": {
+                                      "$": "crm.field.currency"
+                                    },
+                                    "textAlign": {
+                                      "$": "crm.textAlign.end"
+                                    },
+                                    "fontVariantNumeric": {
+                                      "$": "crm.fontVariantNumeric.tabular-nums"
+                                    }
+                                  },
+                                  "bind": {
+                                    "currency": {
+                                      "$": "deal.data.currency",
+                                      "mode": "read"
+                                    }
+                                  }
+                                },
+                                {
+                                  "when": {
+                                    "exists": {
+                                      "$": "deal.data.contactId"
+                                    }
+                                  },
+                                  "then": {
+                                    "use": "Link",
+                                    "name": "contactId",
+                                    "text": {
+                                      "$": "deal.data.contactId__label"
+                                    },
+                                    "on": {
+                                      "click": "openContact"
+                                    }
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "lastActivityAt",
+                                  "text": {
+                                    "$": "deal.data.lastActivityAt"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.datetime"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "use": "Card",
+            "variant": "default",
+            "name": "won",
+            "label": {
+              "t": "crm.stage.won"
+            },
+            "as": "section",
+            "slots": {
+              "header": [
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.stage.won"
+                  },
+                  "as": "h2"
+                },
+                {
+                  "use": "Badge",
+                  "variant": "neutral",
+                  "name": "count",
+                  "text": {
+                    "$": "stageWon.total"
+                  },
+                  "label": {
+                    "t": "crm.count"
+                  },
+                  "props": {
+                    "height": 24
+                  }
+                },
+                {
+                  "use": "Box",
+                  "label": {
+                    "t": "crm.total"
+                  },
+                  "children": [
+                    {
+                      "each": {
+                        "$": "stageWon.currencyTotals.amount.entries"
+                      },
+                      "as": "total",
+                      "key": {
+                        "$": "total.currency"
+                      },
+                      "do": {
+                        "use": "Text",
+                        "name": "sum",
+                        "text": {
+                          "$": "total.amount"
+                        },
+                        "props": {
+                          "format": {
+                            "$": "crm.format.money-major"
+                          },
+                          "currencyField": {
+                            "$": "crm.field.currency"
+                          },
+                          "textAlign": {
+                            "$": "crm.textAlign.end"
+                          },
+                          "fontVariantNumeric": {
+                            "$": "crm.fontVariantNumeric.tabular-nums"
+                          }
+                        },
+                        "bind": {
+                          "currency": {
+                            "$": "total.currency",
+                            "mode": "read"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "body": [
+                {
+                  "when": {
+                    "$": "stageWon.loading"
+                  },
+                  "then": {
+                    "use": "Skeleton",
+                    "variant": "block",
+                    "aria": {
+                      "attributes": {
+                        "aria-busy": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "when": {
+                      "equals": [
+                        {
+                          "$": "stageWon.total"
+                        },
+                        0
+                      ]
+                    },
+                    "then": {
+                      "use": "EmptyState",
+                      "variant": "default",
+                      "icon": "database",
+                      "text": {
+                        "t": "crm.emptyStage"
+                      }
+                    },
+                    "else": {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "stageWon.records"
+                          },
+                          "as": "deal",
+                          "key": {
+                            "$": "deal.id"
+                          },
+                          "do": {
+                            "use": "Card",
+                            "variant": "default",
+                            "label": {
+                              "$": "deal.data.title"
+                            },
+                            "as": "article",
+                            "slots": {
+                              "body": [
+                                {
+                                  "use": "Link",
+                                  "name": "title",
+                                  "text": {
+                                    "$": "deal.data.title"
+                                  },
+                                  "on": {
+                                    "click": "openRecord"
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "amount",
+                                  "text": {
+                                    "$": "deal.data.amount"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.money-major"
+                                    },
+                                    "currencyField": {
+                                      "$": "crm.field.currency"
+                                    },
+                                    "textAlign": {
+                                      "$": "crm.textAlign.end"
+                                    },
+                                    "fontVariantNumeric": {
+                                      "$": "crm.fontVariantNumeric.tabular-nums"
+                                    }
+                                  },
+                                  "bind": {
+                                    "currency": {
+                                      "$": "deal.data.currency",
+                                      "mode": "read"
+                                    }
+                                  }
+                                },
+                                {
+                                  "when": {
+                                    "exists": {
+                                      "$": "deal.data.contactId"
+                                    }
+                                  },
+                                  "then": {
+                                    "use": "Link",
+                                    "name": "contactId",
+                                    "text": {
+                                      "$": "deal.data.contactId__label"
+                                    },
+                                    "on": {
+                                      "click": "openContact"
+                                    }
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "lastActivityAt",
+                                  "text": {
+                                    "$": "deal.data.lastActivityAt"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.datetime"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "use": "Card",
+            "variant": "default",
+            "name": "lost",
+            "label": {
+              "t": "crm.stage.lost"
+            },
+            "as": "section",
+            "slots": {
+              "header": [
+                {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.stage.lost"
+                  },
+                  "as": "h2"
+                },
+                {
+                  "use": "Badge",
+                  "variant": "neutral",
+                  "name": "count",
+                  "text": {
+                    "$": "stageLost.total"
+                  },
+                  "label": {
+                    "t": "crm.count"
+                  },
+                  "props": {
+                    "height": 24
+                  }
+                },
+                {
+                  "use": "Box",
+                  "label": {
+                    "t": "crm.total"
+                  },
+                  "children": [
+                    {
+                      "each": {
+                        "$": "stageLost.currencyTotals.amount.entries"
+                      },
+                      "as": "total",
+                      "key": {
+                        "$": "total.currency"
+                      },
+                      "do": {
+                        "use": "Text",
+                        "name": "sum",
+                        "text": {
+                          "$": "total.amount"
+                        },
+                        "props": {
+                          "format": {
+                            "$": "crm.format.money-major"
+                          },
+                          "currencyField": {
+                            "$": "crm.field.currency"
+                          },
+                          "textAlign": {
+                            "$": "crm.textAlign.end"
+                          },
+                          "fontVariantNumeric": {
+                            "$": "crm.fontVariantNumeric.tabular-nums"
+                          }
+                        },
+                        "bind": {
+                          "currency": {
+                            "$": "total.currency",
+                            "mode": "read"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "body": [
+                {
+                  "when": {
+                    "$": "stageLost.loading"
+                  },
+                  "then": {
+                    "use": "Skeleton",
+                    "variant": "block",
+                    "aria": {
+                      "attributes": {
+                        "aria-busy": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "when": {
+                      "equals": [
+                        {
+                          "$": "stageLost.total"
+                        },
+                        0
+                      ]
+                    },
+                    "then": {
+                      "use": "EmptyState",
+                      "variant": "default",
+                      "icon": "database",
+                      "text": {
+                        "t": "crm.emptyStage"
+                      }
+                    },
+                    "else": {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "stageLost.records"
+                          },
+                          "as": "deal",
+                          "key": {
+                            "$": "deal.id"
+                          },
+                          "do": {
+                            "use": "Card",
+                            "variant": "default",
+                            "label": {
+                              "$": "deal.data.title"
+                            },
+                            "as": "article",
+                            "slots": {
+                              "body": [
+                                {
+                                  "use": "Link",
+                                  "name": "title",
+                                  "text": {
+                                    "$": "deal.data.title"
+                                  },
+                                  "on": {
+                                    "click": "openRecord"
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "amount",
+                                  "text": {
+                                    "$": "deal.data.amount"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.money-major"
+                                    },
+                                    "currencyField": {
+                                      "$": "crm.field.currency"
+                                    },
+                                    "textAlign": {
+                                      "$": "crm.textAlign.end"
+                                    },
+                                    "fontVariantNumeric": {
+                                      "$": "crm.fontVariantNumeric.tabular-nums"
+                                    }
+                                  },
+                                  "bind": {
+                                    "currency": {
+                                      "$": "deal.data.currency",
+                                      "mode": "read"
+                                    }
+                                  }
+                                },
+                                {
+                                  "when": {
+                                    "exists": {
+                                      "$": "deal.data.contactId"
+                                    }
+                                  },
+                                  "then": {
+                                    "use": "Link",
+                                    "name": "contactId",
+                                    "text": {
+                                      "$": "deal.data.contactId__label"
+                                    },
+                                    "on": {
+                                      "click": "openContact"
+                                    }
+                                  }
+                                },
+                                {
+                                  "use": "Text",
+                                  "name": "lastActivityAt",
+                                  "text": {
+                                    "$": "deal.data.lastActivityAt"
+                                  },
+                                  "props": {
+                                    "format": {
+                                      "$": "crm.format.datetime"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

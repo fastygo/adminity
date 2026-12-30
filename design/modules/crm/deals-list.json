@@ -1,0 +1,1072 @@
+{
+  "specVersion": 1,
+  "kind": "screen",
+  "id": "crm-deals-list",
+  "route": "/r/sales/deals",
+  "title": {
+    "t": "crm.deals"
+  },
+  "description": "Deals list with search, ordered filters, formatted columns and row actions. Static string parameters are not supported by screen schema v1; crm.* bindings denote the constant named by their final segment, except crm.dataset, which is the active CRM dataset (sales by default). Each currencyTotals.amount.entries list represents the entries of the API currencyTotals.amount map as currency and amount pairs. Filter parameters map to the API filter.<field> query parameters. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
+  "data": {
+    "deals": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "q": {
+          "$": "filters.q"
+        },
+        "sort": {
+          "$": "filters.sort"
+        },
+        "cursor": {
+          "$": "filters.cursor"
+        },
+        "limit": 24,
+        "filterPipeline": {
+          "$": "filters.pipeline"
+        },
+        "filterStage": {
+          "$": "filters.stage"
+        },
+        "filterContactId": {
+          "$": "filters.contactId"
+        },
+        "filterStatus": {
+          "$": "filters.status"
+        },
+        "filterLastActivityAtFrom": {
+          "$": "filters.lastActivityAt.from"
+        },
+        "filterLastActivityAtTo": {
+          "$": "filters.lastActivityAt.to"
+        }
+      }
+    },
+    "contactOptions": {
+      "operation": "get_api_resources_dataset_collection_options",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.contacts"
+        }
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/sales/deals/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "editRecord": {
+      "type": "navigate",
+      "route": "/r/sales/deals/:id/edit",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "deleteRecord": {
+      "type": "api",
+      "operation": "delete_api_resources_dataset_collection_records_id",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        },
+        "id": {
+          "$": "row.id"
+        }
+      },
+      "confirm": {
+        "t": "crm.confirmDelete"
+      }
+    },
+    "createRecord": {
+      "type": "navigate",
+      "route": "/r/sales/deals/new"
+    },
+    "exportCsv": {
+      "type": "api",
+      "operation": "get_api_resources_dataset_collection_export_csv",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        }
+      }
+    },
+    "exportXlsx": {
+      "type": "api",
+      "operation": "get_api_resources_dataset_collection_export_xlsx",
+      "params": {
+        "dataset": {
+          "$": "crm.dataset"
+        },
+        "collection": {
+          "$": "crm.collection.deals"
+        }
+      }
+    },
+    "importCsv": {
+      "type": "event",
+      "event": "importCsv"
+    },
+    "openTrash": {
+      "type": "event",
+      "event": "openTrash"
+    },
+    "applySearch": {
+      "type": "event",
+      "event": "applySearch"
+    },
+    "applyFilters": {
+      "type": "event",
+      "event": "applyFilters"
+    },
+    "clearFilters": {
+      "type": "event",
+      "event": "clearFilters"
+    },
+    "sort": {
+      "type": "event",
+      "event": "sort"
+    },
+    "openBoard": {
+      "type": "navigate",
+      "route": "/r/sales/deals-board"
+    },
+    "toggleFilters": {
+      "type": "event",
+      "event": "toggleFilters"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Box",
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.deals"
+                },
+                "as": "h1"
+              }
+            ]
+          },
+          {
+            "use": "Box",
+            "children": [
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.pipelineBoard"
+                },
+                "on": {
+                  "click": "openBoard"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.exportCsv"
+                },
+                "on": {
+                  "click": "exportCsv"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.exportXlsx"
+                },
+                "on": {
+                  "click": "exportXlsx"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.importCsv"
+                },
+                "on": {
+                  "click": "importCsv"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "outline",
+                "text": {
+                  "t": "crm.trash"
+                },
+                "on": {
+                  "click": "openTrash"
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "primary",
+                "text": {
+                  "t": "crm.new"
+                },
+                "on": {
+                  "click": "createRecord"
+                },
+                "visible": {
+                  "permission": "create"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "use": "Box",
+        "children": [
+          {
+            "use": "Box",
+            "aria": {
+              "role": "search",
+              "attributes": {
+                "aria-label": {
+                  "t": "crm.search"
+                }
+              }
+            },
+            "children": [
+              {
+                "use": "Input",
+                "name": "q",
+                "icon": {
+                  "start": "search"
+                },
+                "label": {
+                  "t": "crm.search"
+                },
+                "bind": {
+                  "value": {
+                    "$": "filters.q",
+                    "mode": "two-way"
+                  },
+                  "actions": {
+                    "submit": {
+                      "action": "applySearch"
+                    }
+                  }
+                },
+                "keyboard": {
+                  "Enter": "applySearch"
+                }
+              }
+            ]
+          },
+          {
+            "use": "Button",
+            "text": {
+              "t": "crm.filters"
+            },
+            "icon": "list",
+            "on": {
+              "click": "toggleFilters"
+            }
+          }
+        ]
+      },
+      {
+        "use": "Box",
+        "name": "filters",
+        "aria": {
+          "role": "group",
+          "attributes": {
+            "aria-label": {
+              "t": "crm.filters"
+            }
+          }
+        },
+        "children": [
+          {
+            "use": "Form",
+            "on": {
+              "submit": "applyFilters"
+            },
+            "children": [
+              {
+                "use": "FormField",
+                "name": "pipeline",
+                "label": {
+                  "t": "crm.field.pipeline"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.pipeline"
+                      },
+                      "name": "pipeline"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Input",
+                      "name": "pipeline",
+                      "label": {
+                        "t": "crm.field.pipeline"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.pipeline",
+                          "mode": "two-way"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "stage",
+                "label": {
+                  "t": "crm.field.stage"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.stage"
+                      },
+                      "name": "stage"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Input",
+                      "name": "stage",
+                      "label": {
+                        "t": "crm.field.stage"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.stage",
+                          "mode": "two-way"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "contactId",
+                "label": {
+                  "t": "crm.field.contactId"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.contactId"
+                      },
+                      "name": "contactId"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Select",
+                      "name": "contactId",
+                      "label": {
+                        "t": "crm.field.contactId"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.contactId",
+                          "mode": "two-way"
+                        },
+                        "options": {
+                          "source": "contactOptions",
+                          "field": "options",
+                          "mode": "read"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "status",
+                "label": {
+                  "t": "crm.field.status"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.status"
+                      },
+                      "name": "status"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Input",
+                      "name": "status",
+                      "label": {
+                        "t": "crm.field.status"
+                      },
+                      "on": {
+                        "change": "applyFilters"
+                      },
+                      "bind": {
+                        "value": {
+                          "$": "filters.status",
+                          "mode": "two-way"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "FormField",
+                "name": "lastActivityAt",
+                "label": {
+                  "t": "crm.field.lastActivityAt"
+                },
+                "slots": {
+                  "label": [
+                    {
+                      "use": "Label",
+                      "text": {
+                        "t": "crm.field.lastActivityAt"
+                      },
+                      "name": "lastActivityAt"
+                    }
+                  ],
+                  "control": [
+                    {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "use": "DateInput",
+                          "name": "lastActivityAt.from",
+                          "label": {
+                            "t": "crm.field.lastActivityAt.from"
+                          },
+                          "on": {
+                            "change": "applyFilters"
+                          },
+                          "props": {
+                            "format": {
+                              "$": "crm.format.date"
+                            }
+                          },
+                          "bind": {
+                            "value": {
+                              "$": "filters.lastActivityAt.from",
+                              "mode": "two-way"
+                            }
+                          }
+                        },
+                        {
+                          "use": "DateInput",
+                          "name": "lastActivityAt.to",
+                          "label": {
+                            "t": "crm.field.lastActivityAt.to"
+                          },
+                          "on": {
+                            "change": "applyFilters"
+                          },
+                          "props": {
+                            "format": {
+                              "$": "crm.format.date"
+                            }
+                          },
+                          "bind": {
+                            "value": {
+                              "$": "filters.lastActivityAt.to",
+                              "mode": "two-way"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "use": "Button",
+                "variant": "ghost",
+                "text": {
+                  "t": "crm.clear"
+                },
+                "on": {
+                  "click": "clearFilters"
+                }
+              }
+            ]
+          }
+        ],
+        "visible": {
+          "$": "state.showFilters"
+        }
+      },
+      {
+        "when": {
+          "$": "deals.loading"
+        },
+        "then": {
+          "use": "Skeleton",
+          "variant": "table",
+          "aria": {
+            "attributes": {
+              "aria-busy": true
+            }
+          }
+        },
+        "else": {
+          "when": {
+            "equals": [
+              {
+                "$": "deals.total"
+              },
+              0
+            ]
+          },
+          "then": {
+            "use": "EmptyState",
+            "variant": "default",
+            "icon": "database",
+            "text": {
+              "t": "crm.emptyDeals"
+            }
+          },
+          "else": {
+            "use": "Box",
+            "children": [
+              {
+                "use": "Table",
+                "slots": {
+                  "header": [
+                    {
+                      "use": "Box",
+                      "as": "thead",
+                      "children": [
+                        {
+                          "use": "Box",
+                          "as": "tr",
+                          "children": [
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.title"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.pipeline"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.stage"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.amount"
+                              },
+                              "props": {
+                                "textAlign": {
+                                  "$": "crm.textAlign.end"
+                                }
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.currency"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.contactId"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.sourceDatasetId"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.status"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.lastActivityAt"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.field.updatedAt"
+                              },
+                              "as": "th"
+                            },
+                            {
+                              "use": "Text",
+                              "text": {
+                                "t": "crm.actions"
+                              },
+                              "as": "th"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "body": [
+                    {
+                      "use": "Box",
+                      "as": "tbody",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "deals.records"
+                          },
+                          "as": "row",
+                          "key": {
+                            "$": "row.id"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "as": "tr",
+                            "children": [
+                              {
+                                "use": "Box",
+                                "name": "title",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Link",
+                                    "text": {
+                                      "$": "row.data.title"
+                                    },
+                                    "bind": {
+                                      "actions": {
+                                        "click": {
+                                          "action": "openRecord",
+                                          "params": {
+                                            "id": {
+                                              "$": "row.id"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "on": {
+                                      "click": "openRecord"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "pipeline",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Badge",
+                                    "variant": "neutral",
+                                    "name": "pipeline",
+                                    "text": {
+                                      "$": "row.data.pipeline"
+                                    },
+                                    "props": {
+                                      "height": 24
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "stage",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Badge",
+                                    "variant": "neutral",
+                                    "name": "stage",
+                                    "text": {
+                                      "$": "row.data.stage"
+                                    },
+                                    "props": {
+                                      "height": 24
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "amount",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "name": "amount",
+                                    "text": {
+                                      "$": "row.data.amount"
+                                    },
+                                    "props": {
+                                      "format": {
+                                        "$": "crm.format.money-major"
+                                      },
+                                      "currencyField": {
+                                        "$": "crm.field.currency"
+                                      },
+                                      "textAlign": {
+                                        "$": "crm.textAlign.end"
+                                      },
+                                      "fontVariantNumeric": {
+                                        "$": "crm.fontVariantNumeric.tabular-nums"
+                                      }
+                                    },
+                                    "bind": {
+                                      "currency": {
+                                        "$": "row.data.currency",
+                                        "mode": "read"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "props": {
+                                  "textAlign": {
+                                    "$": "crm.textAlign.end"
+                                  },
+                                  "fontVariantNumeric": {
+                                    "$": "crm.fontVariantNumeric.tabular-nums"
+                                  }
+                                }
+                              },
+                              {
+                                "use": "Box",
+                                "name": "currency",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "name": "currency",
+                                    "text": {
+                                      "$": "row.data.currency"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "contactId",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "name": "contactId",
+                                    "bind": {
+                                      "id": {
+                                        "$": "row.data.contactId",
+                                        "mode": "read"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "when": {
+                                          "exists": {
+                                            "$": "row.data.contactId"
+                                          }
+                                        },
+                                        "then": {
+                                          "use": "Text",
+                                          "text": {
+                                            "$": "row.data.contactId__label"
+                                          }
+                                        },
+                                        "else": {
+                                          "use": "Text",
+                                          "text": {
+                                            "t": "crm.none"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "sourceDatasetId",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "name": "sourceDatasetId",
+                                    "text": {
+                                      "$": "row.data.sourceDatasetId"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "status",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Badge",
+                                    "variant": "neutral",
+                                    "name": "status",
+                                    "text": {
+                                      "$": "row.data.status"
+                                    },
+                                    "props": {
+                                      "height": 24
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "lastActivityAt",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "name": "lastActivityAt",
+                                    "text": {
+                                      "$": "row.data.lastActivityAt"
+                                    },
+                                    "props": {
+                                      "format": {
+                                        "$": "crm.format.datetime"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "updatedAt",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Text",
+                                    "name": "updatedAt",
+                                    "text": {
+                                      "$": "row.updatedAt"
+                                    },
+                                    "props": {
+                                      "format": {
+                                        "$": "crm.format.datetime"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "use": "Box",
+                                "name": "actions",
+                                "as": "td",
+                                "children": [
+                                  {
+                                    "use": "Box",
+                                    "children": [
+                                      {
+                                        "use": "Button",
+                                        "size": "sm",
+                                        "variant": "ghost",
+                                        "text": {
+                                          "t": "crm.view"
+                                        },
+                                        "bind": {
+                                          "actions": {
+                                            "click": {
+                                              "action": "openRecord",
+                                              "params": {
+                                                "id": {
+                                                  "$": "row.id"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "on": {
+                                          "click": "openRecord"
+                                        }
+                                      },
+                                      {
+                                        "use": "Button",
+                                        "size": "sm",
+                                        "variant": "ghost",
+                                        "text": {
+                                          "t": "crm.edit"
+                                        },
+                                        "bind": {
+                                          "actions": {
+                                            "click": {
+                                              "action": "editRecord",
+                                              "params": {
+                                                "id": {
+                                                  "$": "row.id"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "on": {
+                                          "click": "editRecord"
+                                        }
+                                      },
+                                      {
+                                        "use": "Button",
+                                        "size": "sm",
+                                        "variant": "destructive",
+                                        "text": {
+                                          "t": "crm.delete"
+                                        },
+                                        "bind": {
+                                          "actions": {
+                                            "click": {
+                                              "action": "deleteRecord",
+                                              "params": {
+                                                "id": {
+                                                  "$": "row.id"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "on": {
+                                          "click": "deleteRecord"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "bind": {
+                  "rows": {
+                    "source": "deals",
+                    "field": "records",
+                    "mode": "read"
+                  },
+                  "actions": {
+                    "sort": {
+                      "action": "sort",
+                      "params": {
+                        "field": {
+                          "$": "column.id"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "use": "Box",
+                "children": [
+                  {
+                    "use": "Text",
+                    "text": {
+                      "$": "deals.total"
+                    }
+                  },
+                  {
+                    "use": "Pagination",
+                    "bind": {
+                      "cursor": {
+                        "$": "filters.cursor",
+                        "mode": "two-way"
+                      },
+                      "nextCursor": {
+                        "source": "deals",
+                        "field": "nextCursor",
+                        "mode": "read"
+                      },
+                      "limit": {
+                        "source": "deals",
+                        "field": "perPage",
+                        "mode": "read"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -68,7 +68,12 @@
       "collection": "deals"
     }
   ],
-  "screens": [],
+  "screens": [
+    "design/modules/crm/deals-list.json",
+    "design/modules/crm/deal-detail.json",
+    "design/modules/crm/contacts-list.json",
+    "design/modules/crm/pipeline-board.json"
+  ],
   "fieldPolicies": [
     {
       "collection": "deals",
