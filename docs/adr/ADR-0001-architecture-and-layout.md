@@ -23,7 +23,7 @@ Adminity is an admin panel with the product capabilities of Tungsten (tungstengo
 
 ## Design deliverables owned by the design track
 
-`docs/ui-contract.md` (Tungsten screens mapped to UI8Kit primitives), the final Sky, Minimal and Grafite skins, and the Iconoir solid icon mapping are owned by the design track. Engineering does not author `docs/ui-contract.md` or the final skin files. Until those files land, the repository carries placeholder tokens and the full Iconoir solid set.
+`docs/ui-contract.md` (Tungsten screens mapped to UI8Kit primitives), the final Sky, Minimal and Grafite skins, and the Iconoir solid icon mapping are owned by the design track. Engineering does not author `docs/ui-contract.md` or the final skin files, and does not overwrite design files once they land. Until those files land, the repository carries placeholder tokens and the full Iconoir solid set. ADRs live in `docs/adr/`.
 
 Reserved paths, so design files can be dropped in without moving code:
 
@@ -34,6 +34,7 @@ Reserved paths, so design files can be dropped in without moving code:
 | Minimal skin | `packages/tokens/skins/minimal.css` |
 | Grafite skin | `packages/tokens/skins/grafite.css` |
 | Icon set (Iconoir solid SVG) | `packages/icons/` (files in `packages/icons/solid/<name>.svg`) |
+| Iconoir regular fallbacks | `packages/icons/regular/<name>.svg`, used only when no proper solid icon exists |
 | Icon name mapping | `packages/icons/mapping.json` (optional; UI falls back to built-in names) |
 | UI contract | `docs/ui-contract.md` |
 
@@ -42,7 +43,10 @@ Contract for dropped files:
 - Each skin file sets shadcn-style custom properties (`--background`, `--foreground`, `--card`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`, sidebar tokens, chart tokens) under `[data-skin="<name>"]` for light and `.dark[data-skin="<name>"]` or `[data-skin="<name>"].dark` for dark.
 - `web/src/styles/tokens.css` only imports the four token files, so replacing a skin file needs no code change.
 - The theme bootstrap in `web/index.html` sets `data-skin` and the `dark` class before first paint (system, light, dark; no FOUC).
-- Icons are raw SVG imported from `packages/icons/solid/`. A missing name falls back to `database`.
+- Icons are raw SVG. The UI prefers `packages/icons/solid/<name>.svg`, then `packages/icons/regular/<name>.svg`, then `database`.
+- If the design track adds `packages/icons/mapping.json`, it maps UI roles to Iconoir file names. Until then the UI uses the names in the components.
+- Layout keeps Tungsten sections and behavior, with sizes on the UI8Kit 8+4 grid: controls 40px, compact controls 32px, and the kit radius scale (`--radius`).
+- List pagination stays cursor-style previous/next. The core list API remains cursor based.
 
 ## Consequences
 

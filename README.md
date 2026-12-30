@@ -40,7 +40,7 @@ bun run check:ui
 go test ./...
 ```
 
-See [AGENTS.md](AGENTS.md), the ADRs in [.project/](.project/), [docs/slo.md](docs/slo.md) and the parity matrix [docs/parity-tungsten.md](docs/parity-tungsten.md).
+See [AGENTS.md](AGENTS.md), the ADRs in [docs/adr/](docs/adr/), [docs/slo.md](docs/slo.md) and the parity matrix [docs/parity-tungsten.md](docs/parity-tungsten.md).
 
 Design tokens live in `packages/tokens/`, skins in `packages/tokens/skins/{sky,minimal,grafite}.css`, and Iconoir solid icons in `packages/icons/`. The current skins are placeholders until the design skins land.
 

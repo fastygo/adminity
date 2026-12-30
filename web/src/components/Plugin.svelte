@@ -95,7 +95,7 @@
   </div>
 {:else if name === "logs"}
   <div class="toolbar card">
-    <div class="search"><Icon name="bubble-search" /><input type="search" placeholder={t("search")} bind:value={logQ} onchange={load} /></div>
+    <div class="search"><Icon name="search" /><input type="search" placeholder={t("search")} bind:value={logQ} onchange={load} /></div>
   </div>
   <section class="card"><div class="table-wrap"><table class="data">
     <thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead>

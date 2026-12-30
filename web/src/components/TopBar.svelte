@@ -19,15 +19,15 @@
     app.me = null;
     navigate("/login");
   }
-  const themeIcon = $derived(theme === "dark" ? "flash" : theme === "light" ? "droplet" : "compass");
+  const themeIcon = $derived(theme === "dark" ? "half-moon" : theme === "light" ? "sun-light" : "computer");
 </script>
 
 <svelte:window onclick={(e) => { if (open && !(e.target as HTMLElement).closest(".menu")) open = false; }} />
 
 <header class="topbar">
-  <button class="icon ghost only-mobile" aria-label={t("menu")} onclick={onmenu}><Icon name="dots-grid-3x3" /></button>
+  <button class="icon ghost only-mobile" aria-label={t("menu")} onclick={onmenu}><Icon name="menu" /></button>
   <button class="ghost" onclick={onsearch} aria-label={t("search")}>
-    <Icon name="bubble-search" /><span class="only-desktop muted">{t("searchAll")}</span>
+    <Icon name="search" /><span class="only-desktop muted">{t("searchAll")}</span>
   </button>
   <div class="spacer"></div>
   <button class="icon ghost" aria-label={t("theme") + ": " + t(theme)} title={t("theme") + ": " + t(theme)} onclick={cycle}><Icon name={themeIcon} /></button>

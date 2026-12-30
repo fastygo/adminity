@@ -142,7 +142,7 @@
     {/if}
     <div class="toolbar">
       <div class="search">
-        <Icon name="bubble-search" />
+        <Icon name="search" />
         <input type="search" placeholder={t("search")} aria-label={t("search")} value={params.get("q") || ""} oninput={(e) => setParam({ q: e.currentTarget.value })} />
       </div>
       <button aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}><Icon name="filter" />{t("filters")}{#if activeFilters} ({activeFilters}){/if}</button>

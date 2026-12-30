@@ -17,7 +17,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Primitives from packages/ui are style-agnostic; the panel styles them here. */
 button:not([role="switch"]) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 36px; padding: 4px 12px;
+  min-height: 40px; padding: 4px 12px;
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--card); color: var(--foreground);
   cursor: pointer; white-space: nowrap;
@@ -28,11 +28,11 @@ button.primary { background: var(--primary); color: var(--primary-foreground); b
 button.primary:hover:not(:disabled) { background: var(--primary); color: var(--primary-foreground); filter: brightness(1.08); }
 button.danger { background: var(--destructive); color: var(--destructive-foreground); border-color: var(--destructive); }
 button.ghost { background: transparent; border-color: transparent; }
-button.icon { width: 36px; padding: 0; }
-button.sm { min-height: 28px; padding: 4px 8px; font-size: 13px; }
+button.icon { width: 40px; padding: 0; }
+button.sm { min-height: 32px; padding: 4px 8px; font-size: 13px; }
 
 input:not([type="checkbox"]):not([type="radio"]), select, textarea {
-  width: 100%; min-height: 36px; padding: 4px 12px;
+  width: 100%; min-height: 40px; padding: 4px 12px;
   border: 1px solid var(--input); border-radius: var(--radius);
   background: var(--background); color: var(--foreground);
 }
@@ -54,7 +54,7 @@ button[role="switch"][aria-checked="true"] { background: var(--primary); }
 button[role="switch"][aria-checked="true"]::after { transform: translateX(16px); }
 
 dialog {
-  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--popover); color: var(--popover-foreground);
   padding: 24px; max-width: min(560px, calc(100vw - 32px)); width: 100%;
   box-shadow: var(--shadow-lg);
@@ -86,7 +86,7 @@ dialog.sheet {
 .nav .group { padding: 16px 8px 4px; font-size: 12px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
 .nav a, .nav button.navlink {
   display: flex; align-items: center; gap: 8px; width: 100%;
-  min-height: 36px; padding: 4px 8px; border-radius: var(--radius);
+  min-height: 40px; padding: 4px 8px; border-radius: var(--radius);
   color: var(--sidebar-foreground); background: transparent; border: 0; justify-content: flex-start; font-weight: 400;
 }
 .nav a:hover, .nav button.navlink:hover { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
@@ -111,7 +111,7 @@ dialog.sheet {
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .page-head h1 { font-size: 24px; line-height: 32px; margin: 0; font-weight: 700; flex: 1; min-width: 160px; }
 .crumbs { display: flex; gap: 8px; color: var(--muted-foreground); font-size: 13px; }
-.card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); box-shadow: var(--shadow-sm); }
+.card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .card-head { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
 .card-head h2 { margin: 0; font-size: 16px; }
 .card-body { padding: 16px; }

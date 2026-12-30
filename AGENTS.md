@@ -6,7 +6,7 @@ Adminity: a schema-driven admin panel on Laravel Go v0.7.0, fastygo/server and f
 
 - English only in the repository.
 - Commit to `main` only. Pull with rebase before pushing. No force-push, no tags, no releases.
-- Read `.project/` ADRs before changing architecture.
+- Read `docs/adr/` ADRs before changing architecture.
 - `docs/parity-tungsten.md` is the parity matrix. Keep its single table (feature, Tungsten reference, Adminity status, commit) and update the status and commit when a feature lands.
 - Design ownership: `docs/ui-contract.md`, the final skins in `packages/tokens/skins/{sky,minimal,grafite}.css`, and the Iconoir mapping belong to the design track. Do not author `docs/ui-contract.md`. Placeholder skins are marked `PLACEHOLDER`.
 - Do not edit `packages/ui` by hand; regenerate with `bun run generate`.
