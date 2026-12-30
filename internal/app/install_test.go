@@ -1,3 +1,5 @@
+//go:build !cms
+
 package app
 
 import (

@@ -122,7 +122,7 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 		return nil, err
 	}
 	original := st
-	st = crm.WrapPrivacyStore(st)
+	st = wrapProfileStore(st)
 	svc := service.NewCoreService(st, st, st, st, st)
 	m, err := openMeta(ctx, dataDir)
 	if err != nil {
@@ -130,25 +130,12 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 		return nil, err
 	}
 	rt := &Runtime{Svc: svc, Meta: m, media: original, close: []func() error{st.Close, m.Close}}
-	if w, ok := st.(*crm.PrivacyStore); ok {
-		rt.sqlStore = w.Store
-	}
-	mod, err := crm.NewModule(svc, sales.Profile())
-	if err != nil {
-		rt.Close()
-		return nil, err
-	}
-	mod.AttachStore(st)
-	rt.crm = mod
+	profileSQLStore(rt, st)
 	if env("ADMINITY_INTAKE_RETENTION", "") != "" {
 		rt.Close()
 		return nil, fmt.Errorf("intake retention: ADMINITY_INTAKE_RETENTION is no longer supported; set CRM_INTAKE_RETENTION instead")
 	}
-	if err := mod.ValidateIntakeRetention(); err != nil {
-		rt.Close()
-		return nil, fmt.Errorf("intake retention: %w", err)
-	}
-	if err := svc.RegisterModule(mod); err != nil {
+	if err := registerProfileModule(ctx, rt, st); err != nil {
 		rt.Close()
 		return nil, err
 	}
@@ -163,18 +150,18 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	}
 	dev := DevMode()
 	if dev && env("ADMINITY_DEMO", "1") == "1" {
-		if err := SeedDemo(ctx, rt.Svc); err != nil {
+		if err := seedProfile(ctx, rt.Svc); err != nil {
 			rt.Close()
 			return nil, fmt.Errorf("seed demo: %w", err)
 		}
 	}
-	if err := rt.syncPII(ctx); err != nil {
+	if err := rt.syncProfilePII(ctx); err != nil {
 		rt.Close()
 		return nil, err
 	}
-	if err := MountCRM(ctx, rt.Svc); err != nil {
+	if err := mountProfile(ctx, rt.Svc); err != nil {
 		rt.Close()
-		return nil, fmt.Errorf("mount CRM: %w", err)
+		return nil, fmt.Errorf("mount %s: %w", BuildProfile, err)
 	}
 	if err := mount.CheckMounts(ctx, rt.Svc); err != nil {
 		rt.Close()
@@ -191,10 +178,7 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		cfg.Tenancy = &panel.Tenancy{
 			Label: "Workspace",
 			Of: func(_ context.Context, _ meta.Session) []panel.Tenant {
-				return []panel.Tenant{
-					{ID: meta.DefaultTenant, Name: "Acme HQ", Datasets: []string{"sales"}},
-					{ID: "acme-eu", Name: "Acme Europe", Datasets: []string{"sales_eu"}},
-				}
+				return profileTenants()
 			},
 		}
 	}
@@ -203,25 +187,11 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		return nil, err
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
-	rt.Panel.AddErasureHook(func(ctx context.Context, dataset, collection, id string, data map[string]any) error {
-		if !rt.Svc.IsMounted(dataset, "crm") {
-			return nil
-		}
-		return rt.crm.ScrubErasedContact(ctx, dataset, collection, id, data)
-	})
+	rt.Panel.AddErasureHook(profileErasureHook(rt))
 	rt.Panel.AddRestoreHook(func(ctx context.Context) error {
 		return rt.scrubIntake(ctx, time.Now().UTC())
 	})
-	registerCRMRoutes(rt)
-	for _, fp := range CRMFieldPolicies() {
-		rt.Panel.AddFieldPolicy(fp)
-	}
-	for _, fp := range CRMFieldPresentations() {
-		rt.Panel.AddFieldPresentation(fp)
-	}
-	for _, d := range CRMDashboards() {
-		rt.Panel.AddDashboard(d)
-	}
+	registerProfileRoutes(rt)
 	if err := rt.migrateUploads(ctx); err != nil {
 		rt.Close()
 		return nil, err
@@ -265,6 +235,10 @@ type preset struct {
 
 // SeedDemo creates the CRM demo datasets from the fastygo/crm presets when they do not exist, mounts CRM and adds sample records.
 func SeedDemo(ctx context.Context, svc *service.CoreService) error {
+	return seedProfile(ctx, svc)
+}
+
+func seedCRMDemo(ctx context.Context, svc *service.CoreService) error {
 	admin := domain.OfflinePrincipal{}
 	existing, err := svc.ListDatasets(ctx, admin)
 	if err != nil {
