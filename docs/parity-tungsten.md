@@ -49,4 +49,4 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | Profile and settings | admin profile | planned | 64a6d78 |
 | Tenancy | admin tenancy | planned | 64a6d78 |
 | Demo app | examples | partial (CRM sales demo seeded in development) | 64a6d78 |
-| Benchmark | benchmark | done (`go test ./internal/panel -bench .`) | 0927e1f |
+| Benchmark | benchmark | done (`go test ./internal/panel -bench .`) | 5df2f61 |
