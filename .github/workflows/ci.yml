@@ -95,6 +95,9 @@ jobs:
             sleep 1
           done
           code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:18080/admin/)
+          if [ "${{ matrix.runtime }}" = "html" ]; then
+            curl -s http://localhost:18080/admin/ | grep -q 'action="/admin/login"'
+          fi
           kill $pid
           cat server.log
           test "$code" = "200"
@@ -120,12 +123,13 @@ jobs:
         run: bun run test:parity
 
   profiles:
-    name: profile (${{ matrix.module }}, ${{ matrix.database }})
+    name: profile (${{ matrix.module }}, ${{ matrix.runtime }}, ${{ matrix.database }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         module: [cms]
+        runtime: [svelte, html]
         database: [sqlite, postgres]
     services:
       postgres:
@@ -150,9 +154,9 @@ jobs:
         with:
           go-version: "1.27"
       - name: Go tests for the ${{ matrix.module }} profile
-        run: go test -tags ${{ matrix.module }} ./... -count=1
+        run: go test -tags "${{ matrix.module }}${{ matrix.runtime == 'html' && ',html' || '' }}" ./... -count=1
       - name: Build the ${{ matrix.module }} profile
-        run: go build -tags ${{ matrix.module }} -o adminity ./cmd/adminity
+        run: go build -tags "${{ matrix.module }}${{ matrix.runtime == 'html' && ',html' || '' }}" -o adminity ./cmd/adminity
       - name: Install and start the ${{ matrix.module }} profile
         env:
           ADMINITY_DATA: ${{ runner.temp }}/adminity-data
@@ -169,6 +173,9 @@ jobs:
             sleep 1
           done
           code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:18080/admin/)
+          if [ "${{ matrix.runtime }}" = "html" ]; then
+            curl -s http://localhost:18080/admin/ | grep -q 'action="/admin/login"'
+          fi
           kill $pid
           cat server.log
           test "$code" = "200"

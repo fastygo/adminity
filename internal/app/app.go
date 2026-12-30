@@ -169,7 +169,8 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	}
 	rt.Svc.RequireMounts()
 	cfg := panel.Config{
-		Path: env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
+		HTMLRuntime: htmlRuntime,
+		Path:        env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
 		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
 		// Upload bytes live in the fastygo/server blob store of the database selected by ADMINITY_DSN.
 		Media: rt.media,
