@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from "../lib/Icon.svelte";
   import Cell from "./Cell.svelte";
-  import { api, ApiError, download, key, type Resource, type Row } from "../lib/api";
+  import { api, ApiError, base, download, key, type Resource, type Row } from "../lib/api";
   import { app, t, toast, can, loadMeta } from "../lib/state.svelte";
   import { router, navigate, href } from "../lib/router.svelte";
 
@@ -22,6 +22,10 @@
   let showFilters = $state(false);
   let showColumns = $state(false);
   let hidden = $state<string[]>([]);
+  type SavedView = { id: string; name: string; query: string; shared: boolean };
+  let views = $state<SavedView[]>([]);
+  let csvInput: HTMLInputElement | null = null;
+  let importing = $state(false);
 
   const params = $derived(new URLSearchParams(router.search));
   const trash = $derived(params.get("trash") === "1");
@@ -88,11 +92,19 @@
       if (mine === seq) loading = false;
     }
   }
+  async function loadViews() {
+    try { views = (await api("/views?resource=" + encodeURIComponent(rk))).views ?? []; } catch { views = []; }
+  }
   $effect(() => {
     router.search;
     dataset;
     collection;
     load();
+  });
+  $effect(() => {
+    dataset;
+    collection;
+    loadViews();
   });
 
   function toggleSort(name: string) {
@@ -139,6 +151,59 @@
     await download("/resources/" + rk + "/export.csv?" + p.toString(), collection + ".csv");
   }
 
+  async function exportXlsx() {
+    const p = new URLSearchParams(params);
+    if (selected.length) p.set("ids", selected.join(","));
+    await download("/resources/" + rk + "/export.xlsx?" + p.toString(), collection + ".xlsx");
+  }
+
+  async function importCsv(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    importing = true;
+    try {
+      const fd = new FormData();
+      fd.append("file", f);
+      const res = await fetch(base + "/api/resources/" + rk + "/import.csv", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: app.me?.csrf ? { "X-CSRF-Token": app.me.csrf } : {},
+        body: fd,
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out?.error?.message ?? res.statusText);
+      toast(t("saved") + " (" + out.imported + (out.failed ? ", " + out.failed + " failed" : "") + ")");
+      await load();
+      await loadMeta();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), true);
+    } finally {
+      importing = false;
+      if (csvInput) csvInput.value = "";
+    }
+  }
+
+  async function saveCurrentView() {
+    const name = prompt(t("viewName"));
+    if (!name?.trim()) return;
+    try {
+      await api("/views", { method: "POST", json: { resource: rk, name: name.trim(), query: params.toString(), shared: false } });
+      toast(t("saved"));
+      await loadViews();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), true);
+    }
+  }
+
+  async function deleteView(id: string) {
+    try {
+      await api("/views/" + id, { method: "DELETE" });
+      await loadViews();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), true);
+    }
+  }
+
   const activeFilters = $derived([...params.keys()].filter((k) => k.startsWith("filter.")).length);
 </script>
 
@@ -148,7 +213,11 @@
   <div class="crumbs"><a href={href("/")}>{t("dashboard")}</a><span>/</span><span>{resource.label}</span></div>
   <div class="page-head">
     <h1>{resource.label}{#if trash} · {t("trash")}{/if}</h1>
-    {#if can(rk, "export")}<button onclick={exportCsv}><Icon name="download" />{t("export")}</button>{/if}
+    {#if can(rk, "export")}<button onclick={exportCsv}><Icon name="download" />{t("export")}</button><button onclick={exportXlsx}><Icon name="download" />{t("exportExcel")}</button>{/if}
+    {#if can(rk, "create") && !resource?.readonly && !trash}
+      <input bind:this={csvInput} type="file" accept=".csv,text/csv" class="sr-only" onchange={importCsv} />
+      <button disabled={importing} onclick={() => csvInput?.click()}><Icon name="file-up" />{t("importCsv")}</button>
+    {/if}
     {#if trash}
       <button onclick={() => setParam({ trash: null })}><Icon name="chevron-left" />{t("back")}</button>
     {:else}
@@ -162,7 +231,7 @@
       <div class="tabs" role="tablist">
         {#each tabs as tab}
           <button role="tab" aria-selected={(params.get("tab") || "") === tab.value} onclick={() => setParam({ tab: tab.value || null })}>
-            {tab.value || t("all")}<span class="badge pill">{tab.count}</span>
+            {tab.value || t("all")}{#if tab.count !== undefined}<span class="badge pill">{tab.count}</span>{/if}
           </button>
         {/each}
       </div>
@@ -172,6 +241,7 @@
         <Icon name="search" />
         <input type="search" placeholder={t("search")} aria-label={t("search")} value={params.get("q") || ""} oninput={(e) => setParam({ q: e.currentTarget.value })} />
       </div>
+      <button onclick={saveCurrentView}><Icon name="bookmark-plus" />{t("saveView")}</button>
       <button aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}><Icon name="list-checks" />{t("filters")}{#if activeFilters} ({activeFilters}){/if}</button>
       <div class="menu">
         <button aria-expanded={showColumns} onclick={() => (showColumns = !showColumns)}><Icon name="columns" />{t("columns")}</button>
@@ -184,6 +254,17 @@
         {/if}
       </div>
     </div>
+    {#if views.length}
+      <div class="row" style="padding: 4px 16px 8px; flex-wrap: wrap; gap: 8px">
+        <span class="muted" style="font-size: 12px">{t("savedViews")}:</span>
+        {#each views as v (v.id)}
+          <span class="row" style="gap: 4px">
+            <button class="sm" onclick={() => { prevCursors = []; navigate("/r/" + rk + (v.query ? "?" + v.query : ""), true); }}><Icon name="bookmark" small />{v.name}</button>
+            <button class="icon ghost sm" aria-label={t("delete")} onclick={() => deleteView(v.id)}><Icon name="close" small /></button>
+          </span>
+        {/each}
+      </div>
+    {/if}
     {#if showFilters}
       <div class="filters">
         {#each filterFields as f}

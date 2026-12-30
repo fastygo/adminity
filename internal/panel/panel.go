@@ -48,6 +48,8 @@ type Config struct {
 	Datasets []string
 	// Plugins enabled by name; nil enables every built-in plugin.
 	Plugins []string
+	// ExternalPlugins registers additional host plugins.
+	ExternalPlugins []ExternalPlugin
 	// Logger receives panel warnings and errors (also copied to the log viewer).
 	Logger *slog.Logger
 	// Version is shown by the health plugin.
@@ -63,9 +65,10 @@ type Panel struct {
 	started time.Time
 	log     *slog.Logger
 
-	mu       sync.Mutex
-	attempts map[string][]time.Time
-	backups  map[string][]byte
+	mu         sync.Mutex
+	attempts   map[string][]time.Time
+	backups    map[string][]byte
+	extPlugins map[string]ExternalPlugin
 }
 
 const sessionCookie = "adminity_session"
@@ -85,7 +88,10 @@ func New(svc *service.CoreService, m *meta.Store, cfg Config) *Panel {
 	if cfg.Auth.Passwords == nil && cfg.Auth.Redirect == nil && cfg.Dev {
 		cfg.Auth.Passwords = []auth.PasswordProvider{auth.Dev{}}
 	}
-	p := &Panel{cfg: cfg, svc: svc, meta: m, mux: http.NewServeMux(), started: time.Now(), log: cfg.Logger, attempts: map[string][]time.Time{}, backups: map[string][]byte{}}
+	p := &Panel{cfg: cfg, svc: svc, meta: m, mux: http.NewServeMux(), started: time.Now(), log: cfg.Logger, attempts: map[string][]time.Time{}, backups: map[string][]byte{}, extPlugins: map[string]ExternalPlugin{}}
+	for _, ep := range cfg.ExternalPlugins {
+		p.RegisterPlugin(ep)
+	}
 	p.routes()
 	return p
 }
@@ -124,12 +130,26 @@ func (p *Panel) routes() {
 	p.api("DELETE "+base+"/api/resources/{dataset}/{collection}/records/{id}", p.handleDelete)
 	p.api("POST "+base+"/api/resources/{dataset}/{collection}/bulk", p.handleBulk)
 	p.api("GET "+base+"/api/resources/{dataset}/{collection}/export.csv", p.handleExport)
+	p.api("GET "+base+"/api/resources/{dataset}/{collection}/export.xlsx", p.handleExportXLSX)
+	p.api("POST "+base+"/api/resources/{dataset}/{collection}/import.csv", p.handleImportCSV)
+	p.api("GET "+base+"/api/views", p.handleViewsList)
+	p.api("POST "+base+"/api/views", p.handleViewCreate)
+	p.api("DELETE "+base+"/api/views/{id}", p.handleViewDelete)
 	p.api("GET "+base+"/api/resources/{dataset}/{collection}/options", p.handleOptions)
 	p.api("GET "+base+"/api/search", p.handleSearch)
 	p.api("GET "+base+"/api/dashboard", p.handleDashboard)
 	p.api("GET "+base+"/api/activity", p.handleActivity)
+	p.api("GET "+base+"/api/uploads", p.handleUploadsList)
 	p.api("POST "+base+"/api/uploads", p.handleUpload)
 	p.api("GET "+base+"/api/uploads/{digest}", p.handleUploadGet)
+	p.api("DELETE "+base+"/api/uploads/{digest}", p.handleUploadDelete)
+	p.api("GET "+base+"/api/notifications", p.handleNotificationsList)
+	p.api("POST "+base+"/api/notifications/{id}/read", p.handleNotificationRead)
+	p.api("POST "+base+"/api/notifications/read-all", p.handleNotificationReadAll)
+	p.api("GET "+base+"/api/profile", p.handleProfileGet)
+	p.api("PATCH "+base+"/api/profile", p.handleProfilePatch)
+	p.api("POST "+base+"/api/plugins/mcp/call", p.handleMCPCall)
+	p.api("GET "+base+"/api/plugins/ext/{name}", p.handleExtPlugin)
 	p.registerAdminRoutes(base)
 	p.registerPluginRoutes(base)
 

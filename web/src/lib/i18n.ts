@@ -19,6 +19,11 @@ const en: Record<string, string> = {
   impersonating: "You are signed in as", leaveImpersonation: "Back to my account", signInAs: "Sign in as",
   users: "Users", role: "Role", addRole: "Add role", noAccess: "You may not view this page.",
   shortcuts: "Keyboard shortcuts", unsaved: "You have unsaved changes. Leave this page?",
+  exportExcel: "Export Excel", importCsv: "Import CSV", savedViews: "Saved views", saveView: "Save view", viewName: "View name",
+  media: "Media", uploadFile: "Upload file", copyLink: "Copy link", copied: "Copied",
+  profile: "Profile", displayName: "Display name", email: "Email", timezone: "Timezone",
+  twoFactorStub: "Two-factor sign-in is stubbed behind the auth port and will be enabled with Authfly OIDC.",
+  notifications: "Notifications", markAllRead: "Mark all read", noNotifications: "No notifications",
 };
 
 const ru: Record<string, string> = {
@@ -39,6 +44,11 @@ const ru: Record<string, string> = {
   impersonating: "Вы вошли как", leaveImpersonation: "Вернуться в свой аккаунт", signInAs: "Войти как",
   users: "Пользователи", role: "Роль", addRole: "Добавить роль", noAccess: "У вас нет доступа к этой странице.",
   shortcuts: "Горячие клавиши", unsaved: "Есть несохранённые изменения. Покинуть страницу?",
+  exportExcel: "Экспорт Excel", importCsv: "Импорт CSV", savedViews: "Сохранённые виды", saveView: "Сохранить вид", viewName: "Название вида",
+  media: "Медиа", uploadFile: "Загрузить файл", copyLink: "Копировать ссылку", copied: "Скопировано",
+  profile: "Профиль", displayName: "Имя", email: "Эл. почта", timezone: "Часовой пояс",
+  twoFactorStub: "Двухфакторный вход заглушён за портом аутентификации и будет включён с Authfly OIDC.",
+  notifications: "Уведомления", markAllRead: "Прочитать все", noNotifications: "Нет уведомлений",
 };
 
 const dicts: Record<Locale, Record<string, string>> = { en, ru };

@@ -9,6 +9,22 @@
   let error = $state("");
   let logQ = $state("");
   let month = $state(new Date().toISOString().slice(0, 7));
+  let mcpTool = $state("list_resources");
+  let mcpResult = $state("");
+  let mcpBusy = $state(false);
+  async function runMcpTool() {
+    mcpBusy = true;
+    try {
+      const firstRes = app.resources[0];
+      const args = mcpTool === "query_records" && firstRes ? { dataset: firstRes.dataset, collection: firstRes.collection, limit: 5 } : {};
+      const out = await api("/plugins/mcp/call", { method: "POST", json: { tool: mcpTool, args } });
+      mcpResult = JSON.stringify(out.result, null, 2);
+    } catch (e) {
+      mcpResult = e instanceof Error ? e.message : String(e);
+    } finally {
+      mcpBusy = false;
+    }
+  }
   const plugin = $derived(app.plugins.find((p) => p.name === name));
 
   async function load() {
@@ -149,5 +165,17 @@
     </dl>
     <div class="row">{#each data.resources ?? [] as r}<span class="badge">{r}</span>{/each}</div>
     {#if data.moduleTools?.length}<div class="row">{#each data.moduleTools as m}<span class="badge">{m}</span>{/each}</div>{/if}
+    <div class="row">
+      <select style="width: auto" bind:value={mcpTool}>
+        <option value="list_resources">list_resources</option>
+        <option value="query_records">query_records</option>
+      </select>
+      <button class="primary" disabled={mcpBusy} onclick={runMcpTool}><Icon name="sparkles" />Run RBAC tool</button>
+    </div>
+    {#if mcpResult}<pre style="margin: 0; padding: 12px; background: var(--muted); border-radius: var(--radius); overflow: auto; max-height: 280px">{mcpResult}</pre>{/if}
+  </div></section>
+{:else if data}
+  <section class="card"><div class="card-body">
+    <pre style="margin: 0; overflow: auto">{JSON.stringify(data, null, 2)}</pre>
   </div></section>
 {/if}

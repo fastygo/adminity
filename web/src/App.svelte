@@ -8,6 +8,8 @@
   import Plugin from "./components/Plugin.svelte";
   import Roles from "./components/Roles.svelte";
   import Appearance from "./components/Appearance.svelte";
+  import Media from "./components/Media.svelte";
+  import Profile from "./components/Profile.svelte";
   import { app, loadMe, loadMeta, t } from "./lib/state.svelte";
   import { router, navigate } from "./lib/router.svelte";
   import { applyTheme, getTheme, watchSystemTheme } from "./lib/prefs";
@@ -55,6 +57,10 @@
       <Roles />
     {:else if parts[0] === "appearance"}
       <Appearance />
+    {:else if parts[0] === "media"}
+      <Media />
+    {:else if parts[0] === "profile"}
+      <Profile />
     {:else}
       <div class="card empty">{t("empty")}</div>
     {/if}

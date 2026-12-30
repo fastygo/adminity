@@ -116,6 +116,10 @@ func (p *Panel) handleUpload(w http.ResponseWriter, r *http.Request, s meta.Sess
 		coreErr(w, err)
 		return
 	}
+	_ = p.meta.PutUploadMeta(r.Context(), meta.UploadMeta{
+		Digest: digest, Name: filepath.Base(hdr.Filename), MIME: up.MIME,
+		Image: up.Image, Size: len(data), UploadedBy: actor(s),
+	})
 	writeJSON(w, http.StatusCreated, map[string]any{"digest": digest, "mime": up.MIME, "image": up.Image, "name": filepath.Base(hdr.Filename), "size": len(data), "url": p.cfg.Path + "/api/uploads/" + digest})
 }
 

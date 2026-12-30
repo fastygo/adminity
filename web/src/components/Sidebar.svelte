@@ -26,7 +26,9 @@
       <a href={href("/p/" + p.name)} class={{ active: active("/p/" + p.name) }} onclick={onnavigate}><Icon name={p.icon} />{p.label}</a>
     {/each}
   {/if}
+  <a href={href("/media")} class={{ active: active("/media") }} onclick={onnavigate}><Icon name="image" />{t("media")}</a>
   <div class="group">{t("appearance")}</div>
+  <a href={href("/profile")} class={{ active: active("/profile") }} onclick={onnavigate}><Icon name="user" />{t("profile")}</a>
   {#if isAdmin}
     <a href={href("/roles")} class={{ active: active("/roles") }} onclick={onnavigate}><Icon name="shield" />{t("roles")}</a>
   {/if}

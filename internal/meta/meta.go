@@ -75,6 +75,42 @@ CREATE TABLE IF NOT EXISTS backups (
   size INTEGER NOT NULL,
   kind TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS views (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  resource TEXT NOT NULL,
+  name TEXT NOT NULL,
+  query TEXT NOT NULL,
+  shared INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS uploads (
+  digest TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  image INTEGER NOT NULL DEFAULT 0,
+  size INTEGER NOT NULL,
+  uploaded_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  read_at INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created_at);
+CREATE TABLE IF NOT EXISTS profiles (
+  username TEXT PRIMARY KEY,
+  display_name TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  locale TEXT NOT NULL DEFAULT 'en',
+  timezone TEXT NOT NULL DEFAULT 'UTC',
+  updated_at INTEGER NOT NULL
+);
 `
 
 // Open opens (or creates) the panel store at path. Use ":memory:" for tests.
@@ -454,4 +490,177 @@ func (s *Store) Ping(ctx context.Context) error {
 		return fmt.Errorf("panel store: %w", err)
 	}
 	return nil
+}
+
+// SavedView is a named filter/sort/search view for a resource.
+type SavedView struct {
+	ID        string    `json:"id"`
+	UserID    string    `json:"userId"`
+	Resource  string    `json:"resource"`
+	Name      string    `json:"name"`
+	Query     string    `json:"query"`
+	Shared    bool      `json:"shared"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (s *Store) PutView(ctx context.Context, v SavedView) error {
+	sh := 0
+	if v.Shared {
+		sh = 1
+	}
+	_, err := s.db.ExecContext(ctx, `INSERT OR REPLACE INTO views (id, user_id, resource, name, query, shared, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		v.ID, v.UserID, v.Resource, v.Name, v.Query, sh, time.Now().Unix())
+	return err
+}
+
+func (s *Store) ListViews(ctx context.Context, userID, resource string) ([]SavedView, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, user_id, resource, name, query, shared, created_at FROM views WHERE resource = ? AND (user_id = ? OR shared = 1) ORDER BY created_at DESC`, resource, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []SavedView
+	for rows.Next() {
+		var v SavedView
+		var sh int
+		var at int64
+		if err := rows.Scan(&v.ID, &v.UserID, &v.Resource, &v.Name, &v.Query, &sh, &at); err != nil {
+			return nil, err
+		}
+		v.Shared = sh == 1
+		v.CreatedAt = time.Unix(at, 0).UTC()
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) DeleteView(ctx context.Context, id, userID string) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM views WHERE id = ? AND user_id = ?`, id, userID)
+	return err
+}
+
+// UploadMeta tracks uploaded media files.
+type UploadMeta struct {
+	Digest     string    `json:"digest"`
+	Name       string    `json:"name"`
+	MIME       string    `json:"mime"`
+	Image      bool      `json:"image"`
+	Size       int       `json:"size"`
+	UploadedBy string    `json:"uploadedBy"`
+	CreatedAt  time.Time `json:"createdAt"`
+}
+
+func (s *Store) PutUploadMeta(ctx context.Context, u UploadMeta) error {
+	img := 0
+	if u.Image {
+		img = 1
+	}
+	_, err := s.db.ExecContext(ctx, `INSERT OR REPLACE INTO uploads (digest, name, mime, image, size, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		u.Digest, u.Name, u.MIME, img, u.Size, u.UploadedBy, time.Now().Unix())
+	return err
+}
+
+func (s *Store) ListUploads(ctx context.Context) ([]UploadMeta, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT digest, name, mime, image, size, uploaded_by, created_at FROM uploads ORDER BY created_at DESC LIMIT 200`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []UploadMeta
+	for rows.Next() {
+		var u UploadMeta
+		var img int
+		var at int64
+		if err := rows.Scan(&u.Digest, &u.Name, &u.MIME, &img, &u.Size, &u.UploadedBy, &at); err != nil {
+			return nil, err
+		}
+		u.Image = img == 1
+		u.CreatedAt = time.Unix(at, 0).UTC()
+		out = append(out, u)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) DeleteUploadMeta(ctx context.Context, digest string) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM uploads WHERE digest = ?`, digest)
+	return err
+}
+
+// Notification is an in-panel user notification.
+type Notification struct {
+	ID        int64     `json:"id"`
+	UserID    string    `json:"userId"`
+	Title     string    `json:"title"`
+	Body      string    `json:"body,omitempty"`
+	URL       string    `json:"url,omitempty"`
+	Read      bool      `json:"read"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (s *Store) AddNotification(ctx context.Context, userID, title, body, url string) error {
+	_, err := s.db.ExecContext(ctx, `INSERT INTO notifications (user_id, title, body, url, read_at, created_at) VALUES (?, ?, ?, ?, 0, ?)`,
+		userID, title, body, url, time.Now().Unix())
+	return err
+}
+
+func (s *Store) ListNotifications(ctx context.Context, userID string, limit int) ([]Notification, int, error) {
+	if limit <= 0 {
+		limit = 30
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT id, user_id, title, body, url, read_at, created_at FROM notifications WHERE user_id = ? OR user_id = '*' ORDER BY id DESC LIMIT ?`, userID, limit)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	var out []Notification
+	unread := 0
+	for rows.Next() {
+		var n Notification
+		var readAt, at int64
+		if err := rows.Scan(&n.ID, &n.UserID, &n.Title, &n.Body, &n.URL, &readAt, &at); err != nil {
+			return nil, 0, err
+		}
+		n.Read = readAt > 0
+		if !n.Read {
+			unread++
+		}
+		n.CreatedAt = time.Unix(at, 0).UTC()
+		out = append(out, n)
+	}
+	return out, unread, rows.Err()
+}
+
+func (s *Store) MarkNotificationRead(ctx context.Context, id int64, userID string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE notifications SET read_at = ? WHERE id = ? AND (user_id = ? OR user_id = '*')`, time.Now().Unix(), id, userID)
+	return err
+}
+
+func (s *Store) MarkAllNotificationsRead(ctx context.Context, userID string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE notifications SET read_at = ? WHERE read_at = 0 AND (user_id = ? OR user_id = '*')`, time.Now().Unix(), userID)
+	return err
+}
+
+// Profile holds user profile settings.
+type Profile struct {
+	Username    string `json:"username"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Locale      string `json:"locale"`
+	Timezone    string `json:"timezone"`
+}
+
+func (s *Store) GetProfile(ctx context.Context, username string) (Profile, error) {
+	var p Profile
+	err := s.db.QueryRowContext(ctx, `SELECT username, display_name, email, locale, timezone FROM profiles WHERE username = ?`, username).
+		Scan(&p.Username, &p.DisplayName, &p.Email, &p.Locale, &p.Timezone)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Profile{}, ErrNotFound
+	}
+	return p, err
+}
+
+func (s *Store) PutProfile(ctx context.Context, p Profile) error {
+	_, err := s.db.ExecContext(ctx, `INSERT OR REPLACE INTO profiles (username, display_name, email, locale, timezone, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
+		p.Username, p.DisplayName, p.Email, p.Locale, p.Timezone, time.Now().Unix())
+	return err
 }
