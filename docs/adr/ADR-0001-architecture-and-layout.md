@@ -1,5 +1,7 @@
 # ADR-0001: Architecture and monorepo layout
 
+> Paths updated after the switch to [fastygo/core](https://github.com/fastygo/core): the admin core and design system live there.
+
 Status: accepted
 Date: 2026-12-30
 
@@ -14,12 +16,12 @@ Adminity is an admin panel with the product capabilities of Tungsten (tungstengo
 - The panel talks to the core in-process through the server `CoreService`. Panel-only state (sessions, trash, roles, users, activity, logs, backups) lives in a sidecar SQLite store under `ADMINITY_DATA` (default `data/`).
 - Vertical slices live under `internal/`:
   - `internal/app`: Laravel Go wiring, dev mode, demo seed, console commands.
-  - `internal/panel`: HTTP routes, sessions, records, roles, plugins.
-  - `internal/schema`: Entity v3 to resource, column and control mapping.
-  - `internal/auth`: authentication port.
-  - `internal/meta`: sidecar store.
-  - `internal/sanitize`: HTML sanitizing and upload checks.
-- UI sources live in `web/` (Svelte 5 + Vite). Generated UI8Kit primitives live in `packages/ui`.
+  - `github.com/fastygo/core/panel`: HTTP routes, sessions, records, roles, plugins.
+  - `github.com/fastygo/core/schema`: Entity v3 to resource, column and control mapping.
+  - `github.com/fastygo/core/auth`: authentication port.
+  - `github.com/fastygo/core/meta`: sidecar store.
+  - `github.com/fastygo/core/sanitize`: HTML sanitizing and upload checks.
+- UI sources live in `web/` in fastygo/core (Svelte 5 + Vite). Generated UI8Kit primitives live in `packages/ui` (`@fastygo/core-ui`) in fastygo/core.
 
 ## Design deliverables owned by the design track
 
@@ -29,22 +31,22 @@ Reserved paths, so design files can be dropped in without moving code:
 
 | Deliverable | Path |
 | --- | --- |
-| Base shadcn-style tokens | `packages/tokens/tokens.css` |
-| Sky skin | `packages/tokens/skins/sky.css` |
-| Minimal skin | `packages/tokens/skins/minimal.css` |
-| Grafite skin | `packages/tokens/skins/grafite.css` |
-| Icon set (Iconoir solid SVG) | `packages/icons/` (files in `packages/icons/solid/<name>.svg`) |
-| Iconoir regular fallbacks | `packages/icons/regular/<name>.svg`, used only when no proper solid icon exists |
-| Icon name mapping | `packages/icons/mapping.json` (optional; UI falls back to built-in names) |
+| Base shadcn-style tokens | `fastygo/core:packages/tokens/tokens.css` |
+| Sky skin | `fastygo/core:packages/tokens/skins/sky.css` |
+| Minimal skin | `fastygo/core:packages/tokens/skins/minimal.css` |
+| Grafite skin | `fastygo/core:packages/tokens/skins/grafite.css` |
+| Icon set (Iconoir solid SVG) | `fastygo/core:packages/icons/` (files in `fastygo/core:packages/icons/solid/<name>.svg`) |
+| Iconoir regular fallbacks | `fastygo/core:packages/icons/regular/<name>.svg`, used only when no proper solid icon exists |
+| Icon name mapping | `fastygo/core:packages/icons/mapping.json` (optional; UI falls back to built-in names) |
 | UI contract | `docs/ui-contract.md` |
 
 Contract for dropped files:
 
 - Each skin file sets shadcn-style custom properties (`--background`, `--foreground`, `--card`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`, sidebar tokens, chart tokens) under `[data-skin="<name>"]` for light and `.dark[data-skin="<name>"]` or `[data-skin="<name>"].dark` for dark.
-- `web/src/styles/tokens.css` only imports the four token files, so replacing a skin file needs no code change.
-- The theme bootstrap in `web/index.html` sets `data-skin` and the `dark` class before first paint (system, light, dark; no FOUC).
-- Icons are raw SVG. The UI prefers `packages/icons/solid/<name>.svg`, then `packages/icons/regular/<name>.svg`, then `database`.
-- If the design track adds `packages/icons/mapping.json`, it maps UI roles to Iconoir file names. Until then the UI uses the names in the components.
+- `web/src/styles/tokens.css` in fastygo/core only imports the four token files, so replacing a skin file needs no code change.
+- The theme bootstrap in `web/index.html` in fastygo/core sets `data-skin` and the `dark` class before first paint (system, light, dark; no FOUC).
+- Icons are raw SVG. The UI prefers `fastygo/core:packages/icons/solid/<name>.svg`, then `fastygo/core:packages/icons/regular/<name>.svg`, then `database`.
+- If the design track adds `fastygo/core:packages/icons/mapping.json`, it maps UI roles to Iconoir file names. Until then the UI uses the names in the components.
 - Layout keeps Tungsten sections and behavior, with sizes on the UI8Kit 8+4 grid: controls 40px, compact controls 32px, and the kit radius scale (`--radius`).
 - List pagination stays cursor-style previous/next. The core list API remains cursor based.
 

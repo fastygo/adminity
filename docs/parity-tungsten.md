@@ -46,7 +46,7 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | Log viewer plugin | plugins | partial (WriteLog is never called, so the log is always empty) | 64a6d78 |
 | Backups plugin | plugins | partial (dataset snapshots only; excludes panel.db and uploads) | 64a6d78 |
 | Calendar plugin | plugins | done | 64a6d78 |
-| AI assistants over MCP | plugins | partial (session-only POST endpoint with two read tools; no panel JSON-RPC MCP endpoint, and advertised /mcp returns 404) | 4ed270b |
+| AI assistants over MCP | plugins | partial (JSON-RPC MCP at POST /mcp via fastygo/server, with panel session, role, tenant and PII rules; no MCP API keys yet) | Phase 3 |
 | Plugin mechanism | plugins API | partial (external plugins are missing from the menu and their route accepts only GET) | 4ed270b |
 | Notifications | admin notifications | partial (created automatically only after CSV import) | 4ed270b |
 | Profile and settings | admin profile | partial (saved timezone is not applied; dates use the browser timezone) | 4ed270b |

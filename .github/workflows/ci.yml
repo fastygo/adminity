@@ -26,6 +26,8 @@ jobs:
         run: bun run build:ui
       - name: Committed embedded UI matches the build
         run: git diff --exit-code -- cmd/adminity/dist
+      - name: OpenAPI document matches the registered routes
+        run: go test ./internal/app -run TestOpenAPIIncludesCRMRoutesAndMatchesSnapshot -count=1
       - run: go vet ./...
       - run: go test ./...
       - run: go build ./cmd/adminity

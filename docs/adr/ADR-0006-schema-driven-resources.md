@@ -1,11 +1,13 @@
 # ADR-0006: Schema-driven resources and panel state
 
+> Paths updated after the switch to [fastygo/core](https://github.com/fastygo/core): the admin core and design system live there.
+
 Status: accepted
 Date: 2026-12-30
 
 ## Decision
 
-- Resources, list columns, form controls and detail views are derived at runtime from Entity v3 schemas (`internal/schema`). String fields named `<collection>Id` whose target collection exists are treated as belongs-to relations, because CRM presets store references that way.
+- Resources, list columns, form controls and detail views are derived at runtime from Entity v3 schemas (`github.com/fastygo/core/schema`). String fields named `<collection>Id` whose target collection exists are treated as belongs-to relations, because CRM presets store references that way.
 - The core list API filters by equality, orders by id and paginates by cursor.
 - Fast path (b1af94d): when a list request is not for the trash and has no search, no range filters and no sorting other than ascending id, the panel requests a single page directly from the core. Exact equality filters, the active tab and the tenant filter are pushed down to that query. The response carries `nextCursor` and `hasMore`. On the first page, if there is no next page, the response also includes `total` and numeric totals; tab counts are included when no tab is selected. Otherwise the fast path omits the expensive total.
 - Fallback path: search, range filters, other sorting and the trash use the panel's own processing. For live records, exact equality filters still go to the core; the panel then reads the matching records, applies the remaining conditions and sorting, computes totals and paginates with a keyset cursor.

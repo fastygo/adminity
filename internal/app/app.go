@@ -165,6 +165,7 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		}
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
+	registerCRMRoutes(rt)
 	for _, fp := range CRMFieldPolicies() {
 		rt.Panel.AddFieldPolicy(fp)
 	}
@@ -245,6 +246,7 @@ func Options(ui fs.FS) laravel.Options {
 				if err != nil {
 					panic(err)
 				}
+				r.Handle(panel.MCPPath, rt.Panel.MCPHandler())
 				r.Handle(rt.Panel.Path()+"/{path...}", rt.Panel.Handler())
 				r.Handle(rt.Panel.Path(), rt.Panel.Handler())
 				r.Get("/", func(req *web.Request) *web.Response { return web.Redirect(rt.Panel.Path() + "/") })
