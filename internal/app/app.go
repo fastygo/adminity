@@ -238,6 +238,9 @@ func SeedDemo(ctx context.Context, svc *service.CoreService) error {
 			return err
 		}
 	}
+	if err := syncPresetPII(ctx, svc); err != nil {
+		return err
+	}
 	if err := seedSales(ctx, svc); err != nil {
 		return err
 	}

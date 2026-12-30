@@ -18,7 +18,8 @@
         },
         {
           "name": "contactName",
-          "type": "string"
+          "type": "string",
+          "pii": true
         },
         {
           "name": "email",
