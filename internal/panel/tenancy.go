@@ -134,7 +134,15 @@ func (p *Panel) handleSwitchTenant(w http.ResponseWriter, r *http.Request, s met
 	var body struct {
 		ID string `json:"id"`
 	}
-	if err := decode(r, &body); err != nil || body.ID == "" {
+	form := isTenantForm(r)
+	var decodeErr error
+	if form {
+		decodeErr = r.ParseForm()
+		body.ID = r.PostForm.Get("id")
+	} else {
+		decodeErr = decode(r, &body)
+	}
+	if decodeErr != nil || body.ID == "" {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Tenant id is required.")
 		return
 	}
@@ -146,6 +154,10 @@ func (p *Panel) handleSwitchTenant(w http.ResponseWriter, r *http.Request, s met
 	s.TenantID = sc.all[i].ID
 	if err := p.meta.PutSession(r.Context(), s); err != nil {
 		coreErr(w, err)
+		return
+	}
+	if form {
+		http.Redirect(w, r, p.cfg.Path+"/", http.StatusSeeOther)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

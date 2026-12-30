@@ -81,8 +81,8 @@ dialog.sheet {
 }
 .topbar .spacer { flex: 1; }
 .content { min-width: 0; max-width: 100%; padding: 16px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; padding: 8px; height: 56px; }
-.brand .logo { width: 32px; height: 32px; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; }
+.brand { display: flex; flex: 0 0 56px; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; padding: 8px; height: 56px; min-height: 56px; }
+.brand .logo { flex: none; width: 32px; height: 32px; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; }
 .nav { display: flex; flex-direction: column; gap: 4px; }
 .nav .group { padding: 16px 8px 4px; font-size: 12px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
 .nav a, .nav button.navlink {
@@ -268,7 +268,127 @@ input[type="date"], input[type="datetime-local"], input[type="time"], input[type
 :root[data-density="compact"] .brand .logo .icon-svg,
 :root[data-density="compact"] .empty .icon-svg { width: 16px; height: 16px; }
 
-/* Tenant switcher (desktop sidebar & mobile sheet) */
-.tenant-switch { display: flex; flex-direction: column; gap: 4px; padding: 0 8px 12px; }
-.tenant-switch .tenant-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground); padding: 0 4px; }
-.tenant-switch .tenant-single { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-weight: 500; background: var(--card); }
+/* Tenant switcher (desktop sidebar & mobile sheet), following the TenantSwitcher design spec. */
+.tenant-switch {
+  display: flex; flex-direction: column; position: relative; width: 100%; align-items: stretch;
+  padding: 0; gap: 8px; margin: 0 0 8px; flex: none;
+  background: var(--sidebar); color: var(--sidebar-foreground);
+}
+.sidebar .tenant-switch { margin-bottom: 0; } /* The desktop sidebar already supplies the 8px gap. */
+dialog#nav-sheet { background: var(--sidebar); color: var(--sidebar-foreground); }
+.tenant-switch .tenant-label { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted-foreground); padding: 0 8px; }
+.tenant-switch button.tenant-trigger, .tenant-switch .tenant-single {
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%;
+  height: 48px; min-height: 48px; padding: 4px 8px;
+  border: 0; border-radius: var(--radius); background: var(--sidebar); color: var(--sidebar-foreground);
+  font-size: 16px; line-height: 24px; font-weight: 500; text-align: start; cursor: pointer; overflow: hidden;
+}
+.tenant-switch button.tenant-trigger:hover:not(:disabled),
+.tenant-switch button.tenant-trigger:active,
+.tenant-switch button.tenant-trigger[aria-expanded="true"],
+.tenant-switch button.tenant-trigger[aria-busy="true"] {
+  background: var(--sidebar-accent); color: var(--sidebar-accent-foreground);
+}
+.tenant-switch button.tenant-trigger[aria-busy="true"] { cursor: default; }
+.tenant-switch button.tenant-trigger[data-error="true"] {
+  background: var(--danger-soft); color: var(--destructive);
+  box-shadow: inset 0 -1px 0 var(--destructive);
+}
+.tenant-switch .tenant-single { cursor: default; }
+.tenant-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 24px; height: 24px; border-radius: var(--radius);
+  background: var(--secondary); color: var(--secondary-foreground);
+  font-size: 12px; line-height: 16px; font-weight: 500; overflow: hidden;
+}
+:root[data-density="compact"] .tenant-avatar { width: 16px; height: 16px; }
+.tenant-name { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
+.tenant-chevron, .tenant-spinner, .tenant-check { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 16px; height: 16px; }
+.tenant-chevron { color: var(--muted-foreground); }
+.tenant-spinner { color: var(--sidebar-foreground); animation: tenant-spin 1s linear infinite; }
+.tenant-check { margin-left: auto; color: var(--primary); }
+.tenant-switch .tenant-chevron .icon-svg,
+.tenant-switch .tenant-spinner .icon-svg,
+.tenant-switch .tenant-check .icon-svg { width: 16px; height: 16px; flex: none; }
+@keyframes tenant-spin { to { transform: rotate(360deg); } }
+
+.tenant-switch .menu-list.tenant-menu {
+  position: fixed; inset: auto; display: flex; flex-direction: column; gap: 0;
+  width: max-content; max-width: 320px; max-height: 320px; overflow: auto;
+  margin: 8px 0 0; padding: 4px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-md);
+}
+.tenant-switch .menu-list button.tenant-item {
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex: none;
+  width: 100%; height: auto; min-height: 48px; padding: 4px 8px;
+  border: 0; border-radius: var(--radius-sm, var(--radius));
+  background: var(--popover); color: var(--popover-foreground);
+  font-size: 16px; line-height: 24px; font-weight: 400; text-align: start; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; accent-color: var(--primary);
+}
+.tenant-switch .menu-list button.tenant-item:hover:not(:disabled),
+.tenant-switch .menu-list button.tenant-item:focus-visible,
+.tenant-switch .menu-list button.tenant-item:active,
+.tenant-switch .menu-list button.tenant-item[aria-checked="true"] {
+  background: var(--accent); color: var(--accent-foreground);
+}
+.tenant-switch .menu-list button.tenant-item[aria-checked="true"] { font-weight: 600; }
+.tenant-switch .tenant-trigger:focus-visible,
+.tenant-switch .tenant-item:focus-visible,
+.tenant-switch .tenant-search:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
+.tenant-switch .tenant-item:focus:not(:focus-visible) { outline: none; background: var(--accent); color: var(--accent-foreground); }
+.tenant-switch .tenant-search {
+  display: block; flex: none; width: 100%; height: 48px; min-height: 48px;
+  margin: 0 0 8px; padding: 4px 8px; border: 1px solid var(--input);
+  border-radius: var(--radius-sm, var(--radius)); background: var(--background); color: var(--foreground);
+  font-size: 16px; line-height: 24px;
+}
+.tenant-empty { display: block; padding: 8px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.tenant-switch, .tenant-switch * { accent-color: var(--primary); -webkit-tap-highlight-color: transparent; }
+.tenant-switch ::selection { background: var(--accent); color: var(--accent-foreground); }
+
+.tenant-fallback { padding: 16px; max-width: 320px; }
+.tenant-fallback form { display: flex; flex-direction: column; gap: 8px; }
+.tenant-fallback button {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%;
+  height: 48px; min-height: 48px; padding: 4px 8px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  font-size: 16px; line-height: 24px; font-weight: 500;
+}
+.tenant-fallback select { min-height: 48px; font-size: 16px; line-height: 24px; appearance: auto; }
+
+@media (min-width: 1024px) {
+  .tenant-switch button.tenant-trigger, .tenant-switch .tenant-single {
+    height: 40px; min-height: 40px; font-size: 14px; line-height: 20px;
+  }
+  .tenant-switch .menu-list button.tenant-item { min-height: 32px; font-size: 14px; line-height: 20px; }
+  .tenant-switch .tenant-search { height: 40px; min-height: 40px; font-size: 14px; line-height: 20px; }
+  .tenant-fallback button { height: 40px; min-height: 40px; font-size: 14px; line-height: 20px; }
+  .tenant-fallback select { min-height: 40px; font-size: 14px; line-height: 20px; }
+  :root[data-density="compact"] .tenant-switch button.tenant-trigger,
+  :root[data-density="compact"] .tenant-switch .tenant-single {
+    height: 32px; min-height: 32px; padding: 4px 8px;
+  }
+  :root[data-density="compact"] .tenant-switch .tenant-search { height: 32px; min-height: 32px; }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .tenant-switch button.tenant-trigger, .tenant-switch .tenant-single,
+  :root[data-density="compact"] .tenant-switch button.tenant-trigger,
+  :root[data-density="compact"] .tenant-switch .tenant-single,
+  .tenant-switch .menu-list button.tenant-item {
+    min-height: 48px; font-size: 16px; line-height: 24px;
+  }
+  .tenant-switch button.tenant-trigger, .tenant-switch .tenant-single,
+  :root[data-density="compact"] .tenant-switch button.tenant-trigger,
+  :root[data-density="compact"] .tenant-switch .tenant-single,
+  .tenant-switch .tenant-search {
+    height: 48px; min-height: 48px;
+  }
+  .tenant-fallback select, .tenant-fallback button { height: 48px; min-height: 48px; }
+}
+
+:root[data-density="compact"] .nav a,
+:root[data-density="compact"] .nav button.navlink {
+  min-height: 32px; height: 32px; padding: 0 8px; line-height: 20px;
+}

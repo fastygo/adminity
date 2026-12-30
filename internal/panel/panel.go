@@ -110,9 +110,26 @@ func (p *Panel) api(pattern string, h func(w http.ResponseWriter, r *http.Reques
 			writeErr(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
 			return
 		}
-		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("X-CSRF-Token") != s.CSRF {
-			writeErr(w, http.StatusForbidden, "csrf", "Missing or invalid CSRF token.")
-			return
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			token := r.Header.Get("X-CSRF-Token")
+			if token == "" && r.URL.Path == p.cfg.Path+"/api/tenant" && isTenantForm(r) {
+				r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+				if err := r.ParseForm(); err == nil {
+					token = r.PostForm.Get("csrf")
+				}
+			}
+			if token != s.CSRF {
+				writeErr(w, http.StatusForbidden, "csrf", "Missing or invalid CSRF token.")
+				return
+			}
+		}
+		// A page still displaying the previous tenant reads that tenant, subject to membership checks.
+		if r.Method == http.MethodGet && p.cfg.Tenancy != nil && r.URL.Path != p.cfg.Path+"/api/meta" {
+			if expected := r.Header.Get("X-Adminity-Tenant"); expected != "" {
+				if _, pinned := r.Context().Value(askedTenantKey{}).(string); !pinned {
+					r = InTenant(r, expected)
+				}
+			}
 		}
 		ctx, status, code, msg := p.resolveTenant(r, s)
 		if status != 0 {
@@ -530,6 +547,10 @@ func (p *Panel) serveUI(w http.ResponseWriter, r *http.Request) {
 	page := strings.ReplaceAll(string(index), "__CSP_NONCE__", nonce)
 	// A <base> makes the relative asset URLs resolve under the panel path for both /admin and /admin/.
 	page = strings.Replace(page, "<head>", `<head><base href="`+p.cfg.Path+`/">`, 1)
+	if fallback := p.tenantFallback(r); fallback != "" {
+		marker := "<div id=\"app\"></div>"
+		page = strings.Replace(page, marker, marker+"<noscript>"+fallback+"</noscript>", 1)
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte(page))

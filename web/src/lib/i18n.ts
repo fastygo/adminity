@@ -24,7 +24,7 @@ const en: Record<string, string> = {
   profile: "Profile", displayName: "Display name", email: "Email", timezone: "Timezone",
   twoFactorStub: "Two-factor sign-in is stubbed behind the auth port and will be enabled with Authfly OIDC.",
   notifications: "Notifications", unread: "unread", moreThan99Unread: "more than 99 unread", markAllRead: "Mark all read", noNotifications: "No notifications",
-  workspace: "Workspace",
+  workspace: "Workspace", workspaceSwitchFailed: "Could not switch workspace.",
 };
 
 const ru: Record<string, string> = {
@@ -50,7 +50,7 @@ const ru: Record<string, string> = {
   profile: "Профиль", displayName: "Имя", email: "Эл. почта", timezone: "Часовой пояс",
   twoFactorStub: "Двухфакторный вход заглушён за портом аутентификации и будет включён с Authfly OIDC.",
   notifications: "Уведомления", unread: "непрочитанных", moreThan99Unread: "более 99 непрочитанных", markAllRead: "Прочитать все", noNotifications: "Нет уведомлений",
-  workspace: "Пространство",
+  workspace: "Пространство", workspaceSwitchFailed: "Не удалось переключить пространство.",
 };
 
 const dicts: Record<Locale, Record<string, string>> = { en, ru };

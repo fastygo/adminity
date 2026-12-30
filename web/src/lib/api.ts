@@ -18,7 +18,26 @@ export function setCsrf(token: string) {
   csrf = token;
 }
 
-export async function api<T = any>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+let readController = new AbortController();
+let transition = false;
+let displayedTenant = "";
+
+export function setTenantReads(tenant: string) {
+  displayedTenant = tenant;
+}
+
+// Hold page reads while the server changes tenants, then discard the old tenant's reads.
+export function beginTenantTransition() {
+  transition = true;
+  readController.abort();
+  readController = new AbortController();
+}
+
+export function endTenantTransition() {
+  transition = false;
+}
+
+export async function api<T = any>(path: string, init: RequestInit & { json?: unknown; independent?: boolean } = {}): Promise<T> {
   const headers = new Headers(init.headers);
   let body = init.body;
   if (init.json !== undefined) {
@@ -26,9 +45,27 @@ export async function api<T = any>(path: string, init: RequestInit & { json?: un
     body = JSON.stringify(init.json);
   }
   if (init.method && init.method !== "GET") headers.set("X-CSRF-Token", csrf);
-  const res = await fetch(base + "/api" + path, { ...init, headers, body, credentials: "same-origin" });
+  const { independent, ...request } = init;
+  delete (request as { json?: unknown }).json;
+  const tracked = (!init.method || init.method === "GET") && !independent && !path.startsWith("/auth/");
+  const controller = readController;
+  let signal = init.signal;
+  if (tracked) {
+    // The old page is about to be replaced; never let it show a stale error.
+    if (transition) return new Promise<T>(() => {});
+    signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
+    if (displayedTenant) headers.set("X-Adminity-Tenant", displayedTenant);
+  }
+  const res = await fetch(base + "/api" + path, { ...request, headers, body, credentials: "same-origin", signal }).catch((err) => {
+    if (tracked && controller.signal.aborted) return new Promise<Response>(() => {});
+    throw err;
+  });
   const type = res.headers.get("Content-Type") || "";
-  const data = type.includes("json") ? await res.json() : await res.text();
+  const data = await (type.includes("json") ? res.json() : res.text()).catch((err) => {
+    if (tracked && controller.signal.aborted) return new Promise<never>(() => {});
+    throw err;
+  });
+  if (tracked && controller.signal.aborted) return new Promise<T>(() => {});
   if (!res.ok) {
     const e = (data && data.error) || {};
     if (res.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event("adminity:unauthenticated"));

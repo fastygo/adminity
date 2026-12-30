@@ -12,6 +12,7 @@ function jsonResp(body: unknown, status = 200) {
 
 describe("tenancy state and sidebar switcher", () => {
   beforeEach(() => {
+    window.scrollTo = (() => {}) as typeof window.scrollTo;
     app.tenancy = null;
     app.tenantSeq = 0;
     app.resources = [];
@@ -80,13 +81,16 @@ describe("tenancy state and sidebar switcher", () => {
     }));
 
     await loadMeta();
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     const onnavigate = vi.fn();
-    const { getByLabelText } = render(Sidebar, { props: { onnavigate } });
-    const select = getByLabelText("Workspace") as HTMLSelectElement;
-    expect(select.options.length).toBe(2);
-    expect(select.value).toBe("default");
+    const view = render(Sidebar, { props: { onnavigate } });
+    const trigger = view.getByRole("button", { name: /^Workspace/ });
+    expect(trigger.textContent).toContain("Acme HQ");
+    await fireEvent.click(trigger);
+    expect(view.getAllByRole("menuitemradio").length).toBe(2);
+    expect(view.getByRole("menuitemradio", { name: "Acme HQ" }).getAttribute("aria-checked")).toBe("true");
 
-    await fireEvent.change(select, { target: { value: "acme-eu" } });
+    await fireEvent.click(view.getByRole("menuitemradio", { name: "Acme Europe" }));
     await vi.waitFor(() => expect(onnavigate).toHaveBeenCalledTimes(1));
     expect(app.tenancy?.current.id).toBe("acme-eu");
     vi.unstubAllGlobals();

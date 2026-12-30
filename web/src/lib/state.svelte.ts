@@ -1,4 +1,5 @@
-import { api, setCsrf, type Resource } from "./api";
+import { api, base, beginTenantTransition, endTenantTransition, setCsrf, setTenantReads, type Resource } from "./api";
+import { navigate } from "./router.svelte";
 import { detectLocale, translate, type Locale } from "./i18n";
 
 export type Plugin = { name: string; label: string; icon: string; superOnly: boolean };
@@ -16,6 +17,7 @@ export const app = $state({
   trash: {} as Record<string, number>,
   tenancy: null as TenancyInfo | null,
   tenantSeq: 0,
+  tenantSwitching: false,
   locale: detectLocale() as Locale,
   toasts: [] as { id: number; text: string; error: boolean }[],
 });
@@ -53,8 +55,10 @@ export async function loadMe(): Promise<boolean> {
   }
 }
 
-export async function loadMeta() {
-  const m = await api<{ brand: string; dev: boolean; resources: Resource[]; plugins: Plugin[]; trash: Record<string, number>; tenancy?: TenancyInfo | null; me: Me }>("/meta");
+type Meta = { brand: string; dev: boolean; resources: Resource[]; plugins: Plugin[]; trash: Record<string, number>; tenancy?: TenancyInfo | null; me: Me };
+
+function applyMeta(m: Meta) {
+  setTenantReads(m.tenancy?.current.id ?? "");
   app.brand = m.brand;
   app.dev = m.dev;
   app.resources = m.resources ?? [];
@@ -65,10 +69,43 @@ export async function loadMeta() {
   setCsrf(m.me.csrf);
 }
 
+export async function loadMeta() {
+  applyMeta(await api<Meta>("/meta", { independent: true }));
+}
+
 export async function switchTenant(id: string) {
-  await api("/tenant", { method: "POST", body: JSON.stringify({ id }) });
-  await loadMeta();
-  app.tenantSeq += 1;
+  if (app.tenantSwitching) return;
+  const previous = app.tenancy?.current.id;
+  app.tenantSwitching = true;
+  try {
+    await api("/tenant", { method: "POST", json: { id } });
+    let next: Meta;
+    try {
+      next = await api<Meta>("/meta", { independent: true });
+      if (next.tenancy?.current.id !== id) throw new Error(t("workspaceSwitchFailed"));
+    } catch (err) {
+      if (previous) {
+        try {
+          await api("/tenant", { method: "POST", json: { id: previous } });
+        } catch {
+          // Refresh from the server if the rollback itself fails, so the page never shows a mismatched tenant.
+          window.location.assign(base + "/");
+        }
+      }
+      throw err;
+    }
+    beginTenantTransition();
+    try {
+      navigate("/");
+      endTenantTransition();
+      applyMeta(next);
+      app.tenantSeq += 1;
+    } finally {
+      endTenantTransition();
+    }
+  } finally {
+    app.tenantSwitching = false;
+  }
 }
 
 export function findResource(dataset: string, collection: string): Resource | undefined {
