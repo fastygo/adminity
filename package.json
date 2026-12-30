@@ -9,10 +9,11 @@
     "compose:screens": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm",
     "compose:check": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm --check",
     "test:parity": "bun scripts/parity-check.ts",
-    "test:browser": "bun scripts/browser-smoke.ts"
+    "test:browser": "bun scripts/browser-smoke.ts",
+    "test:equivalence": "bun scripts/runtime-equivalence.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#507e5cc4959960d67eb9f5bd97a21d60c50361bc"
+    "@fastygo/core-workspace": "github:fastygo/core#620c51cdb5c87c4728d6af0fe54bce4cf38ca480"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
