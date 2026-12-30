@@ -32,16 +32,16 @@ The shared contract limits mandatory 8+4 checks to prototypes and layouts. Admin
 
 ## Existing component inventory
 
-The reference component library is `ui8kit/svelte-cms`. Adminity generates its own primitives into `packages/ui/ui/`; the running panel composes them in `web/src/`. Do not edit generated primitives by hand.
+The shared visual specifications are in [`packages/specs/design/`](../packages/specs/design/). CMS components use [`ui8kit/editory`](https://github.com/ui8kit/editory) for rich text and the current Entity v3 schema (`smarty-cab/entity`, `urn:smarty-cab:entity:3`) for data, relations and taxonomies. Adminity generates its own primitives into `packages/ui/ui/`; the running panel composes them in `web/src/`. Do not edit generated primitives by hand.
 
-| Components | Location in ui8kit/svelte-cms |
+| Components | Source |
 | --- | --- |
-| AdminShell, Sidebar, TopBar, SearchPalette | `web/src/components/` |
-| Nav, Button, Link, Form, Input, Textarea, Select, SelectOption, SelectOptGroup, Checkbox, Radio, Switch, RichText, Label | `web/kit/ui/` |
-| Dialog, Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Avatar, Disclosure, Summary | `web/kit/ui/` |
-| Block, Box, Grid, Group, Inline, Stack, Icon, Image, Picture, Source, Meter, Progress, Separator, Text, Title | `web/kit/ui/` |
-| Sheet, PayloadField, PayloadFields, CompatTable | `web/src/components/widgets/` |
-| ResourceView, DashboardView, LoginView, MediaView, TaxonomyView | `web/src/views/` |
+| RichText | `ui8kit/editory`, `packages/specs/design/components/rich-text-editor.json`; Entity v3 `text` fields with format `markdown` |
+| MediaView, TaxonomyView, Preview | Entity v3 media, hierarchy and publishing fields; `packages/specs/design/components/media-library.json`, `taxonomy-tree.json`, `preview.json` |
+| AdminShell, Sidebar, TopBar, SearchPalette | `web/src/components/`, `packages/specs/design/components/` |
+| Nav, Button, Link, Form, Input, Textarea, Select, SelectOption, SelectOptGroup, Checkbox, Radio, Switch, Label | `packages/ui/ui/`, `packages/specs/design/components/` |
+| Dialog, Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Avatar, Disclosure, Summary | `packages/specs/design/components/` |
+| Block, Box, Grid, Group, Inline, Stack, Icon, Image, Picture, Source, Meter, Progress, Separator, Text, Title | `packages/ui/ui/` |
 
 Props named below are proposed contracts. Check and adapt them to the generated UI8Kit primitive APIs during implementation; existing component internals were not treated as a fixed API.
 

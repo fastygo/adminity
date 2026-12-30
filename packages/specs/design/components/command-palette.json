@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "CommandPalette",
-  "description": "Ctrl+K command palette. Top offset 64px (size.palette-offset), max width 640px. Parts: input (48px high), group label, item, empty. Group padding is 8px, replacing the current off-grid 8px 12px 4px. selected is the active option. No-JS (html/template): the search trigger is a link to a search page (/search?q=...) with a GET form; results are rendered by the server grouped by resource, using the same group and item visuals.",
+  "description": "Ctrl+K command palette, 64px below the top; selected is the active option.",
   "primitive": "Dialog",
   "control": true,
   "parts": {
@@ -37,7 +37,8 @@
         "shadow": {
           "$token": "shadow.lg"
         },
-        "overflow": "hidden"
+        "overflow": "hidden",
+        "gap": 4
       },
       "density": {
         "comfortable": {},
@@ -62,12 +63,18 @@
         },
         "typography": {
           "$token": "typography.mobile.input"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "responsive": {
         "lg": {
           "typography": {
             "$token": "typography.body"
+          },
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
           }
         }
       },
@@ -79,6 +86,10 @@
         "focus-visible": {
           "focusWidth": 0
         }
+      },
+      "icon": {
+        "name": "search",
+        "position": "start"
       }
     },
     "list": {
@@ -86,7 +97,8 @@
         "display": "flex",
         "direction": "column",
         "padding": 8,
-        "overflow": "auto"
+        "overflow": "auto",
+        "gap": 4
       },
       "density": {
         "comfortable": {},
@@ -138,7 +150,10 @@
         "typography": {
           "$token": "typography.body"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -173,6 +188,13 @@
           "opacity": "disabled",
           "cursor": "not-allowed"
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       }
     },
     "empty": {
@@ -190,6 +212,14 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "link",
+    "serverParam": "q",
+    "fallback": {
+      "behavior": "navigate"
     }
   }
 }

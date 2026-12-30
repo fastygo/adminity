@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Sheet",
-  "description": "Sheet. The navigation Sheet is used below lg (1024px, size.breakpoint.sheet-menu), opens from the inline start and is 320px wide, at most the viewport minus 48px. Also used for mobile filters and mobile option lists. No-JS (html/template): the sheet is a native dialog element rendered with the open state by the server when the URL carries ?menu=open (or ?filters=open); the menu button is a link to that URL, and the close control and backdrop are links back to the same page without the parameter. Without dialog support it degrades to a details/summary disclosure.",
+  "description": "Side sheet used for navigation below 1024px, mobile filters and mobile option lists.",
   "primitive": "Dialog",
   "control": false,
   "parts": {
@@ -91,6 +91,17 @@
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "dialog",
+    "serverParam": [
+      "menu",
+      "filters"
+    ],
+    "fallback": {
+      "behavior": "server-render"
     }
   }
 }

@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "ThemeToggle",
-  "description": "Theme toggle in the TopBar: an icon button that cycles system, light and dark (icons monitor, sun, moon). Same size as IconButton: control height, 16px icon. The Appearance screen offers the same choice as a radio group. selected marks the explicit light or dark choice. No-JS (html/template): a small form with a submit button (or three submit buttons named theme=system|light|dark) posts to the server, which stores the choice in a cookie and redirects back; the server reads the cookie and writes the theme class on html before sending the page, so there is no flash of the wrong theme (no FOUC).",
+  "description": "Top bar button cycling system, light and dark themes. The server stores the choice in a cookie and renders the theme before sending the page, avoiding a flash.",
   "primitive": "Button",
   "control": true,
   "parts": {
@@ -28,7 +28,10 @@
         "foreground": {
           "$token": "color.foreground"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -63,6 +66,13 @@
           "opacity": "disabled",
           "cursor": "not-allowed"
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       }
     },
     "icon": {
@@ -77,21 +87,55 @@
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "icon": {
+        "name": "monitor",
+        "position": "start"
       }
     }
   },
   "defaultVariant": "system",
   "variants": {
-    "system": {},
-    "light": {},
+    "system": {
+      "icon": {
+        "base": {
+          "icon": {
+            "name": "monitor",
+            "position": "start"
+          }
+        }
+      }
+    },
+    "light": {
+      "icon": {
+        "base": {
+          "icon": {
+            "name": "sun",
+            "position": "start"
+          }
+        }
+      }
+    },
     "dark": {
       "icon": {
         "base": {
           "foreground": {
             "$token": "color.foreground"
+          },
+          "icon": {
+            "name": "moon",
+            "position": "start"
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "serverParam": "theme",
+    "fallback": {
+      "behavior": "submit"
     }
   }
 }

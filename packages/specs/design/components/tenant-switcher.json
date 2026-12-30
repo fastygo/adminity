@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "TenantSwitcher",
-  "description": "Sidebar workspace switcher for multiple tenants, built on dropdown-menu. The root is the container between the brand and the navigation; it has no outer horizontal padding or margin, so the trigger edges align with the edges of sidebar-nav-item. The trigger and the label have the same horizontal padding as sidebar-nav-item (8px). Gap between label and trigger and the space below the container are 8px. The label reads Workspace (translated), uses typography.small (12/16) and color.muted-foreground; the trigger references the label and the current name through aria-labelledby and combines both in its accessible name. The trigger is a button with aria-haspopup=menu and aria-expanded; it uses density.controlHeight (40 comfortable / 32 compact) on desktop. On mobile and on coarse-pointer devices the trigger, menu items and search input have a hit area and minimum height of density.touchTargetHeight (48). The avatar is optional: tenant image or initials, 24px comfortable and 16px compact. The name is a single line truncated with an ellipsis, in the trigger and in every item; the full name is available in a tooltip and in the title attribute. The chevron is the 16px chevron-down icon from packages/icons (Iconoir nav-arrow-down). The menu uses the dropdown-menu surface, is a menu with a maximum height and vertical scroll, and is at least as wide as the trigger; it may extend beyond the sidebar up to size.tenant-menu-max-width (320px) for long names, after which names truncate. Render it in a top layer so the sidebar scroll area does not clip it. Items use the dropdown-menu item height (density.smallControlHeight, 32px in both densities). Each item has role=menuitemradio and aria-checked; the current tenant is selected and shows the check icon. A search input is optional and is rendered only when there are more than 7 tenants; it filters the items and shows the empty part when nothing matches. Loading: while switching, close the menu and keep focus on the trigger, set aria-busy=true, show the inline 16px spinner and keep the trigger focusable (never disable it); ignore repeated switch requests until the request finishes. Error: if switching fails, revert to the previous tenant, show the previous tenant in the trigger, restore focus to the trigger and show an error toast. Keyboard: Enter, Space and ArrowDown on the trigger open the menu and never switch the tenant while the menu is closed. ArrowUp and ArrowDown move between items, Home and End move to the first and last item, Enter selects the focused item, and Escape closes the menu and returns focus to the trigger. Choosing the current tenant just closes the menu. In the search input, ArrowDown and ArrowUp move into the list. Variant single: when only one tenant exists, render a static non-interactive block of the same height, without chevron or menu. Variant none: when tenancy is not enabled, do not render the component. No-JS (html/template): render a form that posts to the tenant switching endpoint with a native select named id, with the current tenant selected, and an explicit submit button labeled Switch; the server sets the tenant and redirects to the dashboard. The submit part is used only for this fallback.",
+  "description": "Sidebar workspace switcher for multiple tenants, built on dropdown-menu. The root is the container between the brand and the navigation; it has no outer horizontal padding or margin, so the trigger edges align with the edges of sidebar-nav-item. The trigger and the label have the same horizontal padding as sidebar-nav-item (8px). Gap between label and trigger and the space below the container are 8px. The label reads Workspace (translated), uses typography.small (12/16) and color.muted-foreground; the trigger references the label and the current name through aria-labelledby and combines both in its accessible name. The trigger is a button with aria-haspopup=menu and aria-expanded; it uses density.controlHeight (40 comfortable / 32 compact) on desktop. On mobile and on coarse-pointer devices the trigger, menu items and search input have a hit area and minimum height of density.touchTargetHeight (48). The avatar is optional: tenant image or initials, 24px comfortable and 16px compact. The name is a single line truncated with an ellipsis, in the trigger and in every item; the full name is available in a tooltip and in the title attribute. The chevron is the 16px chevron-down icon from packages/icons (Iconoir nav-arrow-down). The menu uses the dropdown-menu surface, is a menu with a maximum height and vertical scroll, and is at least as wide as the trigger; it may extend beyond the sidebar up to size.tenant-menu-max-width (320px) for long names, after which names truncate. Render it in a top layer so the sidebar scroll area does not clip it. Items use the dropdown-menu item height (density.smallControlHeight, 32px in both densities). Each item has role=menuitemradio and aria-checked; the current tenant is selected and shows the check icon. A search input is optional and is rendered only when there are more than 7 tenants; it filters the items and shows the empty part when nothing matches. Loading: while switching, close the menu and keep focus on the trigger, set aria-busy=true, show the inline 16px spinner and keep the trigger focusable (never disable it); ignore repeated switch requests until the request finishes. Error: if switching fails, revert to the previous tenant, show the previous tenant in the trigger, restore focus to the trigger and show an error toast. Keyboard: Enter, Space and ArrowDown on the trigger open the menu and never switch the tenant while the menu is closed. ArrowUp and ArrowDown move between items, Home and End move to the first and last item, Enter selects the focused item, and Escape closes the menu and returns focus to the trigger. Choosing the current tenant just closes the menu. In the search input, ArrowDown and ArrowUp move into the list. Variant single: when only one tenant exists, render a static non-interactive block of the same height, without chevron or menu. Variant none: when tenancy is not enabled, do not render the component.",
   "primitive": "Box",
   "control": true,
   "interactive": true,
@@ -182,12 +182,6 @@
         "display": "inline-flex",
         "align": "center",
         "justify": "center",
-        "width": {
-          "$token": "density.iconSizeLarge"
-        },
-        "height": {
-          "$token": "density.iconSizeLarge"
-        },
         "radius": {
           "$token": "radius.default"
         },
@@ -203,8 +197,22 @@
         "overflow": "hidden"
       },
       "density": {
-        "comfortable": {},
-        "compact": {}
+        "comfortable": {
+          "width": {
+            "$token": "size.avatar-sm"
+          },
+          "height": {
+            "$token": "size.avatar-sm"
+          }
+        },
+        "compact": {
+          "width": {
+            "$token": "density.iconSize"
+          },
+          "height": {
+            "$token": "density.iconSize"
+          }
+        }
       }
     },
     "name": {

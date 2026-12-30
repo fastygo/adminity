@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Switch",
-  "description": "Switch. Track 40x24 comfortable, 32x16 compact; thumb inset 4px on every side (thumb 16px / 8px). selected is the on state. The hit area around the track is at least 48px on touch. No-JS (html/template): a native checkbox styled as a switch; it submits with the form.",
+  "description": "Switch with a 4px thumb inset; selected is on.",
   "primitive": "Switch",
   "control": true,
   "parts": {
@@ -11,7 +11,10 @@
         "display": "inline-flex",
         "align": "center",
         "gap": 8,
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -21,6 +24,13 @@
         "disabled": {
           "opacity": "disabled",
           "cursor": "not-allowed"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
         }
       }
     },
@@ -38,12 +48,20 @@
       },
       "density": {
         "comfortable": {
-          "width": 40,
-          "height": 24
+          "width": {
+            "$token": "density.switchWidth"
+          },
+          "height": {
+            "$token": "density.switchHeight"
+          }
         },
         "compact": {
-          "width": 32,
-          "height": 16
+          "width": {
+            "$token": "density.switchWidth"
+          },
+          "height": {
+            "$token": "density.switchHeight"
+          }
         }
       },
       "states": {
@@ -89,12 +107,20 @@
       },
       "density": {
         "comfortable": {
-          "width": 16,
-          "height": 16
+          "width": {
+            "$token": "density.switchThumbSize"
+          },
+          "height": {
+            "$token": "density.switchThumbSize"
+          }
         },
         "compact": {
-          "width": 8,
-          "height": 8
+          "width": {
+            "$token": "density.switchThumbSize"
+          },
+          "height": {
+            "$token": "density.switchThumbSize"
+          }
         }
       },
       "states": {
@@ -115,6 +141,13 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }

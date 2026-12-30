@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Card",
-  "description": "Card. Padding 16 on mobile and density.cardPadding from md (24 comfortable, 16 compact). Radius is radius.default: 8px in Sky and Minimal, 4px in Grafite. Gap between cards is density.sectionGap on desktop and 16 on mobile.",
+  "description": "Card surface; padding is 16px on mobile and density.cardPadding from md. Card gap is density.cardGap on desktop and 16px on mobile.",
   "primitive": "Box",
   "control": false,
   "parts": {

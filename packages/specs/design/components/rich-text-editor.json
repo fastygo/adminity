@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "RichTextEditor",
-  "description": "Rich text editor for Entity v3 text fields with format markdown (for example pages.bodyMd and posts.bodyMd), which store Markdown with optional YAML frontmatter. Reference: ui8kit/editory (EditorY), a ProseMirror block editor with a Markdown codec. Model: block nodes paragraph, heading (H2, H3), bullet and ordered lists, blockquote, code block, horizontal rule (divider) and the figureImage block (src, alt, title, caption, credit, layout box | container | full); inline marks bold, italic, strike, inline code and link. Parts follow the EditorY shell: toolbar (sticky; Add Block button, block-type select for the current block, bold/italic/strike and Link with aria-pressed, undo/redo disabled when unavailable, Block tools toggle, Edit image when a figure is selected, Outline toggle, Metadata); bubble-toolbar shown over a non-empty text selection (bold, italic, link); command-menu opened by typing / on a new line or by Add Block (search input only when opened from the button, command items in 1 column, 3 from sm, keyboard highlight as selected, empty and hint text); block-tools (drag handle, Move up, Move down, Duplicate, Delete block) with drop-indicator on the target block; outline (heading list with level labels, empty text); unsupported-banner (role=status) when the Markdown uses tables, footnotes, raw HTML or task lists, with an Open Markdown action; content (the ProseMirror surface) with block, placeholder, figure and its caption and credit, blockquote, code-block, divider and link; source (Markdown textarea); dialog used for link (URL, text, Remove link, invalid URL error), image (URL, alt, title, caption, credit, layout) and metadata (description, slug, canonical, social title and image, with link-preview). States: selected is aria-pressed on toolbar buttons and the highlighted command or outline item; disabled covers readonly and unsupported Markdown; error is the invalid field border. EditorY sizes are mapped to the Adminity grid and densities: toolbar buttons are 32px small controls, content padding is 32x24 mobile and 40/64x56 from md, compact reduces it to 24x16. No-JS (html/template): the source part is shown as a plain textarea holding the Markdown, the toolbar, menus and dialogs are hidden, and a Write / Preview tab pair made of links (?preview=1) shows the server-rendered, sanitized preview. EditorY itself offers the same Markdown textarea as its Markdown mode.",
+  "description": "EditorY (ui8kit/editory) Markdown editor for Entity v3 markdown fields, with toolbar, selection toolbar, slash command menu, block tools, outline, image figures and link, image and metadata dialogs. Variants: visual, markdown and reading.",
   "primitive": "Textarea",
   "control": true,
   "parts": {
@@ -89,7 +89,7 @@
       "base": {
         "display": "flex",
         "align": "center",
-        "gap": 8
+        "gap": 4
       },
       "density": {
         "comfortable": {},
@@ -125,6 +125,9 @@
         "cursor": "pointer",
         "borderColor": {
           "$token": "color.border"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "density": {
@@ -166,6 +169,17 @@
           },
           "foreground": {
             "$token": "color.secondary-foreground"
+          }
+        }
+      },
+      "icon": {
+        "name": "add",
+        "position": "start"
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
           }
         }
       }
@@ -195,7 +209,10 @@
         "typography": {
           "$token": "typography.label"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -212,6 +229,13 @@
         "disabled": {
           "opacity": "disabled",
           "cursor": "not-allowed"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
         }
       }
     },
@@ -241,7 +265,10 @@
         "typography": {
           "$token": "typography.label"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -284,6 +311,13 @@
             "$token": "color.secondary-foreground"
           }
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
+        }
       }
     },
     "toolbar-icon": {
@@ -304,7 +338,7 @@
       "base": {
         "display": "flex",
         "align": "center",
-        "gap": 8,
+        "gap": 4,
         "position": "fixed",
         "padding": 4,
         "radius": {
@@ -406,7 +440,7 @@
       "base": {
         "display": "grid",
         "columns": 1,
-        "gap": 8
+        "gap": 4
       },
       "responsive": {
         "sm": {
@@ -445,7 +479,10 @@
           "$token": "typography.label"
         },
         "cursor": "pointer",
-        "width": "full"
+        "width": "full",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -479,6 +516,13 @@
         "disabled": {
           "opacity": "disabled",
           "cursor": "not-allowed"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
         }
       }
     },
@@ -515,7 +559,7 @@
         "display": "flex",
         "align": "center",
         "wrap": true,
-        "gap": 8,
+        "gap": 4,
         "position": "sticky",
         "padding": {
           "block": 8,
@@ -559,7 +603,10 @@
         "typography": {
           "$token": "typography.label"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -602,6 +649,13 @@
             "$token": "color.secondary-foreground"
           }
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
+        }
       }
     },
     "block-delete-button": {
@@ -630,7 +684,10 @@
         "typography": {
           "$token": "typography.label"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -656,13 +713,27 @@
           "opacity": "disabled",
           "cursor": "not-allowed"
         }
+      },
+      "icon": {
+        "name": "delete",
+        "position": "start"
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
+        }
       }
     },
     "drop-indicator": {
       "base": {
-        "borderWidth": 1,
-        "borderColor": {
-          "$token": "color.primary"
+        "indicator": {
+          "thickness": 2,
+          "position": "top",
+          "color": {
+            "$token": "color.primary"
+          }
         }
       },
       "density": {
@@ -970,11 +1041,15 @@
           "block": 8,
           "inlineStart": 24
         },
-        "borderColor": {
-          "$token": "color.primary"
-        },
         "foreground": {
           "$token": "color.muted-foreground"
+        },
+        "indicator": {
+          "thickness": 2,
+          "position": "start",
+          "color": {
+            "$token": "color.primary"
+          }
         }
       },
       "density": {
@@ -1077,6 +1152,12 @@
           "borderColor": {
             "$token": "color.destructive"
           }
+        }
+      },
+      "noJs": {
+        "element": "form",
+        "fallback": {
+          "behavior": "textarea"
         }
       }
     },
@@ -1279,5 +1360,13 @@
       }
     },
     "document": {}
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "serverParam": "preview",
+    "fallback": {
+      "behavior": "textarea"
+    }
   }
 }

@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Radio",
-  "description": "Radio: 16px visual control inside a label hit area of at least 32px (48px on touch). selected is the checked state. No-JS (html/template): native radio inputs in a fieldset; they submit with the form.",
+  "description": "Radio button inside a clickable label; selected is checked.",
   "primitive": "Radio",
   "control": true,
   "parts": {
@@ -14,6 +14,9 @@
         "cursor": "pointer",
         "minHeight": {
           "$token": "density.smallControlHeight"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "density": {
@@ -24,6 +27,13 @@
         "disabled": {
           "opacity": "disabled",
           "cursor": "not-allowed"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
         }
       }
     },
@@ -99,6 +109,13 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }

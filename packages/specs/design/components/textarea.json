@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Textarea",
-  "description": "Multiline text. Minimum height 96px; JSON fields use typography.mono.",
+  "description": "Multiline text input; JSON fields use the mono variant.",
   "primitive": "Textarea",
   "control": true,
   "parts": {
@@ -35,12 +35,18 @@
         "cursor": "text",
         "minHeight": {
           "$token": "size.textarea-min-height"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "responsive": {
         "lg": {
           "typography": {
             "$token": "typography.label"
+          },
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
           }
         }
       },
@@ -90,6 +96,13 @@
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "textarea"
     }
   }
 }

@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "TopBar",
-  "description": "Top bar: 56px comfortable / 48px compact (density.topbarHeight), the current on-grid values. The menu button is shown only below lg (1024px), where navigation is a Sheet. The notification badge sits on the bell action. No-JS (html/template): the menu button is a link that opens the navigation Sheet through ?menu=open; search is a link to the search page; notifications open a details/summary menu.",
+  "description": "Top bar; the menu button opens the navigation Sheet below 1024px.",
   "primitive": "Box",
   "control": false,
   "parts": {
@@ -25,8 +25,12 @@
         "foreground": {
           "$token": "color.foreground"
         },
-        "borderColor": {
-          "$token": "color.border"
+        "indicator": {
+          "thickness": 1,
+          "position": "bottom",
+          "color": {
+            "$token": "color.border"
+          }
         }
       },
       "responsive": {
@@ -54,11 +58,17 @@
         "justify": "center",
         "radius": {
           "$token": "radius.default"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "responsive": {
         "lg": {
-          "display": "none"
+          "display": "none",
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
         }
       },
       "density": {
@@ -78,6 +88,17 @@
           "focusWidth": 2,
           "focusOffset": 2
         }
+      },
+      "noJs": {
+        "element": "link",
+        "serverParam": "menu",
+        "fallback": {
+          "behavior": "navigate"
+        }
+      },
+      "icon": {
+        "name": "list",
+        "position": "start"
       }
     },
     "title": {
@@ -102,6 +123,14 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "link",
+    "serverParam": "menu",
+    "fallback": {
+      "behavior": "navigate"
     }
   }
 }

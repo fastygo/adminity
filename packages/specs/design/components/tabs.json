@@ -2,16 +2,23 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Tabs",
-  "description": "Tabs: tab height equals the control height, 40 comfortable / 32 compact. The selected tab is marked by a 2px underline in color.primary and body-strong text; the schema has no property for underline thickness, so the underline is recorded here and the selected state sets the border color. The list scrolls horizontally on mobile. The bottom rule of the tab list is a 1px border in color.border. No-JS (html/template): tabs are plain links that set a query parameter (for example ?tab=history) or a route; the server renders the selected tab with aria-current and the matching panel. Form tabs submit the form or keep values in hidden inputs.",
+  "description": "Tabs that scroll horizontally on mobile; the selected tab has a 2px underline.",
   "primitive": "Box",
   "control": true,
   "parts": {
     "root": {
       "base": {
         "display": "flex",
-        "gap": 8,
+        "gap": 4,
         "overflow": "auto",
-        "borderWidth": 0
+        "borderWidth": 0,
+        "indicator": {
+          "thickness": 1,
+          "position": "bottom",
+          "color": {
+            "$token": "color.border"
+          }
+        }
       },
       "density": {
         "comfortable": {},
@@ -21,7 +28,7 @@
     "list": {
       "base": {
         "display": "flex",
-        "gap": 8,
+        "gap": 4,
         "borderWidth": 0
       },
       "density": {
@@ -34,9 +41,6 @@
         "display": "inline-flex",
         "align": "center",
         "gap": 8,
-        "height": {
-          "$token": "density.controlHeight"
-        },
         "padding": {
           "block": 4,
           "inline": 12
@@ -52,11 +56,22 @@
         "typography": {
           "$token": "typography.label"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
-        "comfortable": {},
-        "compact": {}
+        "comfortable": {
+          "height": {
+            "$token": "density.tabHeight"
+          }
+        },
+        "compact": {
+          "height": {
+            "$token": "density.tabHeight"
+          }
+        }
       },
       "states": {
         "default": {},
@@ -84,11 +99,15 @@
           "foreground": {
             "$token": "color.foreground"
           },
-          "borderColor": {
-            "$token": "color.primary"
-          },
           "typography": {
             "$token": "typography.body-strong"
+          },
+          "indicator": {
+            "thickness": 2,
+            "position": "bottom",
+            "color": {
+              "$token": "color.primary"
+            }
           }
         },
         "disabled": {
@@ -100,6 +119,13 @@
             "$token": "color.destructive"
           }
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       }
     },
     "count": {
@@ -107,7 +133,7 @@
         "display": "inline-flex",
         "align": "center",
         "height": {
-          "$token": "size.badge-height"
+          "$token": "density.badgeHeight"
         },
         "padding": {
           "block": 0,
@@ -130,6 +156,14 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "link",
+    "serverParam": "tab",
+    "fallback": {
+      "behavior": "navigate"
     }
   }
 }

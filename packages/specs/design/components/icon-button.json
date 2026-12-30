@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "IconButton",
-  "description": "Square icon-only button (menu, notifications, row actions). Size sm is the small internal control used by sort and clear buttons: 32x32 in both densities. On mobile the hit area extends to 48.",
+  "description": "Square icon-only button; the sm size is for sort, clear and other internal controls.",
   "primitive": "Button",
   "control": true,
   "parts": {
@@ -31,6 +31,9 @@
         },
         "width": {
           "$token": "density.controlHeight"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "density": {
@@ -75,6 +78,13 @@
           },
           "foreground": {
             "$token": "color.accent-foreground"
+          }
+        }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
           }
         }
       }
@@ -145,6 +155,13 @@
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }

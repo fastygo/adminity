@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "DateInput",
-  "description": "Date, datetime-local and time inputs. Same height as other controls: density.controlHeight (40/32) in both densities, with no extra vertical padding. No-JS (html/template): native input type=date or datetime-local, which the browser renders and validates without script.",
+  "description": "Date, datetime-local and time input with the standard control height.",
   "primitive": "Input",
   "control": true,
   "parts": {
@@ -34,12 +34,18 @@
         "typography": {
           "$token": "typography.mobile.input"
         },
-        "cursor": "text"
+        "cursor": "text",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "responsive": {
         "lg": {
           "typography": {
             "$token": "typography.label"
+          },
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
           }
         }
       },
@@ -76,6 +82,10 @@
         "loading": {
           "opacity": "muted"
         }
+      },
+      "icon": {
+        "name": "calendar",
+        "position": "end"
       }
     },
     "placeholder": {
@@ -88,6 +98,13 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }

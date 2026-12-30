@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Select",
-  "description": "Native select styled like Input, with a 16px chevron at the inline end. No-JS (html/template): a native select element; it is also the no-JS fallback for Combobox.",
+  "description": "Native select styled like an input.",
   "primitive": "Select",
   "control": true,
   "parts": {
@@ -35,12 +35,18 @@
         },
         "cursor": "pointer",
         "justify": "between",
-        "gap": 8
+        "gap": 8,
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "responsive": {
         "lg": {
           "typography": {
             "$token": "typography.label"
+          },
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
           }
         }
       },
@@ -94,7 +100,18 @@
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "icon": {
+        "name": "chevron-down",
+        "position": "end"
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "select",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }

@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Pagination",
-  "description": "Cursor pagination: First, Previous, Next buttons at control height, a range summary and an optional page-size select. No-JS (html/template): First, Previous and Next are plain links carrying the cursor (?cursor=...&limit=...); unavailable directions render as disabled text, not links. The page-size select sits in a GET form with a submit button.",
+  "description": "Cursor pagination with First, Previous and Next, a range summary and an optional page-size select.",
   "primitive": "Box",
   "control": true,
   "parts": {
@@ -47,7 +47,10 @@
         "typography": {
           "$token": "typography.label"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -76,6 +79,13 @@
         "loading": {
           "opacity": "muted"
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       }
     },
     "summary": {
@@ -100,12 +110,40 @@
         },
         "radius": {
           "$token": "radius.default"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "noJs": {
+        "element": "select",
+        "serverParam": "limit",
+        "fallback": {
+          "behavior": "submit"
+        }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "link",
+    "serverParam": [
+      "cursor",
+      "limit"
+    ],
+    "fallback": {
+      "behavior": "navigate"
     }
   }
 }

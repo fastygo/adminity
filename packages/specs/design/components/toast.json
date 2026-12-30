@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Toast",
-  "description": "Toast. Mobile: full width minus 16px insets. Desktop: bottom inline-end, 384px wide. At most three visible. No-JS (html/template): messages are passed through a flash cookie or redirect query and rendered by the server as an inline banner in the toast position with role=status (or role=alert for errors); it stays until the next navigation and has a dismiss link.",
+  "description": "Notification toast; at most three are visible.",
   "primitive": "Box",
   "control": true,
   "parts": {
@@ -71,6 +71,10 @@
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "icon": {
+        "name": "info",
+        "position": "start"
       }
     },
     "title": {
@@ -121,6 +125,10 @@
         "base": {
           "foreground": {
             "$token": "color.success"
+          },
+          "icon": {
+            "name": "success",
+            "position": "start"
           }
         }
       },
@@ -137,6 +145,10 @@
         "base": {
           "foreground": {
             "$token": "color.warning"
+          },
+          "icon": {
+            "name": "warning",
+            "position": "start"
           }
         }
       },
@@ -153,6 +165,10 @@
         "base": {
           "foreground": {
             "$token": "color.destructive"
+          },
+          "icon": {
+            "name": "error",
+            "position": "start"
           }
         }
       },
@@ -163,6 +179,13 @@
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "server-render"
     }
   }
 }

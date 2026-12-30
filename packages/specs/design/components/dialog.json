@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Dialog",
-  "description": "Modal dialog, max width 560px, 16px viewport inset. Padding 16 on mobile, 24 from md. On small screens dialogs with long content become a bottom Sheet. No-JS (html/template): a native dialog element rendered open by the server when the URL carries the dialog parameter (for example ?confirm=delete&id=...); Cancel is a link back without the parameter, and confirm is a form submit. Focus trapping is not available without JS, so the dialog content comes first in focus order.",
+  "description": "Modal dialog; becomes a bottom Sheet on small screens when content needs the space. Without JavaScript the dialog content comes first in focus order.",
   "primitive": "Dialog",
   "control": false,
   "parts": {
@@ -116,6 +116,17 @@
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "dialog",
+    "serverParam": [
+      "confirm",
+      "id"
+    ],
+    "fallback": {
+      "behavior": "server-render"
     }
   }
 }

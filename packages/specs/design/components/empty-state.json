@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "EmptyState",
-  "description": "Empty state: centered, 24px block padding on mobile and 48px from md. Icon uses density.iconSizeLarge.",
+  "description": "Centered empty state for no data, filtered results and forbidden access.",
   "primitive": "Box",
   "control": false,
   "parts": {
@@ -50,6 +50,10 @@
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "icon": {
+        "name": "inbox",
+        "position": "start"
       }
     },
     "title": {
@@ -96,12 +100,25 @@
   },
   "variants": {
     "default": {},
-    "filtered": {},
+    "filtered": {
+      "icon": {
+        "base": {
+          "icon": {
+            "name": "search",
+            "position": "start"
+          }
+        }
+      }
+    },
     "forbidden": {
       "icon": {
         "base": {
           "foreground": {
             "$token": "color.warning"
+          },
+          "icon": {
+            "name": "lock",
+            "position": "start"
           }
         }
       }

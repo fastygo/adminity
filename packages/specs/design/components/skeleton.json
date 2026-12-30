@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Skeleton",
-  "description": "Skeleton placeholder matching the final content size. Decorative pieces are hidden from assistive technology.",
+  "description": "Decorative placeholder matching the final content size.",
   "primitive": "Box",
   "control": false,
   "parts": {

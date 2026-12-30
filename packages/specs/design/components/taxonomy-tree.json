@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "TaxonomyTree",
-  "description": "Taxonomy tree for hierarchical Entity v3 collections. Entity v3 has no dedicated taxonomy or tree type: a hierarchy is a self-referencing belongsTo named parent (foreignKey parentId, nullable, usually onDelete setNull), as in categories, pages, menuItems and productCategories of the starter CMS model, and fastygo/cms navigation uses the same parentId plus an integer order. Siblings are ordered by an integer field (position, default 0, or order in fastygo/cms); terms also carry a unique string slug. Tags are flat (name and slug only). Entity v3 does not guarantee acyclicity, so the server must reject a move that makes a term its own ancestor. Move actions map to these fields: Move up and Move down swap or renumber position among siblings with the same parent; Indent sets parent to the previous sibling; Outdent sets parent to the grandparent and places the term after its former parent. Parts: tree-item (control height, 4x8 inner padding), expand-toggle and drag-handle (32px small controls), label, count, children (each nesting level indents by 24px on the 8 grid), drop-indicator (1px line in color.primary) and move-actions. selected is the current term. No-JS (html/template): each branch is a details/summary element, so expand and collapse work natively and the open state can be kept in the URL; drag and drop is replaced by move-actions, small forms with Move up, Move down, Indent and Outdent submit buttons that post the new parent and position to the server and redirect back.",
+  "description": "Tree for hierarchical Entity v3 collections. Nesting uses the self-referencing belongsTo parent (parentId); siblings are ordered by the integer position (order in fastygo/cms). Move up and Move down update position; Indent and Outdent update parent. The server rejects moves that create cycles. Each level indents by 24px.",
   "primitive": "Box",
   "control": true,
   "parts": {
@@ -52,7 +52,10 @@
         "typography": {
           "$token": "typography.body"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -93,6 +96,13 @@
         "loading": {
           "opacity": "muted"
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       }
     },
     "expand-toggle": {
@@ -112,7 +122,10 @@
         "foreground": {
           "$token": "color.muted-foreground"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -137,6 +150,23 @@
         "disabled": {
           "opacity": "disabled",
           "cursor": "not-allowed"
+        },
+        "selected": {
+          "icon": {
+            "name": "chevron-down",
+            "position": "start"
+          }
+        }
+      },
+      "icon": {
+        "name": "chevron-right",
+        "position": "start"
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
         }
       }
     },
@@ -154,7 +184,10 @@
         "foreground": {
           "$token": "color.muted-foreground"
         },
-        "cursor": "pointer"
+        "cursor": "pointer",
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
+        }
       },
       "density": {
         "comfortable": {},
@@ -184,6 +217,17 @@
         "disabled": {
           "opacity": "disabled",
           "cursor": "not-allowed"
+        }
+      },
+      "icon": {
+        "name": "more",
+        "position": "start"
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
         }
       }
     },
@@ -226,10 +270,12 @@
     },
     "drop-indicator": {
       "base": {
-        "height": 0,
-        "borderWidth": 1,
-        "borderColor": {
-          "$token": "color.primary"
+        "indicator": {
+          "thickness": 1,
+          "position": "top",
+          "color": {
+            "$token": "color.primary"
+          }
         }
       },
       "density": {
@@ -246,7 +292,28 @@
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "noJs": {
+        "element": "form",
+        "serverParam": [
+          "parent",
+          "position"
+        ],
+        "fallback": {
+          "behavior": "submit"
+        }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "details",
+    "serverParam": [
+      "parent",
+      "position"
+    ],
+    "fallback": {
+      "behavior": "submit"
     }
   }
 }

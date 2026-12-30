@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "FormField",
-  "description": "Form field: label, control, optional hint and error, gap 8 between label and control; fields are spaced by density.fieldGap (16). Hint and error use 12/16 small text instead of the current 13px.",
+  "description": "Form field with label, control, optional hint and error.",
   "primitive": "Form",
   "control": false,
   "parts": {
@@ -87,6 +87,10 @@
       "density": {
         "comfortable": {},
         "compact": {}
+      },
+      "icon": {
+        "name": "error",
+        "position": "start"
       }
     },
     "required-marker": {

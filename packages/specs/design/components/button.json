@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Button",
-  "description": "Button. Default look is the outline style: card background with a 1px border. Heights come from density.controlHeight (40/32); on mobile the hit area is at least density.touchTargetHeight (48).",
+  "description": "Button; the default variant is outline.",
   "primitive": "Button",
   "control": true,
   "parts": {
@@ -34,10 +34,17 @@
         },
         "padding": {
           "$token": "density.controlPadding"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "responsive": {
-        "lg": {}
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
+          }
+        }
       },
       "density": {
         "comfortable": {
@@ -248,6 +255,13 @@
           }
         }
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "form",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }

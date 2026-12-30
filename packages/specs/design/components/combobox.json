@@ -2,7 +2,7 @@
   "specVersion": 1,
   "kind": "design-component",
   "name": "Combobox",
-  "description": "Combobox for relations, long enums and tags. Parts: root input, chip (multiple mode), list, option, empty. The list padding of 4px is inner control padding. No-JS (html/template): falls back to a native select (single) or select multiple, filled by the server with the allowed options; belongsTo and manyToMany values submit as normal form fields. Long lists rely on the browser's native option search.",
+  "description": "Combobox for relations, long enums and tags; chips are used in multiple mode.",
   "primitive": "Input",
   "control": true,
   "parts": {
@@ -33,15 +33,21 @@
         },
         "cursor": "pointer",
         "wrap": true,
-        "gap": 8,
+        "gap": 4,
         "minHeight": {
           "$token": "density.controlHeight"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "responsive": {
         "lg": {
           "typography": {
             "$token": "typography.label"
+          },
+          "touchTargetHeight": {
+            "$token": "density.controlHeight"
           }
         }
       },
@@ -84,9 +90,9 @@
       "base": {
         "display": "inline-flex",
         "align": "center",
-        "gap": 8,
+        "gap": 4,
         "height": {
-          "$token": "size.badge-height"
+          "$token": "density.badgeHeight"
         },
         "padding": {
           "block": 0,
@@ -118,6 +124,10 @@
             "$token": "color.accent-foreground"
           }
         }
+      },
+      "icon": {
+        "name": "close",
+        "position": "end"
       }
     },
     "list": {
@@ -170,6 +180,9 @@
         "cursor": "pointer",
         "typography": {
           "$token": "typography.body"
+        },
+        "touchTargetHeight": {
+          "$token": "density.touchTargetHeight"
         }
       },
       "density": {
@@ -204,6 +217,13 @@
           "opacity": "disabled",
           "cursor": "not-allowed"
         }
+      },
+      "responsive": {
+        "lg": {
+          "touchTargetHeight": {
+            "$token": "density.smallControlHeight"
+          }
+        }
       }
     },
     "empty": {
@@ -220,6 +240,13 @@
         "comfortable": {},
         "compact": {}
       }
+    }
+  },
+  "interactive": true,
+  "noJs": {
+    "element": "select",
+    "fallback": {
+      "behavior": "native"
     }
   }
 }
