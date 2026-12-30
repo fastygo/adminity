@@ -73,8 +73,8 @@ func TestCRMWorkflowRESTAndMCP(t *testing.T) {
 	}
 	// Tenant isolation: the default tenant cannot run CRM actions on the other tenant's dataset.
 	w, _ = c.do(http.MethodPost, "/admin/api/modules/crm/sales_eu/stale-scan", []byte(`{}`))
-	if w.Code != http.StatusForbidden {
-		t.Fatalf("other tenant dataset: %d %s, want 403", w.Code, w.Body)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("other tenant dataset: %d %s, want 404", w.Code, w.Body)
 	}
 
 	w, _ = mcpCall(t, h, nil, `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`)

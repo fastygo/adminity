@@ -1,0 +1,125 @@
+{
+  "$schema": "https://github.com/fastygo/core/packages/specs/schema/module-manifest.schema.json",
+  "manifestVersion": 1,
+  "name": "crm",
+  "version": "0.1.0",
+  "entities": [
+    {
+      "dataset": "sales",
+      "schema": "design/modules/crm/entity.json"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "stage-transition",
+      "action": "crm.stage.transition",
+      "collection": "deals",
+      "states": [
+        "new",
+        "qualified",
+        "proposal",
+        "won",
+        "lost"
+      ],
+      "transitions": [
+        {
+          "from": "new",
+          "to": [
+            "qualified",
+            "lost"
+          ]
+        },
+        {
+          "from": "qualified",
+          "to": [
+            "proposal",
+            "lost"
+          ]
+        },
+        {
+          "from": "proposal",
+          "to": [
+            "won",
+            "lost",
+            "qualified"
+          ]
+        },
+        {
+          "from": "lost",
+          "to": [
+            "new"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "intake-promote",
+      "action": "crm.intake.promote",
+      "collection": "intake"
+    },
+    {
+      "name": "stale-scan",
+      "action": "crm.stale.scan",
+      "collection": "deals"
+    },
+    {
+      "name": "timeline",
+      "action": "crm.timeline.list",
+      "collection": "deals"
+    }
+  ],
+  "screens": [],
+  "fieldPolicies": [
+    {
+      "collection": "deals",
+      "fields": [
+        "stage",
+        "status",
+        "pipeline"
+      ]
+    },
+    {
+      "collection": "audit_log"
+    }
+  ],
+  "fieldPresentations": [
+    {
+      "collection": "deals",
+      "fields": {
+        "pipeline": {
+          "display": "badge",
+          "filterable": true
+        },
+        "stage": {
+          "display": "badge",
+          "filterable": true
+        }
+      },
+      "filterOrder": [
+        "pipeline",
+        "stage",
+        "contactId",
+        "status",
+        "lastActivityAt"
+      ]
+    }
+  ],
+  "mcpTools": [
+    {
+      "name": "crm.intake.promote",
+      "action": "crm.intake.promote"
+    },
+    {
+      "name": "crm.stage.transition",
+      "action": "crm.stage.transition"
+    },
+    {
+      "name": "crm.stale.scan",
+      "action": "crm.stale.scan"
+    },
+    {
+      "name": "crm.timeline.list",
+      "action": "crm.timeline.list"
+    }
+  ]
+}

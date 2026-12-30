@@ -48,3 +48,23 @@ In addition, an authorization audit highlighted four overlapping boundaries:
 - Existing single-tenant SQLite databases upgrade automatically to `"default"` on startup with zero data loss.
 - No changes are required in `fastygo/server` or `fastygo/crm`.
 - In development demo mode (`ADMINITY_DEMO=1`), two tenants (`Acme HQ` -> `sales` and `Acme Europe` -> `sales_eu`) are seeded so desktop and mobile switching can be verified out of the box.
+
+## Interim tenant isolation for module actions (temporary)
+
+Until fastygo/server enforces tenant isolation in the store, core checks tenant membership
+before every module action, for both REST (`Panel.ExecuteModuleAction`) and MCP module tools.
+The check and the action run in one store transaction: `CoreService.Atomic` opens the transaction,
+and nested `Atomic` calls made by the module join it, so there is no window between the check and the write.
+
+- A dataset outside the active tenant, or a record whose tenant column belongs to another tenant,
+  returns 404 (`not found`), the same answer as a missing record. It does not return 403.
+- The tenant column is removed from patch input, so a patch cannot move a record to another tenant.
+- Results of dataset-wide module actions (for example stale scans) drop records of other tenants.
+- List `total`, tab counts and pagination cursors are computed after the tenant filter is pushed
+  into the store query, so they do not count other tenants' records. MCP `records.list` returns no
+  total or cursor. No known total or cursor leak remains in the post-filtered paths.
+
+This is temporary. RustBot's proposal for store-level isolation in fastygo/server is pending the
+owner's approval: `Principal.TenantID`, `tenant_id = ?` in sqlstore/postgres for get, list, patch,
+action and intake, a storetest contract case, `ListQuery{Filters []Eq, Cursor, Limit}`, and
+`mcp.WithTools(ToolProvider)`. When that lands, the core check can be removed.

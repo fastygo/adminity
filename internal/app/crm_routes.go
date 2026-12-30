@@ -53,7 +53,7 @@ func (rt *Runtime) handleCRMAction(w http.ResponseWriter, r *http.Request, s pan
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": map[string]string{"code": "bad_request", "message": "Body must be JSON."}})
 		return
 	}
-	out, err := rt.Svc.ExecuteAction(ctx, rt.Panel.Principal(ctx, s), ds, action, body)
+	out, err := rt.Panel.ExecuteModuleAction(ctx, s, ds, action, body)
 	if err != nil {
 		status, code := http.StatusInternalServerError, "internal"
 		switch {
