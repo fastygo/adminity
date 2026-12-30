@@ -1,0 +1,16 @@
+{
+  "cms.pages.title": "Страницы",
+  "cms.pages.subtitle": "Публикация, редактирование и предпросмотр страниц сайта.",
+  "cms.pages.new": "Новая страница",
+  "cms.pages.back": "Назад",
+  "cms.pages.edit": "Изменить",
+  "cms.pages.col.title": "Заголовок",
+  "cms.pages.col.slug": "Слаг",
+  "cms.pages.col.locale": "Локаль",
+  "cms.pages.col.status": "Статус",
+  "cms.pages.col.body": "Содержимое",
+  "cms.pages.publish": "Опубликовать",
+  "cms.pages.unpublish": "Снять с публикации",
+  "cms.page.title": "Страница",
+  "cms.page.details": "Контент и публикация"
+}

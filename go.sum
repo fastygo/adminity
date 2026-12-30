@@ -13,8 +13,8 @@ github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/fastygo/cms v0.0.0-20261230162113-24b08fb224a2 h1:2qTBF46EcC8ESs4kh3sz9J13l8Tv3ieUxgxf//lJsWU=
 github.com/fastygo/cms v0.0.0-20261230162113-24b08fb224a2/go.mod h1:/Hi9/fYaLxsdCoNEhkMG6AqTnb0gOCiTH8UGhKea7hw=
-github.com/fastygo/core v0.0.0-20261230164206-bd9789b6483d h1:wctiumo9yn8T7l656hcEJt1Anq0plUgVB3xVoefv9n4=
-github.com/fastygo/core v0.0.0-20261230164206-bd9789b6483d/go.mod h1:irBBm8CkqBYSIbDg3KuY8gAqI2l4K9KIHG9wUMeDKQc=
+github.com/fastygo/core v0.0.0-20261230164432-8557675fcec2 h1:8cIc8synxZnA3npqcfb08cI5Nnf3tXqS0NdHourse/Q=
+github.com/fastygo/core v0.0.0-20261230164432-8557675fcec2/go.mod h1:irBBm8CkqBYSIbDg3KuY8gAqI2l4K9KIHG9wUMeDKQc=
 github.com/fastygo/crm v0.0.0-20261230142708-a7e3dffaee3d h1:4dNXX3EeKe581HmujEy6mzDwba4tw/aaoDNxqGtzxr8=
 github.com/fastygo/crm v0.0.0-20261230142708-a7e3dffaee3d/go.mod h1:jbNxowVexbOXk2ovC+LsvnM1vYP3lzf8Z1Qtplk18pI=
 github.com/fastygo/server v0.0.0-20261229163221-10a6126c991e h1:j8hlxfsF60FyqA8C2eOYI2PZjitb1ICWr2ff0HL++oE=

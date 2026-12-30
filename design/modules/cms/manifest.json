@@ -1,0 +1,56 @@
+{
+  "$schema": "https://github.com/fastygo/core/packages/specs/schema/module-manifest.schema.json",
+  "manifestVersion": 2,
+  "name": "cms",
+  "version": "0.1.0",
+  "entities": [
+    {
+      "dataset": "site",
+      "schema": "design/modules/cms/entity.json"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "publish",
+      "action": "cms.publish",
+      "collection": "pages",
+      "states": [
+        "draft",
+        "published"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": [
+            "published"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unpublish",
+      "action": "cms.unpublish",
+      "collection": "pages",
+      "states": [
+        "draft",
+        "published"
+      ],
+      "transitions": [
+        {
+          "from": "published",
+          "to": [
+            "draft"
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    "design/modules/cms/pages-list.json",
+    "design/modules/cms/page-detail.json"
+  ],
+  "i18n": {
+    "en": "design/modules/cms/i18n/en.json",
+    "ru": "design/modules/cms/i18n/ru.json"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "cms-pages-list",
+  "route": "/r/site/pages",
+  "title": {
+    "t": "cms.pages.title"
+  },
+  "description": "CMS pages list screen with publishing workflow and EditorY markdown content.",
+  "data": {
+    "pages": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": "site",
+        "collection": "pages",
+        "q": {
+          "$": "filters.q"
+        },
+        "sort": {
+          "$": "filters.sort"
+        },
+        "cursor": {
+          "$": "filters.cursor"
+        },
+        "limit": 24,
+        "filter.status": {
+          "$": "filters.status"
+        },
+        "filter.locale": {
+          "$": "filters.locale"
+        }
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/site/pages/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "editRecord": {
+      "type": "navigate",
+      "route": "/r/site/pages/:id/edit",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "createRecord": {
+      "type": "navigate",
+      "route": "/r/site/pages/new"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Text",
+            "as": "h1",
+            "text": {
+              "t": "cms.pages.title"
+            }
+          },
+          {
+            "use": "Button",
+            "variant": "primary",
+            "text": {
+              "t": "cms.pages.new"
+            },
+            "on": {
+              "click": "createRecord"
+            }
+          }
+        ]
+      },
+      {
+        "use": "Table",
+        "slots": {
+          "header": [
+            {
+              "use": "Box",
+              "as": "thead",
+              "children": [
+                {
+                  "use": "Box",
+                  "as": "tr",
+                  "children": [
+                    {
+                      "use": "Text",
+                      "as": "th",
+                      "text": {
+                        "t": "cms.pages.col.title"
+                      }
+                    },
+                    {
+                      "use": "Text",
+                      "as": "th",
+                      "text": {
+                        "t": "cms.pages.col.slug"
+                      }
+                    },
+                    {
+                      "use": "Text",
+                      "as": "th",
+                      "text": {
+                        "t": "cms.pages.col.locale"
+                      }
+                    },
+                    {
+                      "use": "Text",
+                      "as": "th",
+                      "text": {
+                        "t": "cms.pages.col.status"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "body": [
+            {
+              "use": "Box",
+              "as": "tbody",
+              "children": [
+                {
+                  "each": {
+                    "$": "pages.records"
+                  },
+                  "as": "row",
+                  "key": {
+                    "$": "row.id"
+                  },
+                  "do": {
+                    "use": "Box",
+                    "as": "tr",
+                    "children": [
+                      {
+                        "use": "Text",
+                        "as": "td",
+                        "text": {
+                          "$": "row.data.title"
+                        }
+                      },
+                      {
+                        "use": "Text",
+                        "as": "td",
+                        "text": {
+                          "$": "row.data.slug"
+                        }
+                      },
+                      {
+                        "use": "Text",
+                        "as": "td",
+                        "text": {
+                          "$": "row.data.locale"
+                        }
+                      },
+                      {
+                        "use": "Text",
+                        "as": "td",
+                        "text": {
+                          "$": "row.data.status"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
