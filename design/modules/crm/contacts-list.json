@@ -1,12 +1,12 @@
 {
-  "specVersion": 1,
+  "specVersion": 2,
   "kind": "screen",
   "id": "crm-contacts-list",
   "route": "/r/sales/contacts",
   "title": {
     "t": "crm.contacts"
   },
-  "description": "Contacts list with search, filters for each contact field, and row actions. Static string parameters are not supported by screen schema v1; crm.* bindings denote the constant named by their final segment, except crm.dataset, which is the active CRM dataset (sales by default). Each currencyTotals.amount.entries list represents the entries of the API currencyTotals.amount map as currency and amount pairs. Filter parameters map to the API filter.<field> query parameters. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
+  "description": "Migrated to specification version 2: literal parameters, dotted filter parameters (filter.<field>), and node-level format, currencyField, align and fontVariantNumeric. Money amounts are formatted for the locale with the currency from currencyField. Datetime values are shown in the profile timezone. Labels use the CRM module translation keys. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
   "data": {
     "contacts": {
       "operation": "get_api_resources_dataset_collection_records",
@@ -14,9 +14,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.contacts"
-        },
+        "collection": "contacts",
         "q": {
           "$": "filters.q"
         },
@@ -27,16 +25,16 @@
           "$": "filters.cursor"
         },
         "limit": 24,
-        "filterName": {
+        "filter.name": {
           "$": "filters.name"
         },
-        "filterEmail": {
+        "filter.email": {
           "$": "filters.email"
         },
-        "filterPhone": {
+        "filter.phone": {
           "$": "filters.phone"
         },
-        "filterCompany": {
+        "filter.company": {
           "$": "filters.company"
         }
       }
@@ -68,9 +66,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.contacts"
-        },
+        "collection": "contacts",
         "id": {
           "$": "row.id"
         }
@@ -90,9 +86,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.contacts"
-        }
+        "collection": "contacts"
       }
     },
     "exportXlsx": {
@@ -102,9 +96,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.contacts"
-        }
+        "collection": "contacts"
       }
     },
     "importCsv": {
@@ -637,11 +629,7 @@
                                     "text": {
                                       "$": "row.updatedAt"
                                     },
-                                    "props": {
-                                      "format": {
-                                        "$": "crm.format.datetime"
-                                      }
-                                    }
+                                    "format": "datetime"
                                   }
                                 ]
                               },

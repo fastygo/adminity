@@ -60,5 +60,14 @@
   "crm.total": "Total",
   "crm.trash": "Move to trash",
   "crm.view": "View",
-  "crm.workflow": "Workflow"
+  "crm.workflow": "Workflow",
+  "crm.dashboard": "CRM dashboard",
+  "crm.pipelineAmountByCurrency": "Pipeline amount by currency",
+  "crm.dealsByStage": "Deals by stage",
+  "crm.dealsCreatedByDay": "Deals created by day",
+  "crm.recentDeals": "Recent deals",
+  "crm.viewAll": "View all",
+  "crm.widgetEmpty": "No data yet",
+  "crm.widgetError": "Could not load this widget",
+  "crm.retry": "Retry"
 }

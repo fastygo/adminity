@@ -1,0 +1,987 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "crm-dashboard",
+  "route": "/d/crm",
+  "title": {
+    "t": "crm.dashboard"
+  },
+  "description": "CRM dashboard at /d/crm. The deals stat renders KpiTile directly, without a second card. Pipeline amount by currency and deals by stage use the DashboardWidget chart variant; deals created by day uses the trend variant; recent deals uses the table variant. Each widget loads, empties and fails on its own: loading shows a skeleton, an empty result shows a message, and an error shows an alert with retry. Money uses format money with currencyField and tabular numerals; trend bucket keys use format date. The widget grid uses gap density.cardGap (24 comfortable, 16 compact). Screen nodes cannot declare responsive columns, so the one-column layout below 1024px is left to the runtime grid.",
+  "data": {
+    "deals": {
+      "operation": "get_api_dashboards_id_widgets_widget",
+      "params": {
+        "id": "crm",
+        "widget": "deals"
+      }
+    },
+    "amount": {
+      "operation": "get_api_dashboards_id_widgets_widget",
+      "params": {
+        "id": "crm",
+        "widget": "amount"
+      }
+    },
+    "byStage": {
+      "operation": "get_api_dashboards_id_widgets_widget",
+      "params": {
+        "id": "crm",
+        "widget": "by-stage"
+      }
+    },
+    "created": {
+      "operation": "get_api_dashboards_id_widgets_widget",
+      "params": {
+        "id": "crm",
+        "widget": "created"
+      }
+    },
+    "recent": {
+      "operation": "get_api_dashboards_id_widgets_widget",
+      "params": {
+        "id": "crm",
+        "widget": "recent"
+      }
+    }
+  },
+  "actions": {
+    "openDeal": {
+      "type": "navigate",
+      "route": "/r/sales/deals/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "retryDeals": {
+      "type": "event",
+      "event": "reload",
+      "params": {
+        "source": "deals"
+      }
+    },
+    "retryAmount": {
+      "type": "event",
+      "event": "reload",
+      "params": {
+        "source": "amount"
+      }
+    },
+    "retryByStage": {
+      "type": "event",
+      "event": "reload",
+      "params": {
+        "source": "byStage"
+      }
+    },
+    "retryCreated": {
+      "type": "event",
+      "event": "reload",
+      "params": {
+        "source": "created"
+      }
+    },
+    "retryRecent": {
+      "type": "event",
+      "event": "reload",
+      "params": {
+        "source": "recent"
+      }
+    },
+    "openDeals": {
+      "type": "navigate",
+      "route": "/r/sales/deals"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Text",
+        "text": {
+          "t": "crm.dashboard"
+        },
+        "as": "h1"
+      },
+      {
+        "use": "Box",
+        "name": "widgets",
+        "props": {
+          "columns": 2,
+          "gap": 24
+        },
+        "children": [
+          {
+            "use": "KpiTile",
+            "variant": "neutral",
+            "name": "deals",
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.deals"
+                }
+              },
+              {
+                "when": {
+                  "$": "deals.loading"
+                },
+                "then": {
+                  "use": "Skeleton",
+                  "variant": "line",
+                  "aria": {
+                    "attributes": {
+                      "aria-busy": true
+                    }
+                  }
+                }
+              },
+              {
+                "when": {
+                  "not": {
+                    "$": "deals.loading"
+                  }
+                },
+                "then": {
+                  "use": "Text",
+                  "text": {
+                    "$": "deals.result.count"
+                  },
+                  "fontVariantNumeric": "tabular-nums"
+                }
+              }
+            ]
+          },
+          {
+            "use": "DashboardWidget",
+            "variant": "chart",
+            "name": "amount",
+            "flags": {
+              "empty": {
+                "equals": [
+                  {
+                    "$": "amount.result.count"
+                  },
+                  0
+                ]
+              }
+            },
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.pipelineAmountByCurrency"
+                },
+                "as": "h2"
+              },
+              {
+                "when": {
+                  "$": "amount.loading"
+                },
+                "then": {
+                  "use": "Skeleton",
+                  "variant": "block",
+                  "aria": {
+                    "attributes": {
+                      "aria-busy": true
+                    }
+                  }
+                }
+              },
+              {
+                "when": {
+                  "exists": {
+                    "$": "amount.error"
+                  }
+                },
+                "then": {
+                  "use": "Box",
+                  "aria": {
+                    "role": "alert"
+                  },
+                  "children": [
+                    {
+                      "use": "Text",
+                      "text": {
+                        "t": "crm.widgetError"
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.retry"
+                      },
+                      "on": {
+                        "click": "retryAmount"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "amount.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "amount.error"
+                        }
+                      }
+                    },
+                    {
+                      "equals": [
+                        {
+                          "$": "amount.result.count"
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.widgetEmpty"
+                  }
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "amount.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "amount.error"
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "equals": [
+                          {
+                            "$": "amount.result.count"
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Box",
+                  "children": [
+                    {
+                      "use": "Box",
+                      "aria": {
+                        "role": "img",
+                        "attributes": {
+                          "aria-label": {
+                            "t": "crm.pipelineAmountByCurrency"
+                          }
+                        }
+                      },
+                      "children": [
+                        {
+                          "each": {
+                            "$": "amount.result.buckets"
+                          },
+                          "as": "bucket",
+                          "key": {
+                            "$": "bucket.key"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "children": [
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.key"
+                                }
+                              },
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.value"
+                                },
+                                "format": "money",
+                                "currencyField": "bucket.key",
+                                "align": "end",
+                                "fontVariantNumeric": "tabular-nums"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "amount.result.buckets"
+                          },
+                          "as": "bucket",
+                          "key": {
+                            "$": "bucket.key"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "children": [
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.key"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "use": "DashboardWidget",
+            "variant": "chart",
+            "name": "byStage",
+            "flags": {
+              "empty": {
+                "equals": [
+                  {
+                    "$": "byStage.result.count"
+                  },
+                  0
+                ]
+              }
+            },
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.dealsByStage"
+                },
+                "as": "h2"
+              },
+              {
+                "when": {
+                  "$": "byStage.loading"
+                },
+                "then": {
+                  "use": "Skeleton",
+                  "variant": "block",
+                  "aria": {
+                    "attributes": {
+                      "aria-busy": true
+                    }
+                  }
+                }
+              },
+              {
+                "when": {
+                  "exists": {
+                    "$": "byStage.error"
+                  }
+                },
+                "then": {
+                  "use": "Box",
+                  "aria": {
+                    "role": "alert"
+                  },
+                  "children": [
+                    {
+                      "use": "Text",
+                      "text": {
+                        "t": "crm.widgetError"
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.retry"
+                      },
+                      "on": {
+                        "click": "retryByStage"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "byStage.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "byStage.error"
+                        }
+                      }
+                    },
+                    {
+                      "equals": [
+                        {
+                          "$": "byStage.result.count"
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.widgetEmpty"
+                  }
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "byStage.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "byStage.error"
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "equals": [
+                          {
+                            "$": "byStage.result.count"
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Box",
+                  "children": [
+                    {
+                      "use": "Box",
+                      "aria": {
+                        "role": "img",
+                        "attributes": {
+                          "aria-label": {
+                            "t": "crm.dealsByStage"
+                          }
+                        }
+                      },
+                      "children": [
+                        {
+                          "each": {
+                            "$": "byStage.result.buckets"
+                          },
+                          "as": "bucket",
+                          "key": {
+                            "$": "bucket.key"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "children": [
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.key"
+                                }
+                              },
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.count"
+                                },
+                                "align": "end",
+                                "fontVariantNumeric": "tabular-nums"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "byStage.result.buckets"
+                          },
+                          "as": "bucket",
+                          "key": {
+                            "$": "bucket.key"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "children": [
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.key"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "use": "DashboardWidget",
+            "variant": "trend",
+            "name": "created",
+            "flags": {
+              "empty": {
+                "equals": [
+                  {
+                    "$": "created.result.count"
+                  },
+                  0
+                ]
+              }
+            },
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.dealsCreatedByDay"
+                },
+                "as": "h2"
+              },
+              {
+                "when": {
+                  "$": "created.loading"
+                },
+                "then": {
+                  "use": "Skeleton",
+                  "variant": "block",
+                  "aria": {
+                    "attributes": {
+                      "aria-busy": true
+                    }
+                  }
+                }
+              },
+              {
+                "when": {
+                  "exists": {
+                    "$": "created.error"
+                  }
+                },
+                "then": {
+                  "use": "Box",
+                  "aria": {
+                    "role": "alert"
+                  },
+                  "children": [
+                    {
+                      "use": "Text",
+                      "text": {
+                        "t": "crm.widgetError"
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.retry"
+                      },
+                      "on": {
+                        "click": "retryCreated"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "created.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "created.error"
+                        }
+                      }
+                    },
+                    {
+                      "equals": [
+                        {
+                          "$": "created.result.count"
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.widgetEmpty"
+                  }
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "created.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "created.error"
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "equals": [
+                          {
+                            "$": "created.result.count"
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Box",
+                  "children": [
+                    {
+                      "use": "Box",
+                      "aria": {
+                        "role": "img",
+                        "attributes": {
+                          "aria-label": {
+                            "t": "crm.dealsCreatedByDay"
+                          }
+                        }
+                      },
+                      "children": [
+                        {
+                          "each": {
+                            "$": "created.result.buckets"
+                          },
+                          "as": "bucket",
+                          "key": {
+                            "$": "bucket.key"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "children": [
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.key"
+                                },
+                                "format": "date"
+                              },
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.count"
+                                },
+                                "align": "end",
+                                "fontVariantNumeric": "tabular-nums"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "use": "Box",
+                      "children": [
+                        {
+                          "each": {
+                            "$": "created.result.buckets"
+                          },
+                          "as": "bucket",
+                          "key": {
+                            "$": "bucket.key"
+                          },
+                          "do": {
+                            "use": "Box",
+                            "children": [
+                              {
+                                "use": "Text",
+                                "text": {
+                                  "$": "bucket.key"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "use": "DashboardWidget",
+            "variant": "table",
+            "name": "recent",
+            "flags": {
+              "empty": {
+                "equals": [
+                  {
+                    "$": "recent.rows.length"
+                  },
+                  0
+                ]
+              }
+            },
+            "children": [
+              {
+                "use": "Text",
+                "text": {
+                  "t": "crm.recentDeals"
+                },
+                "as": "h2"
+              },
+              {
+                "use": "Link",
+                "text": {
+                  "t": "crm.viewAll"
+                },
+                "on": {
+                  "click": "openDeals"
+                }
+              },
+              {
+                "when": {
+                  "$": "recent.loading"
+                },
+                "then": {
+                  "use": "Skeleton",
+                  "variant": "block",
+                  "aria": {
+                    "attributes": {
+                      "aria-busy": true
+                    }
+                  }
+                }
+              },
+              {
+                "when": {
+                  "exists": {
+                    "$": "recent.error"
+                  }
+                },
+                "then": {
+                  "use": "Box",
+                  "aria": {
+                    "role": "alert"
+                  },
+                  "children": [
+                    {
+                      "use": "Text",
+                      "text": {
+                        "t": "crm.widgetError"
+                      }
+                    },
+                    {
+                      "use": "Button",
+                      "variant": "outline",
+                      "text": {
+                        "t": "crm.retry"
+                      },
+                      "on": {
+                        "click": "retryRecent"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "recent.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "recent.error"
+                        }
+                      }
+                    },
+                    {
+                      "equals": [
+                        {
+                          "$": "recent.rows.length"
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Text",
+                  "text": {
+                    "t": "crm.widgetEmpty"
+                  }
+                }
+              },
+              {
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "$": "recent.loading"
+                      }
+                    },
+                    {
+                      "not": {
+                        "exists": {
+                          "$": "recent.error"
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "equals": [
+                          {
+                            "$": "recent.rows.length"
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "use": "Box",
+                  "as": "table",
+                  "label": {
+                    "t": "crm.recentDeals"
+                  },
+                  "children": [
+                    {
+                      "use": "Box",
+                      "as": "tr",
+                      "children": [
+                        {
+                          "use": "Text",
+                          "as": "th",
+                          "text": {
+                            "t": "crm.field.title"
+                          }
+                        },
+                        {
+                          "use": "Text",
+                          "as": "th",
+                          "text": {
+                            "t": "crm.field.stage"
+                          }
+                        },
+                        {
+                          "use": "Text",
+                          "as": "th",
+                          "text": {
+                            "t": "crm.field.amount"
+                          },
+                          "align": "end"
+                        }
+                      ]
+                    },
+                    {
+                      "each": {
+                        "$": "recent.rows"
+                      },
+                      "as": "row",
+                      "key": {
+                        "$": "row.id"
+                      },
+                      "do": {
+                        "use": "Box",
+                        "as": "tr",
+                        "children": [
+                          {
+                            "use": "Link",
+                            "as": "td",
+                            "text": {
+                              "$": "row.data.title"
+                            },
+                            "truncate": {
+                              "ellipsis": true,
+                              "lines": 1
+                            },
+                            "on": {
+                              "click": "openDeal"
+                            }
+                          },
+                          {
+                            "use": "Badge",
+                            "as": "td",
+                            "variant": "neutral",
+                            "text": {
+                              "$": "row.data.stage"
+                            }
+                          },
+                          {
+                            "use": "Text",
+                            "as": "td",
+                            "text": {
+                              "$": "row.data.amount"
+                            },
+                            "format": "money",
+                            "currencyField": "row.data.currency",
+                            "align": "end",
+                            "fontVariantNumeric": "tabular-nums"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

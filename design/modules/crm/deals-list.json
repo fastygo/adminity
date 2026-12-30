@@ -1,12 +1,12 @@
 {
-  "specVersion": 1,
+  "specVersion": 2,
   "kind": "screen",
   "id": "crm-deals-list",
   "route": "/r/sales/deals",
   "title": {
     "t": "crm.deals"
   },
-  "description": "Deals list with search, ordered filters, formatted columns and row actions. Static string parameters are not supported by screen schema v1; crm.* bindings denote the constant named by their final segment, except crm.dataset, which is the active CRM dataset (sales by default). Each currencyTotals.amount.entries list represents the entries of the API currencyTotals.amount map as currency and amount pairs. Filter parameters map to the API filter.<field> query parameters. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
+  "description": "Migrated to specification version 2: literal parameters, dotted filter parameters (filter.<field>), and node-level format, currencyField, align and fontVariantNumeric. Money amounts are formatted for the locale with the currency from currencyField. Datetime values are shown in the profile timezone. Labels use the CRM module translation keys. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
   "data": {
     "deals": {
       "operation": "get_api_resources_dataset_collection_records",
@@ -14,9 +14,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.deals"
-        },
+        "collection": "deals",
         "q": {
           "$": "filters.q"
         },
@@ -27,22 +25,22 @@
           "$": "filters.cursor"
         },
         "limit": 24,
-        "filterPipeline": {
+        "filter.pipeline": {
           "$": "filters.pipeline"
         },
-        "filterStage": {
+        "filter.stage": {
           "$": "filters.stage"
         },
-        "filterContactId": {
+        "filter.contactId": {
           "$": "filters.contactId"
         },
-        "filterStatus": {
+        "filter.status": {
           "$": "filters.status"
         },
-        "filterLastActivityAtFrom": {
+        "filter.lastActivityAt.from": {
           "$": "filters.lastActivityAt.from"
         },
-        "filterLastActivityAtTo": {
+        "filter.lastActivityAt.to": {
           "$": "filters.lastActivityAt.to"
         }
       }
@@ -53,9 +51,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.contacts"
-        }
+        "collection": "contacts"
       }
     }
   },
@@ -85,9 +81,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.deals"
-        },
+        "collection": "deals",
         "id": {
           "$": "row.id"
         }
@@ -107,9 +101,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.deals"
-        }
+        "collection": "deals"
       }
     },
     "exportXlsx": {
@@ -119,9 +111,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.deals"
-        }
+        "collection": "deals"
       }
     },
     "importCsv": {
@@ -495,17 +485,13 @@
                           "on": {
                             "change": "applyFilters"
                           },
-                          "props": {
-                            "format": {
-                              "$": "crm.format.date"
-                            }
-                          },
                           "bind": {
                             "value": {
                               "$": "filters.lastActivityAt.from",
                               "mode": "two-way"
                             }
-                          }
+                          },
+                          "format": "date"
                         },
                         {
                           "use": "DateInput",
@@ -516,17 +502,13 @@
                           "on": {
                             "change": "applyFilters"
                           },
-                          "props": {
-                            "format": {
-                              "$": "crm.format.date"
-                            }
-                          },
                           "bind": {
                             "value": {
                               "$": "filters.lastActivityAt.to",
                               "mode": "two-way"
                             }
-                          }
+                          },
+                          "format": "date"
                         }
                       ]
                     }
@@ -621,12 +603,8 @@
                               "text": {
                                 "t": "crm.field.amount"
                               },
-                              "props": {
-                                "textAlign": {
-                                  "$": "crm.textAlign.end"
-                                }
-                              },
-                              "as": "th"
+                              "as": "th",
+                              "align": "end"
                             },
                             {
                               "use": "Text",
@@ -774,36 +752,14 @@
                                     "text": {
                                       "$": "row.data.amount"
                                     },
-                                    "props": {
-                                      "format": {
-                                        "$": "crm.format.money-major"
-                                      },
-                                      "currencyField": {
-                                        "$": "crm.field.currency"
-                                      },
-                                      "textAlign": {
-                                        "$": "crm.textAlign.end"
-                                      },
-                                      "fontVariantNumeric": {
-                                        "$": "crm.fontVariantNumeric.tabular-nums"
-                                      }
-                                    },
-                                    "bind": {
-                                      "currency": {
-                                        "$": "row.data.currency",
-                                        "mode": "read"
-                                      }
-                                    }
+                                    "format": "money",
+                                    "currencyField": "row.data.currency",
+                                    "align": "end",
+                                    "fontVariantNumeric": "tabular-nums"
                                   }
                                 ],
-                                "props": {
-                                  "textAlign": {
-                                    "$": "crm.textAlign.end"
-                                  },
-                                  "fontVariantNumeric": {
-                                    "$": "crm.fontVariantNumeric.tabular-nums"
-                                  }
-                                }
+                                "align": "end",
+                                "fontVariantNumeric": "tabular-nums"
                               },
                               {
                                 "use": "Box",
@@ -900,11 +856,7 @@
                                     "text": {
                                       "$": "row.data.lastActivityAt"
                                     },
-                                    "props": {
-                                      "format": {
-                                        "$": "crm.format.datetime"
-                                      }
-                                    }
+                                    "format": "datetime"
                                   }
                                 ]
                               },
@@ -919,11 +871,7 @@
                                     "text": {
                                       "$": "row.updatedAt"
                                     },
-                                    "props": {
-                                      "format": {
-                                        "$": "crm.format.datetime"
-                                      }
-                                    }
+                                    "format": "datetime"
                                   }
                                 ]
                               },

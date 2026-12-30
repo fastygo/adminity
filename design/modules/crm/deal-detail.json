@@ -1,12 +1,12 @@
 {
-  "specVersion": 1,
+  "specVersion": 2,
   "kind": "screen",
   "id": "crm-deal-detail",
   "route": "/r/sales/deals/:id",
   "title": {
     "t": "crm.deal"
   },
-  "description": "Deal details with stage workflow, activity timeline and related tasks. Static string parameters are not supported by screen schema v1; crm.* bindings denote the constant named by their final segment, except crm.dataset, which is the active CRM dataset (sales by default). Each currencyTotals.amount.entries list represents the entries of the API currencyTotals.amount map as currency and amount pairs. Filter parameters map to the API filter.<field> query parameters. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
+  "description": "Migrated to specification version 2: literal parameters, dotted filter parameters (filter.<field>), and node-level format, currencyField, align and fontVariantNumeric. Money amounts are formatted for the locale with the currency from currencyField. Datetime values are shown in the profile timezone. Labels use the CRM module translation keys. Loading state is provided by the runtime for each data source. Layout density inherits the core components: controls 40/32, table rows 48/40, cards 24/16, page padding 32/16, and touch targets 48 on coarse pointers.",
   "data": {
     "deal": {
       "operation": "get_api_resources_dataset_collection_records_id",
@@ -14,9 +14,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.deals"
-        },
+        "collection": "deals",
         "id": {
           "$": "route.id"
         }
@@ -28,15 +26,11 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.activities"
-        },
-        "filterDealId": {
+        "collection": "activities",
+        "filter.dealId": {
           "$": "route.id"
         },
-        "sort": {
-          "$": "crm.sort.-occurredAt"
-        },
+        "sort": "-occurredAt",
         "limit": 200
       }
     },
@@ -46,15 +40,11 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.tasks"
-        },
-        "filterDealId": {
+        "collection": "tasks",
+        "filter.dealId": {
           "$": "route.id"
         },
-        "sort": {
-          "$": "crm.sort.dueAt"
-        },
+        "sort": "dueAt",
         "limit": 200
       }
     }
@@ -80,9 +70,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.deals"
-        },
+        "collection": "deals",
         "id": {
           "$": "deal.record.id"
         }
@@ -164,9 +152,7 @@
         "dataset": {
           "$": "crm.dataset"
         },
-        "collection": {
-          "$": "crm.collection.tasks"
-        },
+        "collection": "tasks",
         "id": {
           "$": "task.id"
         },
@@ -188,9 +174,7 @@
         "recordId": {
           "$": "deal.record.id"
         },
-        "toStage": {
-          "$": "crm.stage.new"
-        }
+        "toStage": "new"
       }
     },
     "moveToQualified": {
@@ -203,9 +187,7 @@
         "recordId": {
           "$": "deal.record.id"
         },
-        "toStage": {
-          "$": "crm.stage.qualified"
-        }
+        "toStage": "qualified"
       }
     },
     "moveToProposal": {
@@ -218,9 +200,7 @@
         "recordId": {
           "$": "deal.record.id"
         },
-        "toStage": {
-          "$": "crm.stage.proposal"
-        }
+        "toStage": "proposal"
       }
     },
     "moveToWon": {
@@ -233,9 +213,7 @@
         "recordId": {
           "$": "deal.record.id"
         },
-        "toStage": {
-          "$": "crm.stage.won"
-        }
+        "toStage": "won"
       }
     },
     "moveToLost": {
@@ -248,9 +226,7 @@
         "recordId": {
           "$": "deal.record.id"
         },
-        "toStage": {
-          "$": "crm.stage.lost"
-        }
+        "toStage": "lost"
       }
     }
   },
@@ -663,26 +639,10 @@
                                 "text": {
                                   "$": "deal.record.data.amount"
                                 },
-                                "props": {
-                                  "format": {
-                                    "$": "crm.format.money-major"
-                                  },
-                                  "currencyField": {
-                                    "$": "crm.field.currency"
-                                  },
-                                  "textAlign": {
-                                    "$": "crm.textAlign.end"
-                                  },
-                                  "fontVariantNumeric": {
-                                    "$": "crm.fontVariantNumeric.tabular-nums"
-                                  }
-                                },
-                                "bind": {
-                                  "currency": {
-                                    "$": "deal.record.data.currency",
-                                    "mode": "read"
-                                  }
-                                }
+                                "format": "money",
+                                "currencyField": "deal.record.data.currency",
+                                "align": "end",
+                                "fontVariantNumeric": "tabular-nums"
                               }
                             ]
                           }
@@ -815,11 +775,7 @@
                                 "text": {
                                   "$": "deal.record.data.lastActivityAt"
                                 },
-                                "props": {
-                                  "format": {
-                                    "$": "crm.format.datetime"
-                                  }
-                                }
+                                "format": "datetime"
                               }
                             ]
                           }
@@ -845,11 +801,7 @@
                                 "text": {
                                   "$": "deal.record.createdAt"
                                 },
-                                "props": {
-                                  "format": {
-                                    "$": "crm.format.datetime"
-                                  }
-                                }
+                                "format": "datetime"
                               }
                             ]
                           }
@@ -875,11 +827,7 @@
                                 "text": {
                                   "$": "deal.record.updatedAt"
                                 },
-                                "props": {
-                                  "format": {
-                                    "$": "crm.format.datetime"
-                                  }
-                                }
+                                "format": "datetime"
                               }
                             ]
                           }
@@ -959,8 +907,7 @@
                         }
                       },
                       "else": {
-                        "use": "Box",
-                        "as": "ol",
+                        "use": "Timeline",
                         "label": {
                           "t": "crm.activities"
                         },
@@ -975,7 +922,6 @@
                             },
                             "do": {
                               "use": "Box",
-                              "as": "li",
                               "children": [
                                 {
                                   "use": "Box",
@@ -997,11 +943,7 @@
                                       "text": {
                                         "$": "activity.data.occurredAt"
                                       },
-                                      "props": {
-                                        "format": {
-                                          "$": "crm.format.datetime"
-                                        }
-                                      }
+                                      "format": "datetime"
                                     },
                                     {
                                       "use": "Button",
@@ -1192,11 +1134,7 @@
                                   "text": {
                                     "$": "task.data.dueAt"
                                   },
-                                  "props": {
-                                    "format": {
-                                      "$": "crm.format.date"
-                                    }
-                                  }
+                                  "format": "date"
                                 },
                                 {
                                   "use": "Button",

@@ -72,7 +72,8 @@
     "design/modules/crm/deals-list.json",
     "design/modules/crm/deal-detail.json",
     "design/modules/crm/contacts-list.json",
-    "design/modules/crm/pipeline-board.json"
+    "design/modules/crm/pipeline-board.json",
+    "design/modules/crm/crm-dashboard.json"
   ],
   "i18n": {
     "en": "design/modules/crm/i18n/en.json",

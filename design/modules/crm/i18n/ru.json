@@ -60,5 +60,14 @@
   "crm.total": "Итого",
   "crm.trash": "Переместить в корзину",
   "crm.view": "Просмотр",
-  "crm.workflow": "Рабочий процесс"
+  "crm.workflow": "Рабочий процесс",
+  "crm.dashboard": "Дашборд CRM",
+  "crm.pipelineAmountByCurrency": "Сумма воронки по валютам",
+  "crm.dealsByStage": "Сделки по стадиям",
+  "crm.dealsCreatedByDay": "Сделки по дням создания",
+  "crm.recentDeals": "Недавние сделки",
+  "crm.viewAll": "Смотреть все",
+  "crm.widgetEmpty": "Пока нет данных",
+  "crm.widgetError": "Не удалось загрузить виджет",
+  "crm.retry": "Повторить"
 }
