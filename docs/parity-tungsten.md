@@ -47,6 +47,6 @@ Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, part
 | Plugin mechanism | plugins API | done (RegisterPlugin / ExternalPlugins API + built-in plugins) | 4ed270b |
 | Notifications | admin notifications | done (TopBar bell, unread count, mark read) | 4ed270b |
 | Profile and settings | admin profile | done (display name, email, locale, timezone, 2FA stub note) | 4ed270b |
-| Tenancy | admin tenancy | planned (deferred; dataset scoping via Config.Datasets) | 64a6d78 |
+| Tenancy | admin tenancy | done (dataset & column scoping, desktop/mobile switcher, SQLite migration) | 75585c5 |
 | Demo app | examples | done (CRM sales preset demo seeded in development) | 64a6d78 |
 | Benchmark | benchmark | done (`go test ./internal/panel -bench .`) | 5df2f61 |
