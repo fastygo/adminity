@@ -133,7 +133,7 @@ try {
 
     async function capture(path: string, mode: "handwritten" | "generated", locale = "en"): Promise<ScreenCapture> {
       const page = await context.newPage();
-      const url = mode === "generated" ? `${baseUrl}${path}?gen=1` : `${baseUrl}${path}`;
+      const url = mode === "generated" ? `${baseUrl}${path}` : `${baseUrl}${path}${path.includes("?") ? "&" : "?"}gen=0`;
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.addInitScript(() => {
         localStorage.setItem("adminity.density", "comfortable");
