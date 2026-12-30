@@ -340,3 +340,140 @@ describe("module-only design components", () => {
     fails(/design\/modules\/loose\.json.*unknown spec file/);
   });
 });
+
+describe("overlay, media and interaction extensions", () => {
+  const menu = "design/components/dropdown-menu.json";
+  const screen = "screens/topbar.json";
+  const interaction = () => ({
+    keyboard: {
+      Enter: "open",
+      Escape: { component: "close", focus: "root", preventDefault: true },
+      ArrowDown: [{ component: "focus-next", target: "content" }],
+    },
+    aria: {
+      role: "button",
+      attributes: {
+        "aria-label": { t: "topbar.menu" },
+        "aria-expanded": { $: "state.open" },
+        "aria-controls": { parts: ["content"] },
+        "aria-haspopup": "menu",
+      },
+      live: { politeness: "polite", atomic: true, relevant: ["additions", "text"] },
+    },
+    bind: {
+      value: { source: "list", field: "records", mode: "read" },
+      query: { $: "form.query", mode: "write" },
+      actions: { select: { action: "openMenu", params: { id: { $: "item.id" } } } },
+    },
+  });
+
+  test("floating overlay offset allows 4px while ordinary margins keep the 8px grid", () => {
+    edit(menu, (d) => {
+      const c = d.parts.content;
+      c.base.offset = 4;
+      c.base.minWidth = "trigger";
+      c.base.truncate = { ellipsis: true, lines: 2 };
+      c.density.compact.offset = 4;
+      c.responsive = { md: { minWidth: "trigger" } };
+      c.media = {
+        coarse: { touchTargetHeight: 48, offset: 8 },
+        fine: { truncate: { ellipsis: true, lines: 1 } },
+      };
+    });
+    expect(messages()).toEqual([]);
+    edit(menu, (d) => { d.parts.content.base.margin = 4; });
+    fails(/4 violates the grid/);
+  });
+
+  test.each([
+    ["offset", -4], ["offset", 2], ["offset", 6], ["minWidth", "anything"],
+    ["truncate", { ellipsis: true, lines: 0 }], ["truncate", { lines: 2 }],
+    ["truncate", { ellipsis: "yes", lines: 1 }], ["truncate", { ellipsis: true, lines: 1, css: "x" }],
+  ] as [string, any][])("rejects invalid %s %j", (key, value) => {
+    edit(menu, (d) => { d.parts.content.base[key] = value; });
+    expect(messages().length).toBeGreaterThan(0);
+  });
+
+  test("media conditions support the same pointer values in views", () => {
+    edit(screen, (d) => {
+      d.view.visible = { any: [{ media: { pointer: "coarse" } }, { media: { pointer: "fine" } }] };
+    });
+    expect(messages()).toEqual([]);
+    edit(screen, (d) => { d.view.visible = { media: { pointer: "touch" } }; });
+    fails(/visible/);
+    edit(menu, (d) => { d.parts.content.media = { hover: {} }; });
+    fails(/unknown property "hover"/);
+    edit(menu, (d) => { d.parts.content.media = { coarse: { touchTargetHeight: 32 } }; });
+    fails(/below the mobile minimum/);
+  });
+
+  test("keyboard, aria and bind are structured on design components, parts and screen elements", () => {
+    edit(menu, (d) => {
+      for (const [k, v] of Object.entries(interaction())) {
+        d[k] = structuredClone(v);
+        d.parts.content[k] = structuredClone(v);
+      }
+    });
+    edit(screen, (d) => {
+      const x: any = interaction();
+      x.keyboard = { Enter: { action: "openMenu" }, Escape: { component: "close" } };
+      d.data = { list: { operation: "listRecords" } };
+      Object.assign(d.view, x);
+    });
+    expect(messages()).toEqual([]);
+  });
+
+  test("interaction references are checked", () => {
+    edit(menu, (d) => {
+      d.parts.content.aria = { role: "button", attributes: { "aria-controls": { parts: ["missing"] } } };
+      d.parts.content.keyboard = { Escape: { component: "close", focus: "absent" } };
+    });
+    fails(/unknown part "missing"/);
+    fails(/unknown part "absent"/);
+    edit(screen, (d) => {
+      d.view.keyboard = { Enter: "unknownKeyAction" };
+      d.view.bind = {
+        value: { source: "missingData", field: "name", mode: "read" },
+        actions: { select: { action: "unknownBindAction" } },
+      };
+    });
+    fails(/unknown action "unknownKeyAction"/);
+    fails(/unknown action "unknownBindAction"/);
+    fails(/unknown data source "missingData"/);
+  });
+
+  test.each([
+    ["keyboard", { "": "open" }],
+    ["keyboard", { Enter: { component: "eval" } }],
+    ["keyboard", { Enter: { preventDefault: true } }],
+    ["aria", { role: "unknown-role" }],
+    ["aria", { attributes: { "aria-label": "Untranslated text" } }],
+    ["aria", { attributes: { onclick: true } }],
+    ["aria", { attributes: { "aria-expanded": "maybe" } }],
+    ["aria", { live: { politeness: "loud" } }],
+    ["bind", { value: { source: "list", field: "", mode: "read" } }],
+    ["bind", { value: { $: "record.name", mode: "sideways" } }],
+    ["bind", { actions: {} }],
+    ["bind", {}],
+  ] as [string, any][])("rejects invalid %s %j", (key, value) => {
+    edit(menu, (d) => { d[key] = value; });
+    expect(messages().length).toBeGreaterThan(0);
+  });
+
+  test("noJs supports textarea, checkbox and local redirects", () => {
+    for (const element of ["textarea", "checkbox", "form"]) {
+      edit(menu, (d) => {
+        d.noJs = { element, serverParam: "value", redirect: "/r/sales/contacts?saved=1", fallback: { behavior: "submit" } };
+      });
+      expect(messages()).toEqual([]);
+    }
+    edit(menu, (d) => { d.parts.content.noJs = { element: "form", redirect: { $: "record.url" }, fallback: { behavior: "submit" } }; });
+    expect(messages()).toEqual([]);
+  });
+
+  test.each(["https://example.com", "//example.com", "javascript:alert(1)", "/\\example.com", "relative"])(
+    "noJs rejects nonlocal redirect %s", (redirect) => {
+      edit(menu, (d) => { d.noJs = { element: "form", redirect, fallback: { behavior: "submit" } }; });
+      expect(messages().length).toBeGreaterThan(0);
+    });
+});

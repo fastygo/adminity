@@ -97,6 +97,49 @@ The root must declare both densities. States are `default`, `hover`, `focus-visi
 }
 ```
 
+## Overlays, text and pointer media
+
+- `offset` is the distance between a floating overlay (dropdown, menu, popover, tooltip) and its trigger. It accepts 0, 4,
+  multiples of 8, or a spacing or dimension token that resolves to one of those values. Ordinary margins still use the 8px grid.
+- `truncate: { "ellipsis": true, "lines": 2 }` limits text to the given number of lines. With `ellipsis: false`, overflowing
+  text is clipped without an ellipsis.
+- `minWidth: "trigger"` makes a part at least as wide as the element that opened it, for example a menu and its trigger.
+- A design part's `media.coarse` and `media.fine` override styles for coarse (touch) and fine pointer devices, matching
+  `(pointer: coarse)` and `(pointer: fine)`. Precedence, from lowest to highest: base, responsive, density, media, states.
+  Coarse-pointer touch targets must still be at least 48px; only the fine-pointer override may use a smaller value,
+  consistent with desktop breakpoint overrides.
+- View conditions accept `{ "media": { "pointer": "coarse" } }` or `"fine"`, including inside `all`, `any` and `not`.
+
+## Keyboard, accessibility and data binding
+
+Design components, design parts and view elements accept `keyboard`, `aria` and `bind`. A component-level value applies to
+its root part. A part-level value replaces the corresponding component-level property for that part; variant and size
+part values override the base part. A view element's value replaces the corresponding property of the rendered component.
+Every runtime must apply the same precedence.
+
+- `keyboard` maps keys to one action or an ordered list of actions. Keys use DOM key names such as `Enter`, `Escape`,
+  `ArrowDown`, `Home`, `Space`, `A`, with optional modifiers `Ctrl`, `Shift`, `Alt`, `Meta` and `Mod` (Command on Apple platforms,
+  Control elsewhere), joined by `+`.
+  - A string in a design component is a built-in component command; a string in a view refers to a screen action or a
+    composed component's event.
+  - `{ "component": "focus-next", "target": "content", "focus": "root" }` runs a built-in component command. Commands are
+    `open`, `close`, `toggle`, `activate`, `select`, `clear`, `focus-next`, `focus-previous`, `focus-first`, `focus-last`,
+    `focus`, `increment`, `decrement` and `submit`. `target` and `focus` name parts of the same component.
+  - `{ "action": "save", "params": { "id": { "$": "record.id" } } }` runs a named action. In a design component, that name
+    must be declared by one of the component's `bind.actions`.
+  - Both object forms accept `preventDefault`, `stopPropagation` (both default to false) and a `when` condition.
+- `aria` has a WAI-ARIA `role`, `attributes` and `live`. Attributes use their full ARIA names. Accessible text is a translation
+  or a data binding. States accept typed constants or `{ "$": "path" }`. Element references use `{ "parts": ["label"] }`
+  or a data binding. `live` is `{ "politeness": "off" | "polite" | "assertive", "atomic": true, "relevant": ["additions", "text"] }`.
+- `bind` maps component properties to data:
+  - `{ "source": "list", "field": "records", "mode": "read" }` reads a field of a named screen data source. In a design
+    component, `source` names the expected input; a view element overrides this binding with a concrete one.
+  - `{ "operation": "listRecords", "field": "records", "mode": "read", "params": {} }` binds directly to an API operation.
+  - `{ "$": "form.name", "mode": "two-way" }` binds a data path.
+  - `mode` is required: `read`, `write` or `two-way`.
+  - `actions` maps component events to `{ "action": "name", "params": {} }`. In a design component these declare the events
+    it emits; a screen element binds the same event names to its screen actions.
+
 ## Extended component properties
 
 These properties are available in `design/components/<name>.json`:
@@ -126,7 +169,7 @@ These properties are available in `design/components/<name>.json`:
 }
 ```
 
-`element` is `dialog`, `details`, `select`, `link` or `form`. `serverParam` is an optional query or form parameter name,
+`element` is `dialog`, `details`, `select`, `link`, `form`, `textarea` or `checkbox`. `redirect` is the local URL after a successful form POST (HTTP 303), for example `/r/sales/contacts?saved=1`, or a data binding. It is allowed on `form`, `textarea` and `checkbox`. External URLs are rejected; runtimes must reject bound values that do not resolve to a local path. `serverParam` is an optional query or form parameter name,
 or a list of names. `fallback` is either `{ "screen": "<screen id>" }` or `{ "behavior": "..." }`, where behavior is
 `native`, `submit`, `navigate`, `server-render`, `textarea` or `accessible-text`.
 Set `"interactive": true` to require the component to declare `noJs`; the field remains optional for existing files.

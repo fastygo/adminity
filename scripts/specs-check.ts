@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from "node:path";
 type J = any;
 type Issue = { file: string; path: string; message: string };
 type Use =
-  | { kind: "grid"; mode: "layout" | "inner" | "control-gap"; value: J; path: string }
+  | { kind: "grid"; mode: "layout" | "inner" | "control-gap" | "overlay-offset"; value: J; path: string }
   | { kind: "type"; type: string; name: string; path: string }
   | { kind: "icon"; name: string; path: string; allowFile?: boolean }
   | { kind: "touch"; value: J; path: string };
@@ -482,7 +482,7 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
       for (const [k, x] of Object.entries(v)) {
         const p = path + ptr(k);
         if (k === "touchTargetHeight") {
-          const desktop = /\/responsive\/(?:sm|md|lg|xl|2xl)$/.test(path);
+          const desktop = /\/(?:responsive\/(?:sm|md|lg|xl|2xl)|media\/fine)$/.test(path);
           if (!desktop) uses.get(f)?.push({ kind: "touch", value: x, path: p });
         } else visit(x, p);
       }
@@ -516,7 +516,7 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
         }
         for (const leaf of leaves(u.value).values) if (typeof leaf === "number") {
           const valid = u.mode === "inner" ? leaf % 4 === 0
-            : u.mode === "control-gap" ? leaf === 4 || leaf % 8 === 0
+            : u.mode === "control-gap" || u.mode === "overlay-offset" ? leaf === 4 || leaf % 8 === 0
             : leaf % 8 === 0;
           if (!valid)
             add(f, u.path, u.mode === "inner"
@@ -545,6 +545,60 @@ export function validateSpecs(root: string): { errors: Issue[]; files: number } 
       add(f, "/layout", 'unknown layout "' + d.layout + '"');
 
     const scan = (v: J, path: string) => {
+      if (isObj(v)) {
+        const designDoc = isDesignComponent(f);
+        const key = path.split("/").filter(Boolean);
+        const designLocation = designDoc && (key.length === 0
+          || (key.length === 2 && key[0] === "parts")
+          || (key.length === 3 && (key[0] === "variants" || key[0] === "sizes")));
+        const viewLocation = !designDoc && typeof v.use === "string" && (d.kind === "screen" || d.kind === "component" || d.kind === "layout");
+        if (designLocation || viewLocation) {
+          const design = designDoc ? d : (v.design ? designs.get(v.design) : designByName.get(v.use));
+          const checkPart = (name: string, p: string) => {
+            if (design && !has(design.parts, name)) add(f, p, 'unknown part "' + name + '"');
+          };
+          const declaredDesignActions = new Set<string>();
+          if (designDoc) {
+            const collect = (x: J) => {
+              if (isObj(x?.bind?.actions)) for (const a of Object.values<J>(x.bind.actions)) declaredDesignActions.add(a.action);
+            };
+            collect(d);
+            for (const x of Object.values<J>(d.parts ?? {})) collect(x);
+            for (const group of ["variants", "sizes"]) for (const variant of Object.values<J>(d[group] ?? {}))
+              for (const x of Object.values<J>(variant)) collect(x);
+          }
+          const checkAction = (name: string, p: string) => {
+            if (d.kind === "screen" && !has(d.actions, name)) add(f, p, 'unknown action "' + name + '"');
+            else if (d.kind === "component" && !(d.events ?? []).includes(name)) add(f, p, 'unknown action "' + name + '"');
+            else if (designDoc && !declaredDesignActions.has(name)) add(f, p, 'unknown action "' + name + '"; declare it in bind.actions');
+          };
+          if (isObj(v.keyboard)) for (const [k, entry] of Object.entries<J>(v.keyboard)) {
+            const list = Array.isArray(entry) ? entry : [entry];
+            list.forEach((a: J, i: number) => {
+              const p = path + "/keyboard" + ptr(k) + (Array.isArray(entry) ? ptr(i) : "");
+              if (typeof a === "string") {
+                if (viewLocation) checkAction(a, p);
+              } else if (isObj(a)) {
+                if (typeof a.action === "string") checkAction(a.action, p + "/action");
+                if (typeof a.target === "string") checkPart(a.target, p + "/target");
+                if (typeof a.focus === "string") checkPart(a.focus, p + "/focus");
+              }
+            });
+          }
+          if (isObj(v.aria?.attributes)) for (const [k, a] of Object.entries<J>(v.aria.attributes)) {
+            if (isObj(a) && Array.isArray(a.parts)) a.parts.forEach((name: string, i: number) =>
+              checkPart(name, path + "/aria/attributes" + ptr(k) + "/parts" + ptr(i)));
+          }
+          if (isObj(v.bind)) for (const [k, b] of Object.entries<J>(v.bind)) {
+            const p = path + "/bind" + ptr(k);
+            if (k === "actions") {
+              for (const [ev, a] of Object.entries<J>(b)) checkAction(a.action, p + ptr(ev) + "/action");
+            } else if (isObj(b) && typeof b.source === "string" && d.kind === "screen" && !has(d.data, b.source)) {
+              add(f, p + "/source", 'unknown data source "' + b.source + '"');
+            }
+          }
+        }
+      }
       if (isObj(v) && isDesignComponent(f) && isObj(v.noJs)) {
         const screen = v.noJs.fallback?.screen;
         if (typeof screen === "string" && !groups.screens.has(screen))
