@@ -305,7 +305,7 @@
 
   <section class="spec-screen">
     <h1>{fmtSpecValue(tr("crm.dashboard"))}</h1>
-    <div class="spec-grid-2" style="gap: 24px">
+    <div class="spec-grid" style="--cols-base: 1; --cols-lg: 2; gap: 24px">
       <div class="card spec-kpi-tile" role="group" data-variant="neutral">
         <span>{fmtSpecValue(tr("crm.deals"))}</span>
         {#if getPath(ctx(), "deals.loading")}
@@ -321,36 +321,31 @@
         {#if getPath(ctx(), "amount.loading")}
           <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
         {/if}
-        {#if ({ "exists": getPath(ctx(), "amount.error") })}
+        {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "amount.error"))}
           <div class="row" role="alert">
             <span>{fmtSpecValue(tr("crm.widgetError"))}</span>
             <button type="button" onclick={() => { runAction("retryAmount", {}); }}>{fmtSpecValue(tr("crm.retry"))}</button>
           </div>
         {/if}
-        {#if (!(getPath(ctx(), "amount.loading")) && !(({ "exists": getPath(ctx(), "amount.error") })) && (getPath(ctx(), "amount.result.count") === 0))}
+        {#if (!(getPath(ctx(), "amount.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "amount.error"))) && (getPath(ctx(), "amount.result.count") === 0))}
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
-        {#if (!(getPath(ctx(), "amount.loading")) && !(({ "exists": getPath(ctx(), "amount.error") })) && !((getPath(ctx(), "amount.result.count") === 0)))}
-          <div class="spec-node" data-use="Chart" role="figure" aria-label={tr("crm.pipelineAmountByCurrency")}>
-            <div class="row" role="img" aria-label={tr("crm.pipelineAmountByCurrency")}>
-              {#each asList(getPath(ctx(), "amount.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
-                <div class="row">
-                  <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
-                  <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(bucket, "value"), "money", getPath(bucket, "key"))}</span>
-                </div>
+        {#if (!(getPath(ctx(), "amount.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "amount.error"))) && !((getPath(ctx(), "amount.result.count") === 0)))}
+          <figure class="spec-chart" role="figure" aria-label={tr("crm.pipelineAmountByCurrency")} style="margin: 0">
+            <div class="chart-plot">
+              <svg viewBox="0 0 480 240" role="img" aria-label={tr("crm.pipelineAmountByCurrency")}>
+                <line x1="32" x2="464" y1="208" y2="208" stroke="var(--border)" />
+                {#each asList(getPath(ctx(), "amount.result.buckets")) as b, i}
+                  <rect x={32 + i * (432 / Math.max(1, asList(getPath(ctx(), "amount.result.buckets")).length)) + ((432 / Math.max(1, asList(getPath(ctx(), "amount.result.buckets")).length)) - Math.max(12, Math.min(48, 380 / Math.max(1, asList(getPath(ctx(), "amount.result.buckets")).length) - 8))) / 2} y={208 - (Math.abs(Number(getPath(b, "value") ?? 0)) * 176) / Math.max(1, ...asList(getPath(ctx(), "amount.result.buckets")).map((x: any) => Math.abs(Number(getPath(x, "value") ?? 0))))} width={Math.max(12, Math.min(48, 380 / Math.max(1, asList(getPath(ctx(), "amount.result.buckets")).length) - 8))} height={Math.max(2, (Math.abs(Number(getPath(b, "value") ?? 0)) * 176) / Math.max(1, ...asList(getPath(ctx(), "amount.result.buckets")).map((x: any) => Math.abs(Number(getPath(x, "value") ?? 0)))))} rx="4" fill={"var(--chart-" + ((i % 5) + 1) + ")"} />
+                {/each}
+              </svg>
+            </div>
+            <div class="chart-legend">
+              {#each asList(getPath(ctx(), "amount.result.buckets")) as b, i}
+                <span class="legend-item"><span class={"swatch swatch-" + ((i % 5) + 1)} aria-hidden="true"></span><span>{fmtSpecValue(getPath(b, "key"), undefined)}: {fmtSpecValue(getPath(b, "value"), "money", getPath(b, "key"))}</span></span>
               {/each}
             </div>
-            <div class="row">
-              {#each asList(getPath(ctx(), "amount.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
-                <div class="row">
-                  <div class="row" aria-hidden={"true"}>
-
-                  </div>
-                  <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
-                </div>
-              {/each}
-            </div>
-          </div>
+          </figure>
         {/if}
         </div>
       </section>
@@ -360,36 +355,31 @@
         {#if getPath(ctx(), "byStage.loading")}
           <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
         {/if}
-        {#if ({ "exists": getPath(ctx(), "byStage.error") })}
+        {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "byStage.error"))}
           <div class="row" role="alert">
             <span>{fmtSpecValue(tr("crm.widgetError"))}</span>
             <button type="button" onclick={() => { runAction("retryByStage", {}); }}>{fmtSpecValue(tr("crm.retry"))}</button>
           </div>
         {/if}
-        {#if (!(getPath(ctx(), "byStage.loading")) && !(({ "exists": getPath(ctx(), "byStage.error") })) && (getPath(ctx(), "byStage.result.count") === 0))}
+        {#if (!(getPath(ctx(), "byStage.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "byStage.error"))) && (getPath(ctx(), "byStage.result.count") === 0))}
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
-        {#if (!(getPath(ctx(), "byStage.loading")) && !(({ "exists": getPath(ctx(), "byStage.error") })) && !((getPath(ctx(), "byStage.result.count") === 0)))}
-          <div class="spec-node" data-use="Chart" role="figure" aria-label={tr("crm.dealsByStage")}>
-            <div class="row" role="img" aria-label={tr("crm.dealsByStage")}>
-              {#each asList(getPath(ctx(), "byStage.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
-                <div class="row">
-                  <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
-                  <span class="spec-align-end spec-tabular">{fmtSpecValue(getPath(bucket, "count"))}</span>
-                </div>
+        {#if (!(getPath(ctx(), "byStage.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "byStage.error"))) && !((getPath(ctx(), "byStage.result.count") === 0)))}
+          <figure class="spec-chart" role="figure" aria-label={tr("crm.dealsByStage")} style="margin: 0">
+            <div class="chart-plot">
+              <svg viewBox="0 0 480 240" role="img" aria-label={tr("crm.dealsByStage")}>
+                <line x1="32" x2="464" y1="208" y2="208" stroke="var(--border)" />
+                {#each asList(getPath(ctx(), "byStage.result.buckets")) as b, i}
+                  <rect x={32 + i * (432 / Math.max(1, asList(getPath(ctx(), "byStage.result.buckets")).length)) + ((432 / Math.max(1, asList(getPath(ctx(), "byStage.result.buckets")).length)) - Math.max(12, Math.min(48, 380 / Math.max(1, asList(getPath(ctx(), "byStage.result.buckets")).length) - 8))) / 2} y={208 - (Math.abs(Number(getPath(b, "count") ?? 0)) * 176) / Math.max(1, ...asList(getPath(ctx(), "byStage.result.buckets")).map((x: any) => Math.abs(Number(getPath(x, "count") ?? 0))))} width={Math.max(12, Math.min(48, 380 / Math.max(1, asList(getPath(ctx(), "byStage.result.buckets")).length) - 8))} height={Math.max(2, (Math.abs(Number(getPath(b, "count") ?? 0)) * 176) / Math.max(1, ...asList(getPath(ctx(), "byStage.result.buckets")).map((x: any) => Math.abs(Number(getPath(x, "count") ?? 0)))))} rx="4" fill={"var(--chart-" + ((i % 5) + 1) + ")"} />
+                {/each}
+              </svg>
+            </div>
+            <div class="chart-legend">
+              {#each asList(getPath(ctx(), "byStage.result.buckets")) as b, i}
+                <span class="legend-item"><span class={"swatch swatch-" + ((i % 5) + 1)} aria-hidden="true"></span><span>{fmtSpecValue(getPath(b, "key"), undefined)}: {fmtSpecValue(getPath(b, "count"), undefined)}</span></span>
               {/each}
             </div>
-            <div class="row">
-              {#each asList(getPath(ctx(), "byStage.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
-                <div class="row">
-                  <div class="row" aria-hidden={"true"}>
-
-                  </div>
-                  <span>{fmtSpecValue(getPath(bucket, "key"))}</span>
-                </div>
-              {/each}
-            </div>
-          </div>
+          </figure>
         {/if}
         </div>
       </section>
@@ -399,36 +389,31 @@
         {#if getPath(ctx(), "created.loading")}
           <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
         {/if}
-        {#if ({ "exists": getPath(ctx(), "created.error") })}
+        {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "created.error"))}
           <div class="row" role="alert">
             <span>{fmtSpecValue(tr("crm.widgetError"))}</span>
             <button type="button" onclick={() => { runAction("retryCreated", {}); }}>{fmtSpecValue(tr("crm.retry"))}</button>
           </div>
         {/if}
-        {#if (!(getPath(ctx(), "created.loading")) && !(({ "exists": getPath(ctx(), "created.error") })) && (getPath(ctx(), "created.result.count") === 0))}
+        {#if (!(getPath(ctx(), "created.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "created.error"))) && (getPath(ctx(), "created.result.count") === 0))}
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
-        {#if (!(getPath(ctx(), "created.loading")) && !(({ "exists": getPath(ctx(), "created.error") })) && !((getPath(ctx(), "created.result.count") === 0)))}
-          <div class="spec-node" data-use="Chart" role="figure" aria-label={tr("crm.dealsCreatedByDay")}>
-            <div class="row" role="img" aria-label={tr("crm.dealsCreatedByDay")}>
-              {#each asList(getPath(ctx(), "created.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
-                <div class="row">
-                  <span>{fmtSpecValue(getPath(bucket, "key"), "date")}</span>
-                  <span class="spec-align-end spec-tabular">{fmtSpecValue(getPath(bucket, "count"))}</span>
-                </div>
+        {#if (!(getPath(ctx(), "created.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "created.error"))) && !((getPath(ctx(), "created.result.count") === 0)))}
+          <figure class="spec-chart" role="figure" aria-label={tr("crm.dealsCreatedByDay")} style="margin: 0">
+            <div class="chart-plot">
+              <svg viewBox="0 0 480 240" role="img" aria-label={tr("crm.dealsCreatedByDay")}>
+                <line x1="32" x2="464" y1="208" y2="208" stroke="var(--border)" />
+                {#each asList(getPath(ctx(), "created.result.buckets")) as b, i}
+                  <rect x={32 + i * (432 / Math.max(1, asList(getPath(ctx(), "created.result.buckets")).length)) + ((432 / Math.max(1, asList(getPath(ctx(), "created.result.buckets")).length)) - Math.max(12, Math.min(48, 380 / Math.max(1, asList(getPath(ctx(), "created.result.buckets")).length) - 8))) / 2} y={208 - (Math.abs(Number(getPath(b, "count") ?? 0)) * 176) / Math.max(1, ...asList(getPath(ctx(), "created.result.buckets")).map((x: any) => Math.abs(Number(getPath(x, "count") ?? 0))))} width={Math.max(12, Math.min(48, 380 / Math.max(1, asList(getPath(ctx(), "created.result.buckets")).length) - 8))} height={Math.max(2, (Math.abs(Number(getPath(b, "count") ?? 0)) * 176) / Math.max(1, ...asList(getPath(ctx(), "created.result.buckets")).map((x: any) => Math.abs(Number(getPath(x, "count") ?? 0)))))} rx="4" fill={"var(--chart-" + ((i % 5) + 1) + ")"} />
+                {/each}
+              </svg>
+            </div>
+            <div class="chart-legend">
+              {#each asList(getPath(ctx(), "created.result.buckets")) as b, i}
+                <span class="legend-item"><span class={"swatch swatch-" + ((i % 5) + 1)} aria-hidden="true"></span><span>{fmtSpecValue(getPath(b, "key"), "date")}: {fmtSpecValue(getPath(b, "count"), undefined)}</span></span>
               {/each}
             </div>
-            <div class="row">
-              {#each asList(getPath(ctx(), "created.result.buckets")) as bucket, i (getPath(bucket, "key") ?? i)}
-                <div class="row">
-                  <div class="row" aria-hidden={"true"}>
-
-                  </div>
-                  <span>{fmtSpecValue(getPath(bucket, "key"), "date")}</span>
-                </div>
-              {/each}
-            </div>
-          </div>
+          </figure>
         {/if}
         </div>
       </section>
@@ -439,16 +424,16 @@
         {#if getPath(ctx(), "recent.loading")}
           <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
         {/if}
-        {#if ({ "exists": getPath(ctx(), "recent.error") })}
+        {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "recent.error"))}
           <div class="row" role="alert">
             <span>{fmtSpecValue(tr("crm.widgetError"))}</span>
             <button type="button" onclick={() => { runAction("retryRecent", {}); }}>{fmtSpecValue(tr("crm.retry"))}</button>
           </div>
         {/if}
-        {#if (!(getPath(ctx(), "recent.loading")) && !(({ "exists": getPath(ctx(), "recent.error") })) && (getPath(ctx(), "recent.rows.length") === 0))}
+        {#if (!(getPath(ctx(), "recent.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "recent.error"))) && (getPath(ctx(), "recent.rows.length") === 0))}
           <span>{fmtSpecValue(tr("crm.widgetEmpty"))}</span>
         {/if}
-        {#if (!(getPath(ctx(), "recent.loading")) && !(({ "exists": getPath(ctx(), "recent.error") })) && !((getPath(ctx(), "recent.rows.length") === 0)))}
+        {#if (!(getPath(ctx(), "recent.loading")) && !(((v) => v !== undefined && v !== null && v !== "")(getPath(ctx(), "recent.error"))) && !((getPath(ctx(), "recent.rows.length") === 0)))}
           <div class="table-wrap" aria-label={tr("crm.recentDeals")}>
             <table class="data">
               <thead><tr>

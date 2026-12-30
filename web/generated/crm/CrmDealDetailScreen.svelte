@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import Icon from "@adminity/core-web/lib/Icon.svelte";
+  import History from "@adminity/core-web/components/History.svelte";
   import { app, t, can } from "@adminity/core-web/lib/state.svelte";
   import { localizeValue } from "@adminity/core-web/lib/i18n";
   import { navigate } from "@adminity/core-web/lib/router.svelte";
@@ -502,7 +503,7 @@
             <h2>{fmtSpecValue(tr("crm.details"))}</h2>
           </div>
           <div class="card-body stack">
-            <dl style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+            <dl class="row" style="gap: 24px">
               <div class="row">
                 <dt>{fmtSpecValue(tr("crm.field.title"))}</dt>
                 <dd class="row">
@@ -596,7 +597,7 @@
                         <button type="button" class="ghost sm" onclick={() => { runAction("editActivity", { activity }); }}>{fmtSpecValue(tr("crm.edit"))}</button>
                       </div>
                       <span>{fmtSpecValue(getPath(activity, "data.body"))}</span>
-                      {#if ({ "exists": getPath(activity, "data.contactId") })}
+                      {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(activity, "data.contactId"))}
                         <span>{fmtSpecValue("")}</span>
                       {/if}
                     </div>
@@ -636,9 +637,7 @@
             {/if}
           </div>
         </section>
-        <div class="spec-node" data-use="History" role="region" aria-label={tr("history.title")}>
-
-        </div>
+        <History entries={asList(getPath(ctx(), "history.history"))} state={getPath(ctx(), "history.loading") ? "loading" : getPath(ctx(), "history.error") ? "error" : "ready"} title={tr("history.title")} onretry={() => rt.loadSource("history")} />
       </div>
     {/if}
   </section>

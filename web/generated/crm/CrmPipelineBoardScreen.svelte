@@ -457,130 +457,140 @@
         <button type="button" class="ghost" onclick={() => { runAction("clearFilters", {}); }}>{fmtSpecValue(tr("crm.clear"))}</button>
       </form>
     </div>
-    <div class="spec-kanban-board" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+    <div class="spec-kanban-board" style="gap: 16px">
       <section class="card spec-kanban-column">
         <div class="card-body stack" style="gap: 8px">
-        <h2>{fmtSpecValue(tr("crm.stage.new"))}</h2>
-        <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageNew.total")))}</span>
-        <div class="row">
-          {#each asList(getPath(ctx(), "stageNew.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+          <h2>{fmtSpecValue(tr("crm.stage.new"))}</h2>
+          <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageNew.total")))}</span>
+          <div class="row">
+            {#each asList(getPath(ctx(), "stageNew.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+            {/each}
+          </div>
+          {#if getPath(ctx(), "stageNew.loading")}
+            <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
+          {/if}
+          {#each asList(getPath(ctx(), "stageNew.records")) as deal, i (getPath(deal, "id") ?? i)}
+            <article class="card spec-kanban-card" role="group">
+              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
+              {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
+                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+              {/if}
+              <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
+            </article>
           {/each}
-        </div>
-        {#if getPath(ctx(), "stageNew.loading")}
-          <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
-        {/if}
-        {#each asList(getPath(ctx(), "stageNew.records")) as deal, i (getPath(deal, "id") ?? i)}
-          <article class="card spec-kanban-card" role="group">
-            <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
-            {#if ({ "exists": getPath(deal, "data.contactId") })}
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
-            {/if}
-            <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
-          </article>
-        {/each}
-        <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {#if (!(getPath(ctx(), "stageNew.loading")) && (getPath(ctx(), "stageNew.total") === 0)) && !(Boolean(getPath(ctx(), "stageNew.loading")))}
+          <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {/if}
         </div>
       </section>
       <section class="card spec-kanban-column">
         <div class="card-body stack" style="gap: 8px">
-        <h2>{fmtSpecValue(tr("crm.stage.qualified"))}</h2>
-        <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageQualified.total")))}</span>
-        <div class="row">
-          {#each asList(getPath(ctx(), "stageQualified.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+          <h2>{fmtSpecValue(tr("crm.stage.qualified"))}</h2>
+          <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageQualified.total")))}</span>
+          <div class="row">
+            {#each asList(getPath(ctx(), "stageQualified.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+            {/each}
+          </div>
+          {#if getPath(ctx(), "stageQualified.loading")}
+            <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
+          {/if}
+          {#each asList(getPath(ctx(), "stageQualified.records")) as deal, i (getPath(deal, "id") ?? i)}
+            <article class="card spec-kanban-card" role="group">
+              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
+              {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
+                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+              {/if}
+              <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
+            </article>
           {/each}
-        </div>
-        {#if getPath(ctx(), "stageQualified.loading")}
-          <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
-        {/if}
-        {#each asList(getPath(ctx(), "stageQualified.records")) as deal, i (getPath(deal, "id") ?? i)}
-          <article class="card spec-kanban-card" role="group">
-            <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
-            {#if ({ "exists": getPath(deal, "data.contactId") })}
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
-            {/if}
-            <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
-          </article>
-        {/each}
-        <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {#if (!(getPath(ctx(), "stageQualified.loading")) && (getPath(ctx(), "stageQualified.total") === 0)) && !(Boolean(getPath(ctx(), "stageQualified.loading")))}
+          <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {/if}
         </div>
       </section>
       <section class="card spec-kanban-column">
         <div class="card-body stack" style="gap: 8px">
-        <h2>{fmtSpecValue(tr("crm.stage.proposal"))}</h2>
-        <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageProposal.total")))}</span>
-        <div class="row">
-          {#each asList(getPath(ctx(), "stageProposal.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+          <h2>{fmtSpecValue(tr("crm.stage.proposal"))}</h2>
+          <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageProposal.total")))}</span>
+          <div class="row">
+            {#each asList(getPath(ctx(), "stageProposal.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+            {/each}
+          </div>
+          {#if getPath(ctx(), "stageProposal.loading")}
+            <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
+          {/if}
+          {#each asList(getPath(ctx(), "stageProposal.records")) as deal, i (getPath(deal, "id") ?? i)}
+            <article class="card spec-kanban-card" role="group">
+              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
+              {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
+                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+              {/if}
+              <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
+            </article>
           {/each}
-        </div>
-        {#if getPath(ctx(), "stageProposal.loading")}
-          <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
-        {/if}
-        {#each asList(getPath(ctx(), "stageProposal.records")) as deal, i (getPath(deal, "id") ?? i)}
-          <article class="card spec-kanban-card" role="group">
-            <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
-            {#if ({ "exists": getPath(deal, "data.contactId") })}
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
-            {/if}
-            <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
-          </article>
-        {/each}
-        <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {#if (!(getPath(ctx(), "stageProposal.loading")) && (getPath(ctx(), "stageProposal.total") === 0)) && !(Boolean(getPath(ctx(), "stageProposal.loading")))}
+          <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {/if}
         </div>
       </section>
       <section class="card spec-kanban-column">
         <div class="card-body stack" style="gap: 8px">
-        <h2>{fmtSpecValue(tr("crm.stage.won"))}</h2>
-        <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageWon.total")))}</span>
-        <div class="row">
-          {#each asList(getPath(ctx(), "stageWon.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+          <h2>{fmtSpecValue(tr("crm.stage.won"))}</h2>
+          <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageWon.total")))}</span>
+          <div class="row">
+            {#each asList(getPath(ctx(), "stageWon.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+            {/each}
+          </div>
+          {#if getPath(ctx(), "stageWon.loading")}
+            <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
+          {/if}
+          {#each asList(getPath(ctx(), "stageWon.records")) as deal, i (getPath(deal, "id") ?? i)}
+            <article class="card spec-kanban-card" role="group">
+              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
+              {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
+                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+              {/if}
+              <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
+            </article>
           {/each}
-        </div>
-        {#if getPath(ctx(), "stageWon.loading")}
-          <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
-        {/if}
-        {#each asList(getPath(ctx(), "stageWon.records")) as deal, i (getPath(deal, "id") ?? i)}
-          <article class="card spec-kanban-card" role="group">
-            <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
-            {#if ({ "exists": getPath(deal, "data.contactId") })}
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
-            {/if}
-            <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
-          </article>
-        {/each}
-        <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {#if (!(getPath(ctx(), "stageWon.loading")) && (getPath(ctx(), "stageWon.total") === 0)) && !(Boolean(getPath(ctx(), "stageWon.loading")))}
+          <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {/if}
         </div>
       </section>
       <section class="card spec-kanban-column">
         <div class="card-body stack" style="gap: 8px">
-        <h2>{fmtSpecValue(tr("crm.stage.lost"))}</h2>
-        <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageLost.total")))}</span>
-        <div class="row">
-          {#each asList(getPath(ctx(), "stageLost.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+          <h2>{fmtSpecValue(tr("crm.stage.lost"))}</h2>
+          <span class="badge">{localizeValue(app.locale, fmtSpecValue(getPath(ctx(), "stageLost.total")))}</span>
+          <div class="row">
+            {#each asList(getPath(ctx(), "stageLost.currencyTotals.amount.entries")) as total, i (getPath(total, "currency") ?? i)}
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(total, "amount"), "money", getPath(total, "currency"))}</span>
+            {/each}
+          </div>
+          {#if getPath(ctx(), "stageLost.loading")}
+            <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
+          {/if}
+          {#each asList(getPath(ctx(), "stageLost.records")) as deal, i (getPath(deal, "id") ?? i)}
+            <article class="card spec-kanban-card" role="group">
+              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
+              <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
+              {#if ((v) => v !== undefined && v !== null && v !== "")(getPath(deal, "data.contactId"))}
+                <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
+              {/if}
+              <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
+            </article>
           {/each}
-        </div>
-        {#if getPath(ctx(), "stageLost.loading")}
-          <div class="skeleton skeleton-block" aria-hidden="true" aria-busy={"true"}></div>
-        {/if}
-        {#each asList(getPath(ctx(), "stageLost.records")) as deal, i (getPath(deal, "id") ?? i)}
-          <article class="card spec-kanban-card" role="group">
-            <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openRecord", { deal }); }}>{fmtSpecValue(getPath(deal, "data.title"))}</a>
-            <span class="spec-align-end spec-tabular money">{fmtSpecValue(getPath(deal, "data.amount"), "money", getPath(deal, "data.currency"))}</span>
-            {#if ({ "exists": getPath(deal, "data.contactId") })}
-              <a href="#/" class="spec-truncate" onclick={(e) => { e.preventDefault(); runAction("openContact", { deal }); }}>{fmtSpecValue(getPath(deal, "data.contactId__label"))}</a>
-            {/if}
-            <span>{fmtSpecValue(getPath(deal, "data.lastActivityAt"), "datetime")}</span>
-          </article>
-        {/each}
-        <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {#if (!(getPath(ctx(), "stageLost.loading")) && (getPath(ctx(), "stageLost.total") === 0)) && !(Boolean(getPath(ctx(), "stageLost.loading")))}
+          <span>{fmtSpecValue(tr("crm.emptyStage"))}</span>
+          {/if}
         </div>
       </section>
     </div>

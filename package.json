@@ -7,16 +7,18 @@
     "check:ui": "bun scripts/build-panel.ts check",
     "test:ui": "bun scripts/build-panel.ts test",
     "compose:screens": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm",
-    "compose:check": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm --check"
+    "compose:check": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm --check",
+    "test:parity": "bun scripts/parity-check.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#70df1b5848a27de2f479e383cf1393a4a8687c4c"
+    "@fastygo/core-workspace": "github:fastygo/core#22c04d53026e8f4985b50c88160c7d83af8c5419"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
     "@testing-library/svelte": "^5.2.4",
     "clsx": "^2.1.1",
     "jsdom": "^26.1.0",
+    "playwright": "^1.66.1",
     "svelte": "^5.19.0",
     "svelte-check": "^4.1.0",
     "tailwind-merge": "^3.7.3",
