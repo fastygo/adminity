@@ -54,7 +54,7 @@ func TestSharedDatasetColumnTenancyForCRMActions(t *testing.T) {
 		}
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, panel.Config{
-		Path: "/admin", Dev: true, DataDir: DataDir(), Media: rt.media,
+		Path: "/admin", Dev: true, DataDir: DataDir(), Media: rt.media, Users: rt.Users, Tokens: rt.Tokens,
 		Tenancy: &panel.Tenancy{
 			Column:       "team_id",
 			TenantScoped: profileTenantScoped(),
@@ -172,7 +172,7 @@ func TestStaleScanLeavesOtherTenantRecordsUnchanged(t *testing.T) {
 		}
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, panel.Config{
-		Path: "/admin", Dev: true, DataDir: DataDir(), Media: rt.media,
+		Path: "/admin", Dev: true, DataDir: DataDir(), Media: rt.media, Users: rt.Users, Tokens: rt.Tokens,
 		Tenancy: &panel.Tenancy{
 			Column:       "team_id",
 			TenantScoped: profileTenantScoped(),

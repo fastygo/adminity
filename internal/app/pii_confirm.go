@@ -33,7 +33,7 @@ func registerPIIUnflag(rt *Runtime) {
 	rt.Panel.SetPIIUnflag(panel.PIIUnflag{
 		Pending: rt.pendingPIIUnflags,
 		Apply: func(ctx context.Context, s panel.Session) error {
-			if s.Role != "admin" || s.Impersonator != "" || !rt.Panel.IsConfirmed(s) {
+			if s.Role != "admin" || s.Impersonator != "" || !rt.Panel.IsConfirmed(ctx, s) {
 				return fmt.Errorf("PII removal requires a confirmed administrator")
 			}
 			return rt.applyPIIUnflags(context.WithoutCancel(ctx), s.Username)

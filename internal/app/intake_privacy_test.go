@@ -170,7 +170,7 @@ func TestIntakePromotionAndContactErasureScrubPII(t *testing.T) {
 			}
 		}
 
-		c := &apiClient{t: t, h: rt.Panel.Handler()}
+		c := &apiClient{t: t, h: appHandler(rt)}
 		c.login()
 		body, _ := json.Marshal(map[string]any{"intakeId": in.ID})
 		w, _ := c.do(http.MethodPost, "/admin/api/modules/crm/sales/intake-promote", body)

@@ -31,8 +31,8 @@ func TestInstallThenStartInProduction(t *testing.T) {
 	if err := (install{}).Run(ctx, c); err != nil {
 		t.Fatalf("install: %v", err)
 	}
-	if !strings.Contains(output.String(), "Authfly") {
-		t.Errorf("install output should explain that production sign-in waits for Authfly: %s", output.String())
+	if !strings.Contains(output.String(), "make-user") {
+		t.Errorf("install output should explain adminity:make-user: %s", output.String())
 	}
 
 	// Every restart mounts the installed datasets without creating new data.
@@ -52,9 +52,9 @@ func TestInstallThenStartInProduction(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			req.RemoteAddr = "127.0.0.1:12345"
 			w := httptest.NewRecorder()
-			rt.Panel.Handler().ServeHTTP(w, req)
-			if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "Authfly") {
-				t.Errorf("production login: got %d %s, want 403 explaining Authfly", w.Code, w.Body.String())
+			appHandler(rt).ServeHTTP(w, req)
+			if w.Code != http.StatusUnauthorized {
+				t.Errorf("production dev login should be rejected: got %d %s, want 401", w.Code, w.Body.String())
 			}
 		}()
 	}

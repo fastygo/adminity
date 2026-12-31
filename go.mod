@@ -3,9 +3,9 @@ module github.com/fastygo/adminity
 go 1.27
 
 require (
-	github.com/fastygo/core v0.0.0-20261231220138-a97f5ded3562
+	github.com/fastygo/core v0.0.0-20261231232352-f0bba9ecbc17
 	github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592
-	github.com/fastygo/server v0.0.0-20261231134709-2cba67dd694a
+	github.com/fastygo/server v0.0.0-20261231223401-d07f6b0b70d7
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
 )
@@ -15,6 +15,7 @@ require (
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/fastygo/auth v0.0.0-20261231225738-455211085e4c // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -41,8 +42,8 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect

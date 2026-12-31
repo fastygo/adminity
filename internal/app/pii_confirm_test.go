@@ -20,7 +20,7 @@ func confirmPendingPIIForTest(t *testing.T, rt *Runtime) {
 		must(t, rt.applyPIIUnflags(ctx, "admin"))
 		return
 	}
-	c := &apiClient{t: t, h: rt.Panel.Handler()}
+	c := &apiClient{t: t, h: appHandler(rt)}
 	c.login()
 	w, _ := c.do(http.MethodPost, "/admin/api/pii/unflag", nil)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "password_confirmation_required") {

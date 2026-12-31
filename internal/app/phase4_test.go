@@ -13,7 +13,7 @@ func TestCRMFilterChoicesAndDashboards(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer rt.Close()
-	c := &apiClient{t: t, h: rt.Panel.Handler()}
+	c := &apiClient{t: t, h: appHandler(rt)}
 	c.login()
 	_, meta := c.do(http.MethodGet, "/admin/api/meta", nil)
 	for _, r := range meta["resources"].([]any) {

@@ -4,57 +4,87 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"os"
+	"strings"
 
 	"go.laravel.com/console"
 )
 
-func flags(name string, args []string, define func(fs *flag.FlagSet)) (*flag.FlagSet, error) {
-	fs := flag.NewFlagSet(name, flag.ContinueOnError)
-	define(fs)
-	return fs, fs.Parse(args)
+// makeUser creates or updates a local user account and assigns its panel role (adminity:make-user).
+type makeUser struct {
+	email    string
+	username string
+	name     string
+	password string
+	role     string
 }
 
-// makeUser assigns a panel role to a username (adminity:make-user).
-type makeUser struct{}
-
-func (makeUser) Name() string { return "adminity:make-user" }
-func (makeUser) Description() string {
-	return "Assign a panel role to a user: --username, --name, --role (admin, editor, viewer or a custom role)"
+func (*makeUser) Name() string { return "adminity:make-user" }
+func (*makeUser) Description() string {
+	return "Create or update a user account: --email, --username, --name, --password, --role (admin, editor, viewer or a custom role)"
 }
 
-func (makeUser) Run(ctx context.Context, c *console.Console) error {
-	var username, name, role string
-	if _, err := flags("adminity:make-user", os.Args[2:], func(fs *flag.FlagSet) {
-		fs.StringVar(&username, "username", "", "username")
-		fs.StringVar(&name, "name", "", "display name")
-		fs.StringVar(&role, "role", "admin", "panel role")
-	}); err != nil {
-		return err
+func (m *makeUser) Flags(fs *flag.FlagSet) {
+	fs.StringVar(&m.email, "email", "", "email address")
+	fs.StringVar(&m.username, "username", "", "username")
+	fs.StringVar(&m.name, "name", "", "display name")
+	fs.StringVar(&m.password, "password", "", "password (minimum 8 characters)")
+	fs.StringVar(&m.role, "role", "admin", "panel role")
+}
+
+func (m *makeUser) Run(ctx context.Context, c *console.Console) error {
+	email := strings.TrimSpace(m.email)
+	username := strings.TrimSpace(m.username)
+	name := strings.TrimSpace(m.name)
+	password := m.password
+	role := strings.TrimSpace(m.role)
+	if role == "" {
+		role = "admin"
+	}
+	if email == "" && username == "" {
+		var err error
+		if email, err = c.Ask(ctx, "Email"); err != nil {
+			return err
+		}
+		email = strings.TrimSpace(email)
 	}
 	if username == "" {
-		var err error
-		if username, err = c.Ask(ctx, "Username"); err != nil {
-			return err
+		if local, _, ok := strings.Cut(email, "@"); ok && local != "" {
+			username = local
+		} else {
+			username = email
+		}
+	}
+	if email == "" {
+		if strings.Contains(username, "@") {
+			email = username
+		} else {
+			email = username + "@localhost"
 		}
 	}
 	if name == "" {
 		name = username
+	}
+	if password == "" {
+		var err error
+		if password, err = c.Secret(ctx, "Password"); err != nil {
+			return err
+		}
+	}
+	if len(password) < 8 {
+		return fmt.Errorf("password must be at least 8 characters")
 	}
 	rt, err := OpenStores(ctx)
 	if err != nil {
 		return err
 	}
 	defer rt.Close()
+	if _, err := rt.Users.UpsertUser(ctx, email, username, role, password); err != nil {
+		return err
+	}
 	if err := rt.Meta.PutUser(ctx, username, name, role); err != nil {
 		return err
 	}
-	c.Successf("User %s has the %s role.", username, role)
-	if DevMode() {
-		c.Info("Development mode: sign in with the test account admin / admin@123.")
-	} else {
-		c.Info(productionLoginMessage)
-	}
+	c.Successf("User %s (%s) is ready with the %s role.", username, email, role)
 	return nil
 }
 

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -15,8 +16,15 @@ import (
 	"sync"
 	"time"
 
+	fgauth "github.com/fastygo/auth"
 	laravel "go.laravel.com"
+	lgauth "go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/db"
+	"go.laravel.com/db/postgres"
+	"go.laravel.com/db/sqlite"
+	"go.laravel.com/mail"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -42,10 +50,14 @@ const Version = "0.1.0-dev"
 type Runtime struct {
 	crm           *crm.Module
 	sqlStore      *sqlstore.Store
+	auth          *authStore
+	httpHandler   http.Handler
 	privacyMu     sync.Mutex
 	stopRetention func()
 	Svc           *service.CoreService
 	Meta          *meta.Store
+	Users         *fgauth.Users
+	Tokens        *fgauth.TokenGuard
 	Panel         *panel.Panel
 	media         ports.MediaStore
 	close         []func() error
@@ -129,7 +141,21 @@ func OpenStores(ctx context.Context) (*Runtime, error) {
 		st.Close()
 		return nil, err
 	}
-	rt := &Runtime{Svc: svc, Meta: m, media: original, close: []func() error{st.Close, m.Close}}
+	authDB, err := openAuthStore(ctx, dataDir, DevMode())
+	if err != nil {
+		m.Close()
+		st.Close()
+		return nil, err
+	}
+	rt := &Runtime{
+		Svc:    svc,
+		Meta:   m,
+		auth:   authDB,
+		Users:  authDB.users,
+		Tokens: authDB.tokens,
+		media:  original,
+		close:  []func() error{st.Close, m.Close, authDB.Close},
+	}
 	profileSQLStore(rt, st)
 	if env("ADMINITY_INTAKE_RETENTION", "") != "" {
 		rt.Close()
@@ -172,7 +198,9 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		Path:        env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
 		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
 		// Upload bytes live in the fastygo/server blob store of the database selected by ADMINITY_DSN.
-		Media: rt.media,
+		Media:  rt.media,
+		Users:  rt.Users,
+		Tokens: rt.Tokens,
 	}
 	if dev && env("ADMINITY_DEMO", "1") == "1" {
 		cfg.Tenancy = &panel.Tenancy{
@@ -200,9 +228,7 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		rt.Close()
 		return nil, err
 	}
-	if !dev {
-		slog.Warn(productionLoginMessage)
-	}
+
 	if err := rt.Panel.SeedRoles(ctx); err != nil {
 		rt.Close()
 		return nil, err
@@ -210,7 +236,7 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 	return rt, nil
 }
 
-const productionLoginMessage = "Production sign-in is not available until Authfly is connected. Only the development login exists; adminity:make-user assigns a role but does not enable sign-in."
+const productionLoginMessage = "Create a user with adminity:make-user --email <email> --password <password> --role admin to sign in."
 
 // MountCRM mounts CRM on every existing dataset whose schema is compatible with it.
 // Mounts live only for the lifetime of the process, so this runs at every start, in every mode.
@@ -270,21 +296,48 @@ func seedCRMDemo(ctx context.Context, svc *service.CoreService) error {
 
 // Options returns the Laravel Go application options.
 func Options(ui fs.FS) laravel.Options {
+	ctx := context.Background()
+	dataDir := DataDir()
+	authDB, err := openAuthStore(ctx, dataDir, DevMode())
+	if err != nil {
+		panic(err)
+	}
+	appKey, err := ensureAppKey(dataDir)
+	if err != nil {
+		panic(err)
+	}
+	mailLogPath := env("ADMINITY_MAIL_LOG", filepath.Join(dataDir, "mail.log"))
 	return laravel.Options{
+		Drivers: []db.Driver{sqlite.Driver, postgres.Driver},
+		Users:   []laravel.UserProvider{laravel.Users[fgauth.User](authDB.users)},
+		Mailers: map[string]mail.Transport{
+			"log": &fileMailTransport{path: mailLogPath},
+		},
+		Configure: func(cfg *config.Config, _ *config.Env) {
+			cfg.App.Key = appKey
+			cfg.App.URL = env("APP_URL", "http://localhost:8000")
+			cfg.Database.Default = ""
+			cfg.Database.URL = authDB.dsn
+			cfg.Session.Driver = "database"
+			cfg.Session.Table = "sessions"
+			cfg.Session.Cookie = "laravel_session"
+		},
+		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			m.Remove(middleware.ValidateCSRFToken{}, middleware.TrustHosts{})
+			m.Web = append(m.Web, fgauth.RememberHash{}, lgauth.Session[fgauth.User]{}, fgauth.SessionBridge{})
+		},
 		Routes: laravel.Routes{
-			Bare: func(r *routing.Router, cfg *config.Config) {
+			Web: func(r *routing.Router, cfg *config.Config) {
 				rt, err := Open(context.Background(), ui)
 				if err != nil {
 					panic(err)
 				}
 				rt.startIntakeRetention()
-				r.Handle(panel.MCPPath, rt.Panel.MCPHandler())
-				r.Handle(rt.Panel.Path()+"/{path...}", rt.Panel.Handler())
-				r.Handle(rt.Panel.Path(), rt.Panel.Handler())
+				panel.Mount(r, rt.Panel)
 				r.Get("/", func(req *web.Request) *web.Response { return web.Redirect(rt.Panel.Path() + "/") })
 			},
 		},
-		Commands: []laravel.Command{makeUser{}, install{}, backup{}},
+		Commands: []laravel.Command{&makeUser{}, install{}, backup{}},
 	}
 }
 

@@ -42,7 +42,9 @@ func (c *apiClient) login() {
 		c.t.Fatalf("login: %d %s", w.Code, w.Body)
 	}
 	for _, ck := range w.Result().Cookies() {
-		c.cookie = ck
+		if ck.Name == "laravel_session" {
+			c.cookie = ck
+		}
 	}
 	_, me := c.do(http.MethodGet, "/admin/api/auth/me", nil)
 	c.csrf, _ = me["csrf"].(string)
@@ -59,6 +61,11 @@ func (c *apiClient) do(method, path string, body []byte) (*httptest.ResponseReco
 	}
 	w := httptest.NewRecorder()
 	c.h.ServeHTTP(w, req)
+	for _, ck := range w.Result().Cookies() {
+		if ck.Name == "laravel_session" && ck.Value != "" {
+			c.cookie = ck
+		}
+	}
 	var out map[string]any
 	_ = json.Unmarshal(w.Body.Bytes(), &out)
 	return w, out
@@ -112,7 +119,7 @@ func TestLegacyFileUploadsAreMigratedToMedia(t *testing.T) {
 		if recs[0].Data["filename"] != "legacy.txt" || recs[0].Data["digest"] != digest {
 			t.Fatalf("media record = %v", recs[0].Data)
 		}
-		c := &apiClient{t: t, h: rt.Panel.Handler()}
+		c := &apiClient{t: t, h: appHandler(rt)}
 		c.login()
 		w, _ := c.do(http.MethodGet, "/admin/api/uploads/"+digest, nil)
 		if w.Code != http.StatusOK || w.Body.String() != string(data) {
@@ -135,7 +142,7 @@ func TestCRMFieldPoliciesKeepWorkflowFieldsReadOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer rt.Close()
-	c := &apiClient{t: t, h: rt.Panel.Handler()}
+	c := &apiClient{t: t, h: appHandler(rt)}
 	c.login()
 	_, out := c.do(http.MethodGet, "/admin/api/meta", nil)
 	list, _ := out["resources"].([]any)

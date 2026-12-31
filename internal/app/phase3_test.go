@@ -30,13 +30,11 @@ func mcpCall(t *testing.T, h http.Handler, c *apiClient, body string) (*httptest
 }
 
 func appHandler(rt *Runtime) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/mcp" {
-			rt.Panel.MCPHandler().ServeHTTP(w, r)
-			return
-		}
-		rt.Panel.Handler().ServeHTTP(w, r)
-	})
+	h, err := rt.Handler()
+	if err != nil {
+		panic(err)
+	}
+	return h
 }
 
 func TestCRMWorkflowRESTAndMCP(t *testing.T) {
@@ -125,7 +123,7 @@ func TestOpenAPIIncludesCRMRoutesAndMatchesSnapshot(t *testing.T) {
 	if !bytes.Equal(bytes.TrimSpace(want), bytes.TrimSpace(doc)) {
 		t.Fatalf("OpenAPI drift: run UPDATE_OPENAPI=1 go test ./internal/app -run TestOpenAPI")
 	}
-	c := &apiClient{t: t, h: rt.Panel.Handler()}
+	c := &apiClient{t: t, h: appHandler(rt)}
 	c.login()
 	w, _ := c.do(http.MethodGet, "/admin/api/openapi.json", nil)
 	if w.Code != http.StatusOK || !bytes.Contains(w.Body.Bytes(), []byte(`"openapi": "3.1.0"`)) {
