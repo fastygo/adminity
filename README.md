@@ -87,6 +87,17 @@ On start, uploads stored as files by earlier versions (`<data>/uploads/<digest>`
 go test github.com/fastygo/core/panel -bench . -benchtime=1s
 ```
 
+## Schema-first build pipeline
+
+Adminity is a thin app built on [fastygo/core](https://github.com/fastygo/core) ([ADR-0011](docs/adr/ADR-0011-schema-first-svelte-pipeline.md)). It keeps only its schemas, screen specs (`design/modules/crm/`), actions, and `en`/`ru` i18n.
+
+```sh
+bun install
+bun run build   # generate screens -> Vite bundle -> go:embed single binary
+```
+
+Generated screens (`web/generated/`) are created at build time and gitignored. Custom UI logic plugs into specs via a custom-component slot (`{ "custom": "Name", "src": "path/to/Component.svelte", "props": {} }`).
+
 ## Acknowledgements
 
 - [Tungsten](https://github.com/tungstengo/tungsten) (MIT) for the admin panel this project matches in capabilities and user experience.

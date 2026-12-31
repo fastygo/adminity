@@ -1,4 +1,4 @@
-# ADR-0010: Build profiles
+# ADR-0010 (Superseded by [ADR-0011](ADR-0011-schema-first-svelte-pipeline.md)): Build profiles
 
 > **Update (core switch-over):** the admin core and the design system now live in [fastygo/core](https://github.com/fastygo/core) (Go module `github.com/fastygo/core`, npm packages `@fastygo/core-*`). Adminity depends on a pinned core commit and is the starter. Paths below that name `internal/panel`, `internal/schema`, `internal/auth`, `internal/meta`, `internal/sanitize`, `internal/storage`, `web/`, `packages/*` or `tools/codegen` now refer to the matching packages in fastygo/core. Specs live only in fastygo/core; Adminity keeps only `design/modules/<module>/` and an optional starter skin. PostgreSQL panel tables use the `panel_` prefix; tables created as `adminity_panel_` are renamed on open. Uploads are stored in the fastygo/server media store (fastygo/core ADR-0002).
 
@@ -198,82 +198,3 @@ markup semantics. Shared fixtures render in both runtimes, and browser tests com
 dark mode, both densities, desktop and mobile.
 
 ## Feature parity rule
-
-A feature is **a specification + an API + tests**, and all three are runtime-agnostic. `tools/compose` generates the
-runtimes. Parity is measured per feature in `docs/parity-tungsten.md`: a feature is done only when its shared conformance
-tests pass on every supported profile to which it applies. A feature implemented by hand in only one runtime is partial.
-Module-specific features (CRM pipeline stages, CMS publishing) apply to that module; all general Tungsten features apply
-to both modules. When Tungsten adds a feature, add it once as a spec, API operations and tests, then regenerate.
-Two-factor sign-in remains a stub until Authfly is available.
-
-## CI matrix
-
-With 2 modules × 2 runtimes × 2 databases there are 8 profiles.
-
-**Every push to main and every pull request**
-
-- Shared checks once: spec validation, generation check, existing Go tests with `CGO_ENABLED=0`, UI checks.
-- Four integration profiles covering every pair of modules and runtimes and both databases:
-
-| Module | Runtime | Database |
-| --- | --- | --- |
-| CRM | Svelte | SQLite |
-| CRM | HTML | PostgreSQL |
-| CMS | Svelte | PostgreSQL |
-| CMS | HTML | SQLite |
-
-Each runs install, production startup smoke test, the shared API conformance suite and browser tests for login, list and
-form. HTML tests also run with JavaScript disabled.
-
-**Nightly and manual run**
-
-- All 8 profiles with the full conformance suite.
-- Visual comparison of HTML and Svelte, both densities, three skins, light and dark, mobile and desktop.
-- The Bun and Node static-server delivery mode for Svelte.
-- Cross-compilation for Linux, macOS and Windows with `CGO_ENABLED=0`, plus SLO benchmarks, bundle size and coverage.
-
-Until a profile is implemented, CI keeps its current jobs. Add each matrix entry in the phase that makes it work; do not
-mark missing profiles as passing.
-
-## Cross-repository changes
-
-| Repository | Change |
-| --- | --- |
-| fastygo/server | No required change for the databases and no encryption work now. Optionally expose reusable metadata connection/dialect helpers if `sqlstore.Rebind` is not enough. Add PostgreSQL integration coverage if new shared storage is added. Existing `pkg/mcp` JSON-RPC handler can be mounted by Adminity with the panel's principal. |
-| fastygo/crm | Optionally publish a declarative description of managed fields and workflow inputs. The workflows themselves can already be called through `ExecuteAction`; Adminity can describe them in its own resource specs first. |
-| fastygo/cms | Mounting needs no change. Add an Entity v3 taxonomy collection with a self-referencing `parent` and `position`, reject cycles on the server, add field links to the standard site preset, and optionally a read action for draft previews and declarative managed-field metadata. Add PostgreSQL module tests. |
-| ui8kit/editory, codegen-x/ui8kit | Source only. Convert only RichText from ui8kit/editory into Adminity specs and apply Adminity's theme; base `tools/compose` on `codegen-x/ui8kit:packages/compose-gen`. No upstream change is required. |
-
-## Future options (not planned now)
-
-Encrypted embedded SQLite is out of scope for the current profiles. If the owner returns to it, the recommendation is a
-new fastygo/server package, `pkg/store/sqlitecrypt`, next to `pkg/store/sqlite`, using the same SQLite dialect and passing
-`storetest.RunContractSuite`. It would use `github.com/ncruces/go-sqlite3` and its `database/sql` driver.
-Verified against v0.39.1 (2059907):
-
-- The driver is CGO-free; SQLite is compiled to Wasm and translated to Go. Its default `database/sql` driver name is
-  `sqlite3`, separate from modernc's `sqlite`.
-- `vfs/adiantum` registers the `adiantum` VFS and uses a 32-byte key. `vfs/xts` registers `xts` (AES-XTS) and accepts
-  32, 48 or 64 bytes. Both are selected with `file:<path>?vfs=adiantum` or `vfs=xts`. Keys can be set through URI
-  parameters or, preferably, with `PRAGMA hexkey` immediately after opening the connection; `driver.Open` accepts a
-  callback for every new connection. Adiantum is the default choice; XTS is available where NIST/FIPS primitives are
-  required.
-- Each connection runs in a Wasm sandbox, so memory use is higher. Adiantum text keys additionally use Argon2id with
-  64 MiB; use random raw keys instead.
-- Whether WAL works with encryption is unverified [?]. The contract suite must settle it.
-
-A future design would supply the key through an environment variable or a secret file outside the data directory, never
-beside the database; encrypt panel metadata, uploads, backups and exports as well; and select the driver by DSN or
-configuration while keeping modernc as the default.
-
-Adiantum and XTS provide confidentiality, not integrity: a tampered or swapped page goes undetected. Store an HMAC of
-snapshots and backups and check it through the existing `migrate.Verify` path. Today that function only compares source
-and destination content, so it would need to be extended to check the stored HMAC before restoring, with a separate
-derived MAC key.
-
-Rotation requires fully re-encrypting the database. Prefer the existing `fastygo-server migrate --verify`, from plain
-to encrypted or from an old key to a new key, because it already supports different source and destination stores and
-verifies the copied content. Extend it to include jobs and idempotency records, which are optional today, and to migrate
-panel metadata and uploads. The alternative, `VACUUM INTO` a new encrypted file, copies a whole SQLite database,
-including its schema, in one step, but would need a new workflow and separate verification; whether it accepts a different
-encryption key for the destination through this VFS is unverified [?].
