@@ -53,9 +53,11 @@ The primary way to approve removal is the migration file <data>/pii-unflag.txt, 
 contacts.phone
 ```
 
-Only specific collection.field entries are accepted; wildcards and boolean values fail startup. An entry applies to that field in every synchronized sales dataset (sales and sales_eu). The optional actor comment records who approved the change; otherwise the operating system user is recorded.
+Only specific collection.field entries are accepted; wildcards and boolean values fail startup. An entry applies to that field in every synchronized sales dataset (sales and sales_eu). The optional actor comment records who approved the change; otherwise the operating system user is recorded. The audit source also records the administrator who confirmed and applied the removal.
 
 If no migration file exists, Adminity falls back to ADMINITY_PII_UNFLAG=contacts.phone. When a migration file exists, this environment variable is ignored.
+
+At startup, approved removals remain pending and the fields stay protected. An administrator applies them under Settings; the server requires a recent password confirmation.
 
 Each approved removal is recorded once in the core database table _entity_meta, with the dataset, field, actor, source and UTC time. Later startups do not repeat or reuse recorded approvals. If the field is marked PII again, the old approval does not remove it again and startup fails.
 
@@ -93,7 +95,7 @@ Adminity is a thin app built on [fastygo/core](https://github.com/fastygo/core) 
 
 ```sh
 bun install
-bun run build   # generate screens -> Vite bundle -> go:embed single binary
+bun run build   # export core contract -> generate and validate screens -> Vite bundle -> go:embed single binary
 ```
 
 Generated screens (`web/generated/`) are created at build time and gitignored. Custom UI logic plugs into specs via a custom-component slot (`{ "custom": "Name", "src": "path/to/Component.svelte", "props": {} }`).

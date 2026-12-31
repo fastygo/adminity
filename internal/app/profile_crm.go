@@ -42,6 +42,7 @@ func mountProfile(ctx context.Context, svc *service.CoreService) error { return 
 func (rt *Runtime) syncProfilePII(ctx context.Context) error { return rt.syncPII(ctx) }
 
 func registerProfileRoutes(rt *Runtime) {
+	registerPIIUnflag(rt)
 	registerCRMRoutes(rt)
 	for _, fp := range CRMFieldPolicies() {
 		rt.Panel.AddFieldPolicy(fp)

@@ -41,6 +41,6 @@ Console: `adminity:install`, `adminity:make-user`, `adminity:backup`.
 ## Schema-first pipeline (ADR-0011)
 
 - Adminity is a thin app: keep only schemas, specs (`design/modules/crm/`), Go actions/wiring, and `en`/`ru` i18n here.
-- Build pipeline: `bun run build:ui` (invokes `fastygo/core`'s `fastygo-compose build`: generate → Vite → `cmd/adminity/dist`) followed by `go build ./cmd/adminity`.
+- Build pipeline: `bun run build:ui` (exports the contract with `go run ./cmd/contract` and invokes `fastygo/core`'s `fastygo-compose build`: generate and validate against the exported core contract → Vite → `cmd/adminity/dist`) followed by `go build ./cmd/adminity`.
 - Generated screens (`web/generated/`) are gitignored and never hand-edited. Use a custom-component slot (`{ "custom": "Name", "src": "...", "props": {} }`) in the spec for custom UI logic.
 - No `html/template` runtime and no `cms` build profile. CI database matrix is `sqlite` and `postgres`.

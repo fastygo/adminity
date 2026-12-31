@@ -3,15 +3,15 @@
   "private": true,
   "scripts": {
     "postinstall": "bun scripts/link-core.ts",
-    "compose:screens": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm",
-    "build:ui": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts build --manifest design/modules/crm/manifest.json --out cmd/adminity/dist",
-    "check:ui": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts build --manifest design/modules/crm/manifest.json --mode check",
-    "test:ui": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts build --manifest design/modules/crm/manifest.json --mode test",
+    "compose:screens": "bun scripts/build-ui.ts screens",
+    "build:ui": "bun scripts/build-ui.ts build",
+    "check:ui": "bun scripts/build-ui.ts check",
+    "test:ui": "bun scripts/build-ui.ts test",
     "build": "bun run build:ui && go build -o adminity ./cmd/adminity",
     "test:browser": "bun scripts/browser-smoke.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#4c0b451e960e637b74ff8ee1b1f71c7cf700c974",
+    "@fastygo/core-workspace": "github:fastygo/core#2df15c5c27827b0a47b5116d5b3625ad24aa3218",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",

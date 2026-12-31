@@ -54,6 +54,7 @@ func TestPIIUnflagIsRecordedOnce(t *testing.T) {
 		writeMigration("intake.subject", "intake.message", "intake.subject")
 		rt, err = Open(ctx, nil)
 		must(t, err)
+		confirmPendingPIIForTest(t, rt)
 		query := "SELECT dataset_id, field, action, actor, source, changed_at, applied FROM _entity_meta ORDER BY dataset_id, field"
 		audit := privacyRows(t, rt, query)
 		if n := privacyRows(t, rt, "SELECT COUNT(*) FROM _entity_meta"); !strings.HasPrefix(n, "2 ") {
@@ -117,13 +118,14 @@ func TestPIIUnflagEnvironmentFallback(t *testing.T) {
 		rt, err = Open(ctx, nil)
 		must(t, err)
 		defer rt.Close()
+		confirmPendingPIIForTest(t, rt)
 		if salesPII(t, rt)["intake"]["subject"] {
 			t.Fatal("fallback approval was not applied")
 		}
 		var source, actor, changed string
 		var applied int
 		must(t, rt.sqlStore.DB().QueryRow("SELECT source, actor, changed_at, applied FROM _entity_meta WHERE dataset_id = 'sales' AND field = 'intake.subject'").Scan(&source, &actor, &changed, &applied))
-		if source != "env:ADMINITY_PII_UNFLAG" || actor == "" || changed == "" || applied != 1 {
+		if source != "env:ADMINITY_PII_UNFLAG; confirmed-by:admin" || actor == "" || changed == "" || applied != 1 {
 			t.Errorf("audit = %q %q %q %d", source, actor, changed, applied)
 		}
 	})

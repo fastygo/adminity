@@ -3,6 +3,7 @@
   "kind": "screen",
   "id": "crm-pipeline-board",
   "route": "/r/sales/deals-board",
+  "customRoute": true,
   "title": {
     "t": "crm.pipelineBoard"
   },

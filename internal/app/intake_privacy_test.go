@@ -372,6 +372,7 @@ intake.message
 			rt, err = Open(ctx, nil)
 			must(t, err)
 			defer rt.Close()
+			confirmPendingPIIForTest(t, rt)
 			flags = salesPII(t, rt)
 			if flags["intake"]["subject"] || flags["intake"]["message"] {
 				t.Errorf("approved removals were not applied: %v", flagList(flags))

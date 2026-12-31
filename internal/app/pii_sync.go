@@ -35,7 +35,7 @@ func syncPresetPII(ctx context.Context, svc *service.CoreService) error {
 }
 
 func (rt *Runtime) syncPII(ctx context.Context) error {
-	return syncPIIModel(ctx, rt.Svc, rt.sqlStore, sales.EntityModel())
+	return syncPIIModel(deferPIIUnflag(ctx), rt.Svc, rt.sqlStore, sales.EntityModel())
 }
 
 // piiUnflagApprovals reads the migration file first. ADMINITY_PII_UNFLAG is used only
@@ -88,6 +88,16 @@ func piiUnflagApprovals() (piiApprovals, error) {
 		}
 	}
 	return out, nil
+}
+
+type piiModeKey struct{}
+
+// piiMode controls when approved removals are applied.
+// A nil mode applies them, which only a confirmed administrator request may do at runtime.
+type piiMode struct {
+	readOnly bool
+	pending  []string
+	actor    string
 }
 
 type piiAuditKey struct{ dataset, field string }
@@ -202,13 +212,24 @@ func syncPIIModel(ctx context.Context, svc *service.CoreService, st *sqlstore.St
 			applied, recorded := audit[k]
 			switch {
 			case recorded && !applied:
-				// Finish an interrupted removal recorded by a previous start.
+				// Finish an interrupted removal recorded by a previous request.
 				remove = append(remove, r)
 			case !recorded && approvals.fields[r] && st != nil:
 				remove = append(remove, r)
 				fresh = append(fresh, k)
 			default:
 				denied = append(denied, d.ID+"."+r)
+			}
+		}
+		if mode, _ := ctx.Value(piiModeKey{}).(*piiMode); mode != nil && mode.actor == "" {
+			for _, r := range remove {
+				mode.pending = append(mode.pending, d.ID+"."+r)
+			}
+			remove = nil
+			for i := len(fresh) - 1; i >= 0; i-- {
+				if fresh[i].dataset == d.ID {
+					fresh = append(fresh[:i], fresh[i+1:]...)
+				}
 			}
 		}
 		next, changed, err := applyPIIFlags(d.EntityModel, want)
@@ -230,6 +251,14 @@ func syncPIIModel(ctx context.Context, svc *service.CoreService, st *sqlstore.St
 		sort.Strings(denied)
 		return fmt.Errorf("PII flag sync refused: existing dataset marks fields as pii that EntityModel no longer marks as pii: %s; restore the pii flags in EntityModel or add a new one-time approval for the collection.field in the PII migration file (primary) or ADMINITY_PII_UNFLAG (fallback); previously applied approvals cannot be reused",
 			strings.Join(denied, ", "))
+	}
+	mode, _ := ctx.Value(piiModeKey{}).(*piiMode)
+	if mode != nil && mode.readOnly {
+		return nil
+	}
+	if mode != nil && mode.actor != "" {
+		// Keep the approval actor and record the administrator who confirmed the removal.
+		approvals.source += "; confirmed-by:" + mode.actor
 	}
 	if st != nil {
 		q := func(s string) string { return sqlstore.Rebind(s, st.Dialect()) }
@@ -258,9 +287,11 @@ func syncPIIModel(ctx context.Context, svc *service.CoreService, st *sqlstore.St
 				return err
 			}
 		}
-		for k, applied := range audit {
-			if !applied {
-				fresh = append(fresh, k)
+		if mode == nil || mode.actor != "" {
+			for k, applied := range audit {
+				if !applied {
+					fresh = append(fresh, k)
+				}
 			}
 		}
 		for _, k := range fresh {
