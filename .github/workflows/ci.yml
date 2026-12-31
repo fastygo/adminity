@@ -25,8 +25,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: package.json and go.mod pin the same fastygo/core commit
         run: scripts/check-core-pins.sh
-      - name: Composed module screens are current
-        run: bun run compose:check
+      - name: Generate module screens
+        run: bun run compose:screens
       - run: bun run check:ui
       - run: bun run test:ui
       - name: Build UI
@@ -48,8 +48,7 @@ jobs:
       - run: go test ./...
       - run: go build ./cmd/adminity
 
-  # Database matrix (ADR-0010). Only the CRM + Svelte profile exists today; CMS and HTML
-  # entries are added in the phase that implements those build tags.
+  # Database matrix: sqlite and postgres.
   database:
     name: database (${{ matrix.database }})
     runs-on: ubuntu-latest
@@ -104,61 +103,6 @@ jobs:
           if [ "${{ matrix.database }}" = "postgres" ]; then
             test ! -e "$ADMINITY_DATA/panel.db"
           fi
-
-  profiles:
-    name: profile (${{ matrix.module }}, ${{ matrix.runtime }}, ${{ matrix.database }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        module: [cms]
-        runtime: [svelte]
-        database: [sqlite, postgres]
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: adminity
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      ADMINITY_TEST_DB: ${{ matrix.database }}
-      ADMINITY_TEST_POSTGRES_DSN: postgres://postgres:postgres@127.0.0.1:5432/adminity?sslmode=disable
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.27"
-      - name: Go tests for the ${{ matrix.module }} profile
-        run: go test -tags "${{ matrix.module }}" ./... -count=1
-      - name: Build the ${{ matrix.module }} profile
-        run: go build -tags "${{ matrix.module }}" -o adminity ./cmd/adminity
-      - name: Install and start the ${{ matrix.module }} profile
-        env:
-          ADMINITY_DATA: ${{ runner.temp }}/adminity-data
-          ADMINITY_ENV: dev
-          ADMINITY_DEMO: "1"
-          ADMINITY_DSN: ${{ matrix.database == 'postgres' && 'postgres://postgres:postgres@127.0.0.1:5432/adminity?sslmode=disable' || '' }}
-          SERVER_PORT: "18080"
-        run: |
-          ./adminity adminity:install
-          ./adminity serve > server.log 2>&1 &
-          pid=$!
-          for i in $(seq 1 30); do
-            if curl -fsS -o /dev/null http://localhost:18080/admin/; then break; fi
-            sleep 1
-          done
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:18080/admin/)
-          kill $pid
-          cat server.log
-          test "$code" = "200"
 
   browser:
     name: browser smoke

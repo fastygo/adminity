@@ -7,3 +7,4 @@ data/
 /bin/
 coverage/
 .DS_Store
+web/generated/
