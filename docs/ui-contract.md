@@ -53,7 +53,7 @@ Props named below are proposed contracts. Check and adapt them to the generated 
 | --- | --- | --- |
 | App shell, `App.tsx` | AdminShell + Sidebar + TopBar + Nav + Sheet + Disclosure | Desktop sidebar from `lg`; Sheet below `lg`. Group resources and custom pages; show counts with Badge. |
 | User menu and tenant switcher | Avatar + DropdownMenu+ + Select | Tenant change invalidates cached data and resets list cursors. |
-| Login, password recovery | LoginView + Form + Input + Label + Button | Development-only test login now; Authfly later. |
+| Login, password recovery | LoginView + Form + Input + Label + Button | Password sign-in, two-factor challenge, password recovery, and one button per configured social provider. |
 | Home dashboard | DashboardView + Grid + Card + Chart+ + PayloadFields | Stats above charts; latest records below. |
 | User dashboards | DashboardView + Dialog + Form + DataTable+ + DropdownMenu+ | Create, edit, share and delete dashboards. |
 | Resource list | ResourceView + DataTable+ + Pagination+ + Tabs+ | Server-side search, sorting, filtering; URL stores list state. |

@@ -42,6 +42,16 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 | ADMINITY_PII_UNFLAG | empty | Fallback used only when no migration file exists. Comma-separated specific collection.field entries, such as contacts.phone. Each approval is one-time |
 | ADMINITY_PII_UNFLAG_FILE | <data>/pii-unflag.txt | Primary path for one-time approvals to remove pii flags. A migration file with one collection.field entry per line, such as contacts.phone. See Removing PII flags |
 
+## Social sign-in
+
+Social sign-in is disabled unless `auth.config.json` configures providers. Copy `auth.config.example.json` to `auth.config.json` in the working directory or in `ADMINITY_DATA`, or set `ADMINITY_AUTH_CONFIG` to the file's path. The working-directory file takes precedence over the data-directory file. Restart the server after changing the configuration.
+
+Each provider names environment variables in `clientIdEnv` and `clientSecretEnv`; the credentials themselves are read only from those variables. Supported kinds are `builtin` (Google, GitHub and Microsoft) and `oidc` (a custom OAuth2 provider with explicit endpoints). The default callback is `/auth/<provider>/callback`; set `redirectUrl` to use another URL.
+
+Social sign-in never creates users and never links accounts by email. Users are created by an administrator or with `adminity:make-user`. A user signs in with a password and connects a provider under Connected accounts on the profile page, after confirming the password. Two-factor authentication still applies to social sign-in.
+
+Run `bun run test:browser:social` for the Playwright end-to-end test with a fake provider.
+
 ## Removing PII flags
 
 At startup, Adminity adds PII flags from the CRM EntityModel to existing sales datasets. If a stored field is PII but the EntityModel no longer marks it as PII, startup fails unless a one-time approval names that field.

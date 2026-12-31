@@ -2,7 +2,7 @@
 
 Tungsten reference: tungstengo/tungsten at bffb5eb. Status is one of: done, partial, stub, planned. A feature is done only when it covers the referenced Tungsten behavior.
 
-Audited 2027-01-01 (Auth epic A3.1 + A5): 58 features — 58 done, 0 partial, 0 stub, 0 planned.
+Audited 2027-01-01 (Auth epic A3.1 + A5 + social sign-in): 59 features — 59 done, 0 partial, 0 stub, 0 planned.
 
 | Feature | Tungsten reference | Adminity status | Commit |
 | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ Audited 2027-01-01 (Auth epic A3.1 + A5): 58 features — 58 done, 0 partial, 0 
 | Roles and permissions | admin roles | done (role matrix, multi-role assignment per user with union of grants, and per-record policies via Panel.AddRecordPolicy) | 84002cb |
 | Sign-in | admin auth | done (Laravel Go database sessions, bcrypt passwords, remember-me cookies via fastygo/auth over Entity v3 users; dev admin seeded only in dev mode) | 1174bda |
 | Two-factor sign-in | admin 2FA | done (TOTP QR SVG + manual secret setup, confirmation, login challenge, 8 single-use recovery codes, regenerate & disable behind password confirmation) | 1174bda |
+| Social sign-in and connected accounts | admin auth | done (providers from auth.config.json social.providers with credentials read from named environment variables; sign-in only for previously linked users, with two-factor challenge; profile connect behind password confirmation, disconnect, and linked provider display) | 8e23cfd |
 | Impersonation | plugins/impersonation | done | 64a6d78 |
 | Dashboards with charts | admin dashboard | done (stat cards, line chart, breakdown) | 64a6d78 |
 | Global search (Ctrl+K) | admin search | done | 64a6d78 |

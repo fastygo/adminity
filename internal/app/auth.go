@@ -229,6 +229,9 @@ func (rt *Runtime) Handler() (http.Handler, error) {
 			},
 		},
 	}
+	if rt.Panel != nil {
+		registerSocial(&opts, rt.Panel.Social())
+	}
 	app, err := laravel.New(opts)
 	if err != nil {
 		return nil, err

@@ -8,10 +8,11 @@
     "check:ui": "bun scripts/build-ui.ts check",
     "test:ui": "bun scripts/build-ui.ts test",
     "build": "bun run build:ui && go build -o adminity ./cmd/adminity",
-    "test:browser": "bun scripts/browser-smoke.ts"
+    "test:browser": "bun scripts/browser-smoke.ts",
+    "test:browser:social": "bun scripts/browser-social.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#d30745afd87a5b1f1dcdd9ce5be9df3e82abda40",
+    "@fastygo/core-workspace": "github:fastygo/core#8e23cfd6ef7566abcc5f41630d162220c817e87d",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "social": {
+    "providers": [
+      {
+        "name": "authfly",
+        "kind": "oidc",
+        "clientIdEnv": "AUTHFLY_CLIENT_ID",
+        "clientSecretEnv": "AUTHFLY_CLIENT_SECRET",
+        "scopes": [
+          "openid",
+          "email",
+          "profile"
+        ],
+        "authorizeUrl": "https://id.example.com/oauth/authorize",
+        "tokenUrl": "https://id.example.com/oauth/token",
+        "userinfoUrl": "https://id.example.com/oauth/userinfo"
+      }
+    ],
+    "linkByVerifiedEmail": false
+  }
+}

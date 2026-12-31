@@ -194,8 +194,14 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		return nil, err
 	}
 	rt.Svc.RequireMounts()
+	social, err := loadSocialAuth(DataDir())
+	if err != nil {
+		rt.Close()
+		return nil, err
+	}
 	cfg := panel.Config{
-		Path:        env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
+		Social: social,
+		Path:   env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
 		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
 		// Upload bytes live in the fastygo/server blob store of the database selected by ADMINITY_DSN.
 		Media:  rt.media,
@@ -307,7 +313,11 @@ func Options(ui fs.FS) laravel.Options {
 		panic(err)
 	}
 	mailLogPath := env("ADMINITY_MAIL_LOG", filepath.Join(dataDir, "mail.log"))
-	return laravel.Options{
+	social, err := loadSocialAuth(dataDir)
+	if err != nil {
+		panic(err)
+	}
+	opts := laravel.Options{
 		Drivers: []db.Driver{sqlite.Driver, postgres.Driver},
 		Users:   []laravel.UserProvider{laravel.Users[fgauth.User](authDB.users)},
 		Mailers: map[string]mail.Transport{
@@ -339,6 +349,8 @@ func Options(ui fs.FS) laravel.Options {
 		},
 		Commands: []laravel.Command{&makeUser{}, install{}, backup{}},
 	}
+	registerSocial(&opts, social)
+	return opts
 }
 
 // CRMFieldPolicies keeps the CRM workflow fields and the audit log read-only in the panel,
