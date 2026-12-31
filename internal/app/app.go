@@ -184,6 +184,9 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 			},
 		}
 	}
+	if rt.sqlStore != nil {
+		cfg.IndexLister = rt.sqlStore.ListIndexes
+	}
 	if err := rt.scrubIntake(ctx, time.Now().UTC()); err != nil {
 		rt.Close()
 		return nil, err
