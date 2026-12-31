@@ -2,7 +2,6 @@
   "name": "adminity",
   "private": true,
   "scripts": {
-    "postinstall": "bun scripts/link-core.ts",
     "compose:screens": "bun scripts/build-ui.ts screens",
     "build:ui": "bun scripts/build-ui.ts build",
     "check:ui": "bun scripts/build-ui.ts check",
@@ -11,7 +10,8 @@
     "test:browser": "bun scripts/browser-smoke.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#3aa7fb806d872fa0f8782e7d461e4951c18e3810",
+    "@fastygo/compose": "0.1.0",
+    "@fastygo/ui": "0.1.0",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
@@ -38,5 +38,8 @@
     "typescript": "^5.7.0",
     "vite": "^6.3.5",
     "vitest": "^3.0.0"
+  },
+  "fastygo": {
+    "coreCommit": "a97f5ded3562951617c9eae85f91b74f40307686"
   }
 }

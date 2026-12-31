@@ -70,7 +70,7 @@ Each approved removal is recorded once in the core database table _entity_meta, 
 ## Development
 
 ```sh
-bun install       # links @fastygo/core-tokens, -icons, -fonts, -specs, -ui and -panel from the pinned core commit
+bun install
 bun run check:ui
 bun run test:ui
 bun run build:ui  # builds the panel from fastygo/core and copies it to cmd/adminity/dist
@@ -79,7 +79,7 @@ go test ./...
 
 See [AGENTS.md](AGENTS.md), the ADRs in [docs/adr/](docs/adr/), [docs/slo.md](docs/slo.md) and the parity matrix [docs/parity-tungsten.md](docs/parity-tungsten.md).
 
-The design system lives in fastygo/core: tokens in `@fastygo/core-tokens`, skins Sky, Minimal and Grafite in `@fastygo/core-tokens/skins/`, and Iconoir solid icons in `@fastygo/core-icons` ([ADR-0005](docs/adr/ADR-0005-skins-and-theme.md)). Specs live only in fastygo/core; Adminity keeps only `design/modules/<module>/` and an optional starter skin.
+The design system lives in fastygo/core: tokens in `@fastygo/ui/tokens.css`, skins Sky, Minimal and Grafite in `@fastygo/ui/skins/`, and Iconoir solid icons in `@fastygo/ui/icons` ([ADR-0005](docs/adr/ADR-0005-skins-and-theme.md)). Specs live only in fastygo/core; Adminity keeps only `design/modules/<module>/` and an optional starter skin.
 
 On start, uploads stored as files by earlier versions (`<data>/uploads/<digest>`) are migrated into the fastygo/server media store (fastygo/core ADR-0002). The old files and the meta `uploads` table are kept as a backup.
 

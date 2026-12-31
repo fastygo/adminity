@@ -22,7 +22,7 @@ try {
   const contract = join(tmp, "contract.json");
   code = run(["go", "run", "./cmd/contract", contract]);
   if (code === 0) {
-    const cli = join(root, "node_modules", "@fastygo", "core-workspace", "tools", "compose", "cli.ts");
+    const cli = join(root, "node_modules", "@fastygo", "compose", "tools", "compose", "cli.js");
     const common = ["--manifest", "design/modules/crm/manifest.json", "--contract", contract];
     let args: string[];
     if (mode === "screens") args = ["screens", ...common, "--out", "web/generated/crm"];

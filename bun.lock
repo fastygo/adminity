@@ -5,7 +5,8 @@
     "": {
       "name": "adminity",
       "dependencies": {
-        "@fastygo/core-workspace": "github:fastygo/core#3aa7fb806d872fa0f8782e7d461e4951c18e3810",
+        "@fastygo/compose": "0.1.0",
+        "@fastygo/ui": "0.1.0",
         "markdown-it": "^14.1.0",
         "prosemirror-commands": "^1.7.1",
         "prosemirror-dropcursor": "^1.8.2",
@@ -106,7 +107,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fastygo/core-workspace": ["@fastygo/core-workspace@github:fastygo/core#3aa7fb8", { "bin": { "fastygo-compose": "./tools/compose/cli.ts" } }, "fastygo-core-3aa7fb8", "sha512-2KTMTuRqLFzEdyMdoUV5TLtFa/xNl3H4S5yL0Rxly0pjFn9qqErZ5qNJdQIwh6n+t/OtuWqiDJMEQB99YYuCpw=="],
+    "@fastygo/compose": ["@fastygo/compose@0.1.0", "", { "dependencies": { "@fastygo/ui": "0.1.0" }, "peerDependencies": { "svelte": "^5" }, "optionalPeers": ["svelte"], "bin": { "fastygo-compose": "tools/compose/cli.js" } }, "sha512-Lvm8OyES/ocykXW3C95CtPqAWE88ioom8l1WCt/Xe7ZXysd8OeK6WJc2+sU4ywyiz1cnpBRzR7Csy2LQhiD1Sw=="],
+
+    "@fastygo/ui": ["@fastygo/ui@0.1.0", "", { "dependencies": { "@sveltejs/vite-plugin-svelte": "^5.0.3", "@testing-library/svelte": "^5.2.4", "clsx": "^2.1.1", "jsdom": "^26.1.0", "markdown-it": "^14.1.0", "prosemirror-commands": "^1.7.1", "prosemirror-dropcursor": "^1.8.2", "prosemirror-gapcursor": "^1.3.2", "prosemirror-history": "^1.4.1", "prosemirror-inputrules": "^1.5.0", "prosemirror-keymap": "^1.2.3", "prosemirror-markdown": "^1.13.2", "prosemirror-model": "^1.25.0", "prosemirror-schema-list": "^1.5.1", "prosemirror-state": "^1.4.3", "prosemirror-transform": "^1.10.4", "prosemirror-view": "^1.40.0", "svelte-check": "^4.1.0", "tailwind-merge": "^3.7.3", "typescript": "^5.7.0", "vite": "^6.3.5", "vitest": "^3.0.0" }, "peerDependencies": { "svelte": "^5" } }, "sha512-tt3KHwm+6cWmJOsqnA8H77NU5WpCdrWc4bx4Sk4tml0BQJRQIjDX7HfrDTVy4UaUvkfJPkPhKNxuAeYCac3jnw=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

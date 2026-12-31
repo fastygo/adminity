@@ -10,7 +10,7 @@ Dependency direction: `fastygo/server` <- `fastygo/core` <- Adminity + `fastygo/
 - Commit to `main` only. Pull with rebase before pushing. No force-push, no tags, no releases.
 - Read `docs/adr/` ADRs before changing architecture.
 - `docs/parity-tungsten.md` is the parity matrix. Keep its single table (feature, Tungsten reference, Adminity status, commit) and update the status and commit when a feature lands.
-- The admin core (panel, schema, auth, meta, sanitize, storage) and the design system (tokens, skins, icons, fonts, specs, generated UI, Svelte panel) live in fastygo/core. Do not copy them back into Adminity. Change them in fastygo/core, then bump the pinned core commit here (`go.mod` and the `@fastygo/core-workspace` git dependency in `package.json`).
+- The admin core (panel, schema, auth, meta, sanitize, storage) and the design system (tokens, skins, icons, fonts, specs, generated UI, Svelte panel) live in fastygo/core. Do not copy them back into Adminity. Change them in fastygo/core, then bump the pinned core commit here (`go.mod`; use the matching `@fastygo/ui` and `@fastygo/compose` versions in `package.json` and set `fastygo.coreCommit`).
 - Design ownership: the UI contract, skins, shared component specs and the Iconoir mapping belong to the design track in fastygo/core. Specs live only in fastygo/core. Adminity keeps only `design/modules/<module>/` and an optional starter skin layered on the core tokens.
 - After a core bump run `bun run build:ui` and commit `cmd/adminity/dist`.
 - The development login `admin` / `admin@123` works only in development mode.
@@ -19,7 +19,7 @@ Dependency direction: `fastygo/server` <- `fastygo/core` <- Adminity + `fastygo/
 ## Commands
 
 ```sh
-bun install          # also links the @fastygo/core-* packages from the pinned core commit
+bun install
 bun run check:ui
 bun run test:ui
 bun run build:ui     # builds the core panel and copies it to cmd/adminity/dist
@@ -36,7 +36,7 @@ Console: `adminity:install`, `adminity:make-user`, `adminity:backup`.
 - `cmd/adminity`: binary and embedded `dist/`, built from the fastygo/core panel.
 - `internal/app`: CRM wiring, seeds, console commands, field policies and the upload migration.
 - `design/modules/<module>/`: module screen specs of this starter.
-- `scripts/link-core.ts`, `scripts/build-panel.ts`: link and build the core packages.
+- `scripts/build-ui.ts`: build the panel with the published `@fastygo/compose` package.
 
 ## Schema-first pipeline (ADR-0011)
 

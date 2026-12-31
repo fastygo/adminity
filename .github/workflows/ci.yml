@@ -23,7 +23,7 @@ jobs:
         with:
           bun-version: "1.4.4"
       - run: bun install --frozen-lockfile
-      - name: package.json and go.mod pin the same fastygo/core commit
+      - name: npm packages and go.mod use the same fastygo/core
         run: scripts/check-core-pins.sh
       - name: Generate module screens
         run: bun run compose:screens
@@ -39,7 +39,7 @@ jobs:
           for m in design/modules/*/manifest.json; do
             args+=(--module "$(dirname "$m")")
           done
-          bun node_modules/@fastygo/core-workspace/packages/specs/validator/specs-check.ts --root node_modules/@fastygo/core-workspace "${args[@]}"
+          bun node_modules/@fastygo/compose/packages/specs/validator/specs-check.js --root node_modules/@fastygo/compose "${args[@]}"
       - name: Module manifests are valid
         run: go run github.com/fastygo/core/manifest/cmd/manifestcheck -root . design/modules/*/manifest.json
       - name: OpenAPI document matches the registered routes
