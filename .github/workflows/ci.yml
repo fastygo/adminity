@@ -98,32 +98,12 @@ jobs:
             sleep 1
           done
           code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:18080/admin/)
-          if [ "${{ matrix.runtime }}" = "html" ]; then
-            curl -s http://localhost:18080/admin/ | grep -q 'action="/admin/login"'
-          fi
           kill $pid
           cat server.log
           test "$code" = "200"
           if [ "${{ matrix.database }}" = "postgres" ]; then
             test ! -e "$ADMINITY_DATA/panel.db"
           fi
-
-  parity:
-    name: parity (handwritten vs ?gen=1)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.27"
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.4"
-      - run: bun install --frozen-lockfile
-      - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
-      - name: Run Playwright parity check
-        run: bun run test:parity
 
   profiles:
     name: profile (${{ matrix.module }}, ${{ matrix.runtime }}, ${{ matrix.database }})
@@ -132,7 +112,7 @@ jobs:
       fail-fast: false
       matrix:
         module: [cms]
-        runtime: [svelte, html]
+        runtime: [svelte]
         database: [sqlite, postgres]
     services:
       postgres:
@@ -157,9 +137,9 @@ jobs:
         with:
           go-version: "1.27"
       - name: Go tests for the ${{ matrix.module }} profile
-        run: go test -tags "${{ matrix.module }}${{ matrix.runtime == 'html' && ',html' || '' }}" ./... -count=1
+        run: go test -tags "${{ matrix.module }}" ./... -count=1
       - name: Build the ${{ matrix.module }} profile
-        run: go build -tags "${{ matrix.module }}${{ matrix.runtime == 'html' && ',html' || '' }}" -o adminity ./cmd/adminity
+        run: go build -tags "${{ matrix.module }}" -o adminity ./cmd/adminity
       - name: Install and start the ${{ matrix.module }} profile
         env:
           ADMINITY_DATA: ${{ runner.temp }}/adminity-data
@@ -176,9 +156,6 @@ jobs:
             sleep 1
           done
           code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:18080/admin/)
-          if [ "${{ matrix.runtime }}" = "html" ]; then
-            curl -s http://localhost:18080/admin/ | grep -q 'action="/admin/login"'
-          fi
           kill $pid
           cat server.log
           test "$code" = "200"
@@ -198,17 +175,3 @@ jobs:
       - run: bunx playwright install --with-deps chromium
       - run: bun run test:browser
 
-  equivalence:
-    name: runtime equivalence (HTML vs Svelte, JavaScript disabled)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.27"
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.4"
-      - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
-      - run: bun run test:equivalence

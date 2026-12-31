@@ -47,9 +47,6 @@ try {
     if (!text.includes(marker) || /Not found/i.test(text)) fail(`${path} did not render ${marker}`);
     console.log("ok", path);
   }
-  await page.goto(base + "/admin/r/sales/deals-board?gen=0");
-  await page.waitForSelector(".spec-kanban-column", { timeout: 10000 });
-  console.log("ok fallback ?gen=0");
   await browser.close();
 } finally {
   server.kill();

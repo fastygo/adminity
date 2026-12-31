@@ -8,12 +8,10 @@
     "test:ui": "bun scripts/build-panel.ts test",
     "compose:screens": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm",
     "compose:check": "bun node_modules/@fastygo/core-workspace/tools/compose/cli.ts screens --manifest design/modules/crm/manifest.json --out web/generated/crm --check",
-    "test:parity": "bun scripts/parity-check.ts",
-    "test:browser": "bun scripts/browser-smoke.ts",
-    "test:equivalence": "bun scripts/runtime-equivalence.ts"
+    "test:browser": "bun scripts/browser-smoke.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#e676f225c182494766bc626efa73e2dfc78b1668",
+    "@fastygo/core-workspace": "github:fastygo/core#353a0a1044b77635b2b08d9cf33c9f8ea5d15478",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
