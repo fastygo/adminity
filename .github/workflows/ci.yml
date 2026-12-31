@@ -39,7 +39,7 @@ jobs:
           for m in design/modules/*/manifest.json; do
             args+=(--module "$(dirname "$m")")
           done
-          bun node_modules/@fastygo/compose/packages/specs/validator/specs-check.js --root node_modules/@fastygo/compose "${args[@]}"
+          bun node_modules/@fastygo/core-workspace/packages/specs/validator/specs-check.ts --root node_modules/@fastygo/core-workspace "${args[@]}"
       - name: Module manifests are valid
         run: go run github.com/fastygo/core/manifest/cmd/manifestcheck -root . design/modules/*/manifest.json
       - name: OpenAPI document matches the registered routes

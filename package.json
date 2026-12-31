@@ -11,7 +11,7 @@
     "test:browser": "bun scripts/browser-smoke.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#f0bba9ecbc1713a375cd11a63ecd1ab4aa636089",
+    "@fastygo/core-workspace": "github:fastygo/core#d30745afd87a5b1f1dcdd9ce5be9df3e82abda40",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
