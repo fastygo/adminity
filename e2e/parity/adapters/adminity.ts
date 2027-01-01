@@ -1948,10 +1948,14 @@ export async function runAdminityScenarios(
           for (const path of ["/admin/p/calendar", "/admin/p/mcp"]) {
             await page.goto(`${inst.base}${path}`);
             await page.waitForSelector(".content", { timeout: 15000 });
-            const txt = (await page.locator(".content").innerText()).trim();
-            if (txt.length < 20 || /Not found/i.test(txt)) {
-              throw new Error(`Plugin page ${path} failed to render: ${txt.slice(0, 120)}`);
-            }
+            await page.waitForFunction(
+              () => {
+                const txt = document.querySelector(".content")?.textContent?.trim() ?? "";
+                return txt.length >= 20 && !/Not found/i.test(txt);
+              },
+              null,
+              { timeout: 15000 },
+            );
           }
           outcomes.push({
             scenarioId: sc.id,
