@@ -17,6 +17,7 @@ import (
 // Loaded from ADMINITY_TENANTS_CONFIG or <data>/tenants.json when present.
 type TenantsConfig struct {
 	Label       string              `json:"label,omitempty"`
+	Column      string              `json:"column,omitempty"`
 	Tenants     []TenantConfigEntry `json:"tenants"`
 	Memberships map[string][]string `json:"memberships"`
 }
@@ -114,8 +115,18 @@ func (c *TenantsConfig) panelTenancy() *panel.Tenancy {
 	for k, v := range c.Memberships {
 		members[strings.ToLower(strings.TrimSpace(k))] = v
 	}
+	col := strings.TrimSpace(c.Column)
+	if col == "" {
+		for _, t := range c.Tenants {
+			if t.Column {
+				col = "tenant_id"
+				break
+			}
+		}
+	}
 	return &panel.Tenancy{
 		Label:        c.Label,
+		Column:       col,
 		TenantScoped: profileTenantScoped(),
 		Of: func(_ context.Context, s meta.Session) []panel.Tenant {
 			ids := members[strings.ToLower(strings.TrimSpace(s.Username))]

@@ -18,15 +18,6 @@ import (
 
 	fgauth "github.com/fastygo/auth"
 	laravel "go.laravel.com"
-	lgauth "go.laravel.com/auth"
-	"go.laravel.com/config"
-	"go.laravel.com/db"
-	"go.laravel.com/db/postgres"
-	"go.laravel.com/db/sqlite"
-	"go.laravel.com/mail"
-	"go.laravel.com/middleware"
-	"go.laravel.com/routing"
-	"go.laravel.com/web"
 
 	"github.com/fastygo/crm/pkg/crm"
 	"github.com/fastygo/crm/pkg/presets/sales"
@@ -37,6 +28,7 @@ import (
 	"github.com/fastygo/server/pkg/store/factory"
 	"github.com/fastygo/server/pkg/store/sqlstore"
 
+	"github.com/fastygo/core/appkit"
 	"github.com/fastygo/core/storage"
 
 	"github.com/fastygo/core/meta"
@@ -336,57 +328,9 @@ func seedCRMDemo(ctx context.Context, svc *service.CoreService) error {
 	return seedSalesEU(ctx, svc)
 }
 
-// Options returns the Laravel Go application options.
+// Options returns the Laravel Go application options built via fastygo/core/appkit.
 func Options(ui fs.FS) laravel.Options {
-	ctx := context.Background()
-	dataDir := DataDir()
-	authDB, err := openAuthStore(ctx, dataDir, DevMode())
-	if err != nil {
-		panic(err)
-	}
-	appKey, err := ensureAppKey(dataDir)
-	if err != nil {
-		panic(err)
-	}
-	mailLogPath := env("ADMINITY_MAIL_LOG", filepath.Join(dataDir, "mail.log"))
-	social, err := loadStartupSocialAuth(ctx, dataDir)
-	if err != nil {
-		panic(err)
-	}
-	opts := laravel.Options{
-		Drivers: []db.Driver{sqlite.Driver, postgres.Driver},
-		Users:   []laravel.UserProvider{laravel.Users[fgauth.User](authDB.users)},
-		Mailers: map[string]mail.Transport{
-			"log": &fileMailTransport{path: mailLogPath},
-		},
-		Configure: func(cfg *config.Config, _ *config.Env) {
-			cfg.App.Key = appKey
-			cfg.App.URL = env("APP_URL", "http://localhost:8000")
-			cfg.Database.Default = ""
-			cfg.Database.URL = authDB.dsn
-			cfg.Session.Driver = "database"
-			cfg.Session.Table = "sessions"
-			cfg.Session.Cookie = "laravel_session"
-		},
-		Middleware: func(m *laravel.Middleware, _ *config.Config) {
-			m.Remove(middleware.ValidateCSRFToken{}, middleware.TrustHosts{})
-			m.Web = append(m.Web, fgauth.RememberHash{}, lgauth.Session[fgauth.User]{}, fgauth.SessionBridge{})
-		},
-		Routes: laravel.Routes{
-			Web: func(r *routing.Router, cfg *config.Config) {
-				rt, err := Open(context.Background(), ui)
-				if err != nil {
-					panic(err)
-				}
-				rt.startIntakeRetention()
-				panel.Mount(r, rt.Panel)
-				r.Get("/", func(req *web.Request) *web.Response { return web.Redirect(rt.Panel.Path() + "/") })
-			},
-		},
-		Commands: []laravel.Command{&makeUser{}, &install{}, backup{}},
-	}
-	registerSocial(&opts, social)
-	return opts
+	return appkit.Options(AppConfig(ui))
 }
 
 // CRMFieldPolicies keeps the CRM workflow fields and the audit log read-only in the panel,

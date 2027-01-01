@@ -1,17 +1,21 @@
-// Command contract exports the core panel contract for build-time screen validation.
+// Command contract exports the core panel contract and module manifest list for build-time screen validation.
 // It uses a temporary development database and does not touch application data.
 package main
 
 import (
 	"context"
+	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"strings"
 
+	"github.com/fastygo/core/appkit"
+
 	"github.com/fastygo/adminity/internal/app"
 )
 
-func export(out string) error {
+func export(out, manifestsOut string) error {
 	dir, err := os.MkdirTemp("", "adminity-contract-")
 	if err != nil {
 		return err
@@ -42,15 +46,30 @@ func export(out string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(out, data, 0o600)
+	if err := os.WriteFile(out, data, 0o600); err != nil {
+		return err
+	}
+	if manifestsOut != "" {
+		raw, err := json.MarshalIndent(appkit.ManifestPaths(app.Modules()), "", "  ")
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(manifestsOut, append(raw, '\n'), 0o600); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func main() {
+	var manifestsOut string
+	flag.StringVar(&manifestsOut, "manifests", "", "optional path to write the ordered module manifest JSON array")
+	flag.Parse()
 	var err error
-	if len(os.Args) != 2 {
-		err = fmt.Errorf("usage: contract <output.json>")
+	if flag.NArg() != 1 {
+		err = fmt.Errorf("usage: contract [--manifests <manifests.json>] <output.json>")
 	} else {
-		err = export(os.Args[1])
+		err = export(flag.Arg(0), manifestsOut)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "export contract:", err)

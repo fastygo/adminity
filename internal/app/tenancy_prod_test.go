@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -11,7 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/fastygo/server/pkg/domain"
 	"go.laravel.com/console"
 )
 
@@ -79,6 +82,31 @@ func TestProductionMultiTenancyIsolation(t *testing.T) {
 	makeUserCLI(t, ctx, "alice@orga.test", "alice", "StrongPass!1", "admin")
 	makeUserCLI(t, ctx, "bob@orgb.test", "bob", "StrongPass!2", "admin")
 	makeUserCLI(t, ctx, "outsider@none.test", "outsider", "StrongPass!3", "admin")
+
+	// Ensure the shared sales dataset carries the tenant_id column for column-tenancy.
+	{
+		stRT, err := OpenStores(ctx)
+		if err != nil {
+			t.Fatalf("open stores: %v", err)
+		}
+		admin := domain.OfflinePrincipal{}
+		dss, err := stRT.Svc.ListDatasets(ctx, admin)
+		if err != nil {
+			stRT.Close()
+			t.Fatalf("list datasets: %v", err)
+		}
+		for _, ds := range dss {
+			if ds.ID == "sales" {
+				model := strings.Replace(string(ds.EntityModel), `{"name": "title", "type": "string", "required": true}`, `{"name": "title", "type": "string", "required": true}, {"name": "tenant_id", "type": "string"}`, 1)
+				ds.EntityModel = []byte(model)
+				if _, err := stRT.Svc.CreateDataset(ctx, admin, ds); err != nil {
+					stRT.Close()
+					t.Fatalf("update sales model: %v", err)
+				}
+			}
+		}
+		stRT.Close()
+	}
 
 	rt, err := Open(ctx, nil)
 	if err != nil {
@@ -166,5 +194,69 @@ func TestProductionMultiTenancyIsolation(t *testing.T) {
 	// Bob cannot CSV-import into org-a's dataset.
 	if w, _ := bob.do(http.MethodPost, "/admin/api/resources/sales_org_a/contacts/import.csv?atomic=1", []byte("id,name,email\nc9,Evil,e@b.test\n")); w.Code != http.StatusNotFound && w.Code != http.StatusForbidden {
 		t.Fatalf("bob import into org-a: want 403/404, got %d %s", w.Code, w.Body.String())
+	}
+}
+
+func TestProductionColumnTenancyIsolation(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("ADMINITY_DATA", dir)
+	t.Setenv("ADMINITY_DSN", os.Getenv("ADMINITY_TEST_POSTGRES_DSN"))
+	t.Setenv("ADMINITY_ENV", "production")
+	t.Setenv("APP_ENV", "")
+	t.Setenv("ADMINITY_DEMO", "0")
+	t.Setenv("ADMINITY_PATH", "/admin")
+
+	cfgJSON := `{
+		"label": "Organization",
+		"tenants": [
+			{"id": "col-a", "name": "Col A", "column": true},
+			{"id": "col-b", "name": "Col B", "column": true}
+		],
+		"memberships": {
+			"alice": ["col-a"],
+			"bob": ["col-b"]
+		}
+	}`
+	if err := os.WriteFile(filepath.Join(dir, "tenants.json"), []byte(cfgJSON), 0o640); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx := context.Background()
+	var out bytes.Buffer
+	if err := (&install{}).Run(ctx, console.New(strings.NewReader(""), &out, &out)); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	makeUserCLI(t, ctx, "alice@cola.test", "alice", "StrongPass!1", "admin")
+	makeUserCLI(t, ctx, "bob@colb.test", "bob", "StrongPass!2", "admin")
+
+	rt, err := Open(ctx, nil)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	defer rt.Close()
+	h := appHandler(rt)
+
+	alice := loginAs(t, h, "alice", "StrongPass!1")
+	bob := loginAs(t, h, "bob", "StrongPass!2")
+
+	// Per fastygo/server ADR-0028, both column tenants can create the same record ID without conflict.
+	sharedID := fmt.Sprintf("shared-deal-%d", time.Now().UnixNano())
+	wA, _ := alice.do(http.MethodPost, "/admin/api/resources/sales/deals/records", []byte(fmt.Sprintf(`{"id":%q,"data":{"title":"Alice Only","amount":100,"lastActivityAt":"2027-01-01T10:00:00Z"}}`, sharedID)))
+	if wA.Code != http.StatusCreated {
+		t.Fatalf("alice create %s: %d %s", sharedID, wA.Code, wA.Body.String())
+	}
+	wB, _ := bob.do(http.MethodPost, "/admin/api/resources/sales/deals/records", []byte(fmt.Sprintf(`{"id":%q,"data":{"title":"Bob Only","amount":200,"lastActivityAt":"2027-01-01T10:00:00Z"}}`, sharedID)))
+	if wB.Code != http.StatusCreated {
+		t.Fatalf("bob create %s: %d %s", sharedID, wB.Code, wB.Body.String())
+	}
+
+	// Each tenant sees only its own record.
+	getA, _ := alice.do(http.MethodGet, "/admin/api/resources/sales/deals/records/"+sharedID, nil)
+	if getA.Code != http.StatusOK || !strings.Contains(getA.Body.String(), "Alice Only") || strings.Contains(getA.Body.String(), "Bob Only") {
+		t.Fatalf("alice read %s: %d %s", sharedID, getA.Code, getA.Body.String())
+	}
+	getB, _ := bob.do(http.MethodGet, "/admin/api/resources/sales/deals/records/"+sharedID, nil)
+	if getB.Code != http.StatusOK || !strings.Contains(getB.Body.String(), "Bob Only") || strings.Contains(getB.Body.String(), "Alice Only") {
+		t.Fatalf("bob read %s: %d %s", sharedID, getB.Code, getB.Body.String())
 	}
 }
