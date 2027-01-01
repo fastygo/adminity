@@ -13,9 +13,11 @@ import (
 	"github.com/fastygo/core/appkit"
 
 	"github.com/fastygo/adminity/internal/app"
+	"github.com/fastygo/adminity/internal/modules/cabinet"
+	"github.com/fastygo/adminity/internal/modules/tasks"
 )
 
-func export(out, manifestsOut string) error {
+func export(appName, out, manifestsOut string) error {
 	dir, err := os.MkdirTemp("", "adminity-contract-")
 	if err != nil {
 		return err
@@ -37,20 +39,56 @@ func export(out, manifestsOut string) error {
 		}
 	}
 	ctx := context.Background()
-	rt, err := app.Open(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer rt.Close()
-	data, err := rt.Panel.ContractJSON(ctx)
-	if err != nil {
-		return err
+	var (
+		data      []byte
+		manifests []string
+	)
+	switch appName {
+	case "adminity", "crm":
+		rt, err := app.Open(ctx, nil)
+		if err != nil {
+			return err
+		}
+		defer rt.Close()
+		data, err = rt.Panel.ContractJSON(ctx)
+		if err != nil {
+			return err
+		}
+		manifests = appkit.ManifestPaths(app.Modules())
+	case "cabinet":
+		cfg := cabinet.Config(nil)
+		cfg.DataDir = dir
+		rt, err := appkit.Open(ctx, cfg)
+		if err != nil {
+			return err
+		}
+		defer rt.Close()
+		data, err = rt.Panel.ContractJSON(ctx)
+		if err != nil {
+			return err
+		}
+		manifests = appkit.ManifestPaths(cfg.Modules)
+	case "tasks":
+		cfg := tasks.Config(nil)
+		cfg.DataDir = dir
+		rt, err := appkit.Open(ctx, cfg)
+		if err != nil {
+			return err
+		}
+		defer rt.Close()
+		data, err = rt.Panel.ContractJSON(ctx)
+		if err != nil {
+			return err
+		}
+		manifests = appkit.ManifestPaths(cfg.Modules)
+	default:
+		return fmt.Errorf("unknown --app %q (expected adminity, cabinet, or tasks)", appName)
 	}
 	if err := os.WriteFile(out, data, 0o600); err != nil {
 		return err
 	}
 	if manifestsOut != "" {
-		raw, err := json.MarshalIndent(appkit.ManifestPaths(app.Modules()), "", "  ")
+		raw, err := json.MarshalIndent(manifests, "", "  ")
 		if err != nil {
 			return err
 		}
@@ -62,14 +100,18 @@ func export(out, manifestsOut string) error {
 }
 
 func main() {
-	var manifestsOut string
+	var (
+		appName      string
+		manifestsOut string
+	)
+	flag.StringVar(&appName, "app", "adminity", "application to export contract for (adminity, cabinet, tasks)")
 	flag.StringVar(&manifestsOut, "manifests", "", "optional path to write the ordered module manifest JSON array")
 	flag.Parse()
 	var err error
 	if flag.NArg() != 1 {
-		err = fmt.Errorf("usage: contract [--manifests <manifests.json>] <output.json>")
+		err = fmt.Errorf("usage: contract [--app <adminity|cabinet|tasks>] [--manifests <manifests.json>] <output.json>")
 	} else {
-		err = export(flag.Arg(0), manifestsOut)
+		err = export(appName, flag.Arg(0), manifestsOut)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "export contract:", err)

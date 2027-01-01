@@ -51,7 +51,7 @@ jobs:
         run: go test ./internal/app -run TestOpenAPIIncludesCRMRoutesAndMatchesSnapshot -count=1
       - run: go vet ./...
       - run: go test ./...
-      - run: go build ./cmd/adminity
+      - run: go build ./cmd/adminity ./cmd/starter ./cmd/cabinet ./cmd/tasks
 
   # Database matrix: sqlite and postgres.
   database:
@@ -125,6 +125,9 @@ jobs:
       - run: bun run test:browser
       - run: bun run test:browser:social
       - run: bun run test:browser:social-tenants
+      - run: bun run test:browser:starter
+      - run: bun run test:browser:cabinet
+      - run: bun run test:browser:tasks
 
   parity:
     name: parity

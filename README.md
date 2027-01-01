@@ -27,6 +27,36 @@ By default in production (`ADMINITY_ENV=production`, `ADMINITY_DEMO` unset or `0
 
 `adminity:make-user` creates or updates a local user account (password hash + panel role) so you can sign in immediately at `/admin/`. Outgoing mail (such as password-reset links) uses the built-in `log` mail transport by default and writes messages to `ADMINITY_MAIL_LOG` (default `<data>/mail.log`); configure a real mail transport before relying on email delivery in production.
 
+
+## Applications built from one `fastygo/core`
+
+All four binaries share one pinned `fastygo/core` version and require zero changes to `fastygo/core`:
+
+| App | Binary | Module & Manifest | Demo Seed | Browser Smoke |
+| --- | --- | --- | --- | --- |
+| Sales CRM | `./cmd/adminity` | `internal/app/crm_module.go`, `design/modules/crm/manifest.json` | `adminity:install --demo` | `bun run test:browser` |
+| Client Cabinet (Support Tickets) | `./cmd/cabinet` | `internal/modules/cabinet`, `design/modules/cabinet/manifest.json` | `cabinet:install --demo` | `bun run test:browser:cabinet` |
+| Project / Task Manager | `./cmd/tasks` | `internal/modules/tasks`, `design/modules/tasks/manifest.json` | `tasks:install --demo` | `bun run test:browser:tasks` |
+| Empty Starter (Auth/Roles/Media/Backups) | `./cmd/starter` | none (`Modules: nil`) | — | `bun run test:browser:starter` |
+
+Example — running Client Cabinet or Project/Task Manager in production mode:
+
+```sh
+# Client Cabinet (Support Tickets)
+bun run build:cabinet
+go build -o cabinet ./cmd/cabinet
+./cabinet cabinet:install                 # add --demo or ADMINITY_DEMO=1 for sample tickets
+./cabinet cabinet:make-user --email admin@example.com --password 'change-this' --role admin
+./cabinet serve
+
+# Project / Task Manager
+bun run build:tasks
+go build -o tasks ./cmd/tasks
+./tasks tasks:install                     # add --demo or ADMINITY_DEMO=1 for sample projects/tasks
+./tasks tasks:make-user --email admin@example.com --password 'change-this' --role admin
+./tasks serve
+```
+
 ## Backup and restore
 
 Create a backup from the panel (Plugins → Backups) or via CLI (`./adminity adminity:backup`). Backups are self-describing JSON files written to `<data>/backups/` with a SHA-256 checksum, all active-tenant datasets, panel metadata (roles, users, settings, views, notifications, activity), and uploaded media files.
