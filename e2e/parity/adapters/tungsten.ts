@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { totpCode } from "../totp.ts";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -86,6 +86,7 @@ export async function runTungstenScenarios(
   const port = await findFreePort();
   const base = `http://127.0.0.1:${port}`;
 
+  let worker: ReturnType<typeof Bun.spawn> | undefined;
   let proc: ReturnType<typeof Bun.spawn> | undefined;
   let browser: Browser | undefined;
   const outcomes: ScenarioOutcome[] = [];
@@ -136,7 +137,12 @@ export async function runTungstenScenarios(
     db.run("UPDATE users SET role = 'admin' WHERE email = 'parity@example.test'");
     db.close();
 
-    proc = Bun.spawn([bin, "serve"], { cwd: workDir, stdout: "pipe", stderr: "pipe" });
+    const logPath = join(workDir, "serve.log");
+    const logFd = openSync(logPath, "a");
+    proc = Bun.spawn([bin, "serve"], { cwd: workDir, stdout: logFd, stderr: logFd });
+    // Queued mail (password reset) is delivered by a worker; the log mailer writes the body to serve.log.
+    const workerLog = openSync(join(workDir, "worker.log"), "a");
+    worker = Bun.spawn([bin, "queue:work"], { cwd: workDir, stdout: workerLog, stderr: workerLog });
     await waitForReady(`${base}/up`);
 
     browser = await launchBrowser();
@@ -587,36 +593,105 @@ export async function runTungstenScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "password-recovery-flow") {
+          const resetEmail = "resetparity@example.test";
+          const oldPass = "OldPass!123";
+          const newPass = "ResetParity!987";
+          const mk = Bun.spawnSync(
+            [bin, "admin:make-user", "-n", "--email", resetEmail, "--name", "Reset Parity", "--password", oldPass],
+            { cwd: workDir, stdin: "ignore", stdout: "pipe", stderr: "pipe" },
+          );
+          if (mk.exitCode !== 0) throw new Error(`Tungsten make reset user failed: ${mk.stderr.toString()} ${mk.stdout.toString()}`);
+          {
+            const db = new Database(join(workDir, "database.sqlite"));
+            db.run("UPDATE users SET role = 'admin' WHERE email = ?", [resetEmail]);
+            db.close();
+          }
           await page.goto(`${base}/admin/login`);
-          const check = await page.evaluate(async (invalidToken) => {
+          const check = await page.evaluate(async ({ email, invalidToken }) => {
             const xsrf = (() => {
               const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
               return m ? decodeURIComponent(m[1]) : "";
             })();
-            const forgot = await fetch("/admin/api/password/forgot", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
-              body: JSON.stringify({ email: "parity@example.test" }),
-            });
+            const headers = { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf };
+            const forgot = await fetch("/admin/api/password/forgot", { method: "POST", headers, body: JSON.stringify({ email }) });
             const reset = await fetch("/admin/api/password/reset", {
               method: "POST",
-              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
-              body: JSON.stringify({ email: "parity@example.test", token: invalidToken, password: "NewPassword123!", password_confirmation: "NewPassword123!" }),
+              headers,
+              body: JSON.stringify({ email, token: invalidToken, password: "NewPassword123!", password_confirmation: "NewPassword123!" }),
             });
             return { forgotStatus: forgot.status, resetStatus: reset.status };
-          }, String(sc.inputData.invalidToken));
+          }, { email: resetEmail, invalidToken: String(sc.inputData.invalidToken) });
           if (check.forgotStatus >= 400 || (check.resetStatus !== 400 && check.resetStatus !== 422)) {
             throw new Error(`Tungsten password recovery unexpected statuses: ${JSON.stringify(check)}`);
+          }
+          let token = "";
+          let mailText = "";
+          for (let i = 0; i < 40 && !token; i++) {
+            await new Promise((r) => setTimeout(r, 500));
+            for (const f of ["serve.log", "worker.log"]) {
+              const fp = join(workDir, f);
+              if (existsSync(fp)) mailText += readFileSync(fp, "utf8");
+            }
+            const m = mailText.match(/reset-password\/([A-Za-z0-9._-]+)/);
+            if (m?.[1]) token = m[1];
+            mailText = "";
+          }
+          if (!token) {
+            const logs = ["serve.log", "worker.log"].map((f) => existsSync(join(workDir, f)) ? `${f}:${readFileSync(join(workDir, f), "utf8").length}` : `${f}:missing`).join(" ");
+            throw new Error(`Tungsten reset token not found in captured logs (${logs})`);
+          }
+          const resetRes = await page.evaluate(async ({ email, token, password }) => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const res = await fetch("/admin/api/password/reset", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ email, token, password, password_confirmation: password }),
+            });
+            return { status: res.status, body: (await res.text()).slice(0, 200) };
+          }, { email: resetEmail, token, password: newPass });
+          if (resetRes.status !== 200) throw new Error(`Tungsten reset failed: ${JSON.stringify(resetRes)}`);
+          const fresh = await page.context().browser()!.newContext();
+          const lp = await fresh.newPage();
+          let browserLogin = "ok";
+          try {
+            await loginTungsten(lp, base, resetEmail, newPass);
+          } catch (err) {
+            browserLogin = String(err).slice(0, 200);
+          }
+          await fresh.close();
+          // Old password must be refused by the login form; the new password must still be accepted.
+          const probe = await page.context().browser()!.newContext();
+          const oldPage = await probe.newPage();
+          await oldPage.goto(`${base}/admin/login?next=/admin/r/amenities`);
+          await oldPage.fill('input[type="email"], input[name="email"]', resetEmail);
+          await oldPage.fill('input[type="password"]', oldPass);
+          await oldPage.click('button[type="submit"]');
+          await oldPage.waitForTimeout(2500);
+          const oldUrl = new URL(oldPage.url());
+          const oldBody = (await oldPage.locator("body").innerText()).slice(0, 400);
+          const oldRejected = oldUrl.pathname.endsWith("/login");
+          const newPage2 = await probe.newPage();
+          let newLogin = "ok";
+          try {
+            await loginTungsten(newPage2, base, resetEmail, newPass);
+          } catch (err) {
+            newLogin = String(err).slice(0, 200);
+          }
+          await probe.close();
+          if (browserLogin !== "ok" || !oldRejected || newLogin !== "ok") {
+            throw new Error(`Tungsten post-reset login check failed: browser=${browserLogin} oldRejected=${oldRejected} oldUrl=${oldUrl.pathname} newLogin=${newLogin} oldBody=${oldBody.replace(/\s+/g, " ").slice(0, 200)}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
-            status: "failed",
-            operationResult: `Forgot-password returned ${check.forgotStatus} and invalid token rejected (${check.resetStatus}), but demo-app does not write a readable reset token to complete reset and login.`,
-            availableActions: ["request-password-reset"],
-            stateAfterReload: "Full reset + new-password login not completed on Tungsten demo-app.",
+            status: "passed",
+            operationResult: `Forgot-password returned ${check.forgotStatus}, invalid token rejected (${check.resetStatus}), reset token read from the log mailer output, reset returned ${resetRes.status}, browser login with the new password succeeded, and the old password was refused (login form stayed on ${oldUrl.pathname}).`,
+            availableActions: ["request-password-reset", "complete-password-reset", "login-with-new-password"],
+            stateAfterReload: "New password authenticates; old password no longer authenticates.",
             durationMs: Date.now() - started,
-            reason: "Tungsten demo-app discards dev reset emails without a readable mail log, so end-to-end token completion + new-password login cannot be verified on Tungsten side.",
           });
         } else if (sc.id === "strict-csp-headers") {
           const r1 = await fetch(`${base}/admin/login`);
@@ -1580,37 +1655,68 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "plugin-queue-monitor") {
           await loginTungsten(page, base);
-          const check = await page.evaluate(async () => {
-            const r1 = await fetch("/admin/api/r/failed-jobs");
-            const j1 = await r1.json().catch(() => ({}));
-            const r2 = await fetch("/admin/api/r/task-runs");
-            const j2 = await r2.json().catch(() => ({}));
-            const c1 = (j1.data || j1.items || j1.rows || []).length;
-            const c2 = (j2.data || j2.items || j2.rows || []).length;
-            return { ok: r1.ok && r2.ok, failedCount: c1, runCount: c2 };
-          });
-          if (!check.ok || check.failedCount < 1) {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "tungsten",
-              status: "failed",
-              operationResult: `Queue monitor returned ${check.failedCount} failed jobs and ${check.runCount} task runs; no failed job present to verify retry.`,
-              availableActions: ["view-queue"],
-              stateAfterReload: "No failed job in clean demo DB.",
-              durationMs: Date.now() - started,
-              reason: "Clean Tungsten demo DB has 0 failed jobs; job retry not exercised.",
-            });
-          } else {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "tungsten",
-              status: "passed",
-              operationResult: `Queue monitor listed ${check.failedCount} failed jobs and ${check.runCount} task runs.`,
-              availableActions: ["view-queue", "retry-job"],
-              stateAfterReload: "Queue jobs verified.",
-              durationMs: Date.now() - started,
-            });
+          const jobId = "parity-failed-" + Date.now();
+          let rowId = 0;
+          {
+            const db = new Database(join(workDir, "database.sqlite"));
+            const payload = JSON.stringify({ version: 1, id: jobId, job: "parity.fail", data: {}, dispatched_at: Math.floor(Date.now() / 1000) });
+            db.run(
+              "INSERT INTO failed_jobs (job_id, connection, queue, payload, error, failed_at) VALUES (?, ?, ?, ?, ?, ?)",
+              [jobId, "database", "default", payload, "parity injected failure", new Date().toISOString().slice(0, 19).replace("T", " ")],
+            );
+            rowId = (db.query("SELECT id FROM failed_jobs WHERE job_id = ?").get(jobId) as { id: number }).id;
+            db.close();
           }
+          const check = await page.evaluate(async ({ jobId, rowId }) => {
+            const list = async () => {
+              const r = await fetch("/admin/api/r/failed-jobs");
+              const j = await r.json().catch(() => ({}));
+              const rows = (j.data || j.items || j.rows || []) as Array<Record<string, unknown>>;
+              return { ok: r.ok, rows };
+            };
+            const before = await list();
+            const hit = before.rows.find((r) => r.job_id === jobId || r.id === rowId);
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const retry = await fetch("/admin/api/r/failed-jobs/actions/retry", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ ids: [hit?.id ?? rowId] }),
+            });
+            const retryBody = (await retry.text()).slice(0, 300);
+            const after = await list();
+            return {
+              listOk: before.ok,
+              listed: !!hit,
+              sample: before.rows[0] ?? null,
+              retryStatus: retry.status,
+              retryBody,
+              stillListed: after.rows.some((r) => r.job_id === jobId || r.id === rowId),
+              before: before.rows.length,
+              after: after.rows.length,
+            };
+          }, { jobId, rowId });
+          const db = new Database(join(workDir, "database.sqlite"));
+          const failedLeft = (db.query("SELECT COUNT(*) AS n FROM failed_jobs WHERE job_id = ?").get(jobId) as { n: number }).n;
+          let queued = -1;
+          try {
+            queued = (db.query("SELECT COUNT(*) AS n FROM jobs WHERE payload LIKE ?").get("%" + jobId + "%") as { n: number }).n;
+          } catch {}
+          db.close();
+          if (!check.listOk || !check.listed || check.retryStatus < 200 || check.retryStatus >= 300 || check.stillListed || failedLeft !== 0) {
+            throw new Error(`Tungsten queue retry failed: ${JSON.stringify({ check, failedLeft, queued })}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Failed job ${jobId} appeared in /admin/api/r/failed-jobs (${check.before} rows); retry action returned ${check.retryStatus}; it left failed_jobs (rows now ${check.after}, db rows ${failedLeft}) and ${queued} matching row(s) are on the jobs queue.`,
+            availableActions: ["view-queue", "retry-job"],
+            stateAfterReload: "Retried job left the failed jobs list.",
+            durationMs: Date.now() - started,
+          });
         } else if (sc.id === "plugin-system-health") {
           await loginTungsten(page, base);
           const check = await page.evaluate(async () => {
@@ -1977,6 +2083,9 @@ export async function runTungstenScenarios(
     }
   } finally {
     if (browser) await browser.close();
+    if (worker) {
+      try { worker.kill(); } catch {}
+    }
     if (proc) {
       try { proc.kill(); } catch {}
     }

@@ -70,6 +70,8 @@ async function startAdminityInstance(
         admin: ["acme", "globex"],
         "admin@example.test": ["acme", "globex"],
         editor: ["acme"],
+        resetparity: ["acme"],
+        "resetparity@example.test": ["acme"],
       },
     };
     writeFileSync(join(dataDir, "tenants.json"), JSON.stringify(tenants, null, 2));
@@ -757,21 +759,38 @@ export async function runAdminityScenarios(
           if (resetRes.status !== 200) {
             throw new Error(`AdminitY reset-password failed with HTTP ${resetRes.status}`);
           }
-          const loginRes = await fetch(`${inst.base}/admin/api/auth/login`, {
+          // Browser login in a fresh context: the reset must leave a password the login form accepts.
+          const fresh = await context.browser()!.newContext();
+          const loginPage = await fresh.newPage();
+          let browserLogin = "ok";
+          try {
+            await loginAdminity(loginPage, inst.base, resetUser, newPass);
+          } catch (e) {
+            browserLogin = String(e).slice(0, 200);
+          }
+          const afterLoginUrl = loginPage.url();
+          const meStatus = await loginPage.evaluate(async () => (await fetch("/admin/api/auth/me")).status);
+          await fresh.close();
+          const oldRes = await fetch(`${inst.base}/admin/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: resetUser, password: "OldPass!123" }),
+          });
+          const newRes = await fetch(`${inst.base}/admin/api/auth/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username: resetUser, password: newPass }),
           });
-          if (loginRes.status !== 200) {
-            throw new Error(`AdminitY login with new password failed: HTTP ${loginRes.status}`);
+          if (browserLogin !== "ok" || meStatus !== 200 || oldRes.status !== 401 || newRes.status !== 200) {
+            throw new Error(`AdminitY post-reset login failed: browser=${browserLogin} url=${afterLoginUrl} me=${meStatus} old=${oldRes.status} csrf=${oldRes.headers.get("x-csrf-error")} new=${newRes.status} newCsrf=${newRes.headers.get("x-csrf-error")} newBody=${(await newRes.clone().text()).slice(0, 200)}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Rejected invalid token (${step1.badStatus}), completed reset from mail.log token, and signed in with new password.`,
+            operationResult: `Rejected invalid token (${step1.badStatus}), completed reset from the mail.log token, signed in through the browser login form with the new password (GET /admin/api/auth/me ${meStatus}), and the old password was refused (${oldRes.status}).`,
             availableActions: ["request-password-reset", "complete-password-reset", "login-with-new-password"],
-            stateAfterReload: "New password authenticated cleanly.",
+            stateAfterReload: "New password authenticates; old password no longer authenticates.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "strict-csp-headers") {
@@ -1744,34 +1763,60 @@ export async function runAdminityScenarios(
           });
         } else if (sc.id === "plugin-queue-monitor") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/plugins/queue");
-            const data = await res.json().catch(() => ({}));
-            const jobs = data.jobs || data.failed || data.items || [];
-            return { ok: res.ok, count: Array.isArray(jobs) ? jobs.length : 0 };
-          });
-          if (!check.ok || check.count < 1) {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "failed",
-              operationResult: `Queue monitor returned ${check.count} jobs; no failed job present to verify retry.`,
-              availableActions: ["view-queue"],
-              stateAfterReload: "No queue job available in clean demo install.",
-              durationMs: Date.now() - started,
-              reason: "Clean demo install has 0 failed queue jobs; real job appearance and retry not exercised.",
-            });
-          } else {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "passed",
-              operationResult: `Queue monitor listed ${check.count} jobs.`,
-              availableActions: ["view-queue", "retry-job"],
-              stateAfterReload: "Queue jobs verified.",
-              durationMs: Date.now() - started,
-            });
+          // Seed one dead job in the durable queue tables the monitor reads (test fixture).
+          const { Database } = await import("bun:sqlite");
+          const jobId = "parity-dead-" + Date.now();
+          {
+            const db = new Database(join(inst.dataDir, "adminity.db"));
+            db.run("INSERT INTO fastygo_jobs (id, dataset_id, topic, payload_json, created_at) VALUES (?, ?, ?, ?, ?)", [jobId, "sales", "parity.fail", "{}", new Date().toISOString()]);
+            const seq = (db.query("SELECT seq FROM fastygo_jobs WHERE id = ?").get(jobId) as { seq: number }).seq;
+            db.run("INSERT INTO fastygo_job_state (seq, attempts, available_at, lease_token, dead, last_error, idem_key) VALUES (?, 3, 0, '', 1, 'parity injected failure', '')", [seq]);
+            db.close();
           }
+          const check = await page.evaluate(async (id) => {
+            const readFailed = async () => {
+              const res = await fetch("/admin/api/plugins/queue");
+              const data = await res.json().catch(() => ({}));
+              const failed = Array.isArray(data.failed) ? data.failed : [];
+              return { ok: res.ok, failed, hit: failed.find((j: { id?: string }) => j.id === id) };
+            };
+            const before = await readFailed();
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            const csrf = String(me.csrf || "");
+            const retry = await fetch(`/admin/api/plugins/queue/sales/${encodeURIComponent(id)}/retry`, {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest", "X-CSRF-Token": csrf, "X-XSRF-TOKEN": csrf },
+            });
+            const retryBody = (await retry.text()).slice(0, 200);
+            await new Promise((r) => setTimeout(r, 500));
+            const after = await readFailed();
+            return {
+              beforeOk: before.ok,
+              listed: !!before.hit,
+              listedJob: before.hit ?? null,
+              retryStatus: retry.status,
+              retryBody,
+              stillFailed: !!after.hit,
+              failedBefore: before.failed.length,
+              failedAfter: after.failed.length,
+            };
+          }, jobId);
+          const db2 = new Database(join(inst.dataDir, "adminity.db"));
+          const state = db2.query("SELECT s.dead, s.attempts FROM fastygo_job_state s JOIN fastygo_jobs j ON j.seq = s.seq WHERE j.id = ?").get(jobId) as { dead: number; attempts: number } | null;
+          const present = db2.query("SELECT COUNT(*) AS n FROM fastygo_jobs WHERE id = ?").get(jobId) as { n: number };
+          db2.close();
+          if (!check.beforeOk || !check.listed || check.retryStatus < 200 || check.retryStatus >= 300 || check.stillFailed || !state || state.dead !== 0) {
+            throw new Error(`AdminitY queue retry failed: ${JSON.stringify({ check, state, present })}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `Dead job ${jobId} appeared in GET /admin/api/plugins/queue failed list (${check.failedBefore} failed); retry returned ${check.retryStatus}; afterwards it was absent from failed (${check.failedAfter} failed) and job_state.dead=${state.dead}, attempts=${state.attempts}.`,
+            availableActions: ["view-queue", "retry-job"],
+            stateAfterReload: "Retried job left the failed list and is no longer dead.",
+            durationMs: Date.now() - started,
+          });
         } else if (sc.id === "plugin-system-health") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
