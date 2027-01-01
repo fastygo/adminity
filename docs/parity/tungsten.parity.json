@@ -3,7 +3,7 @@
   "tungstenPinFile": "e2e/parity/tungsten.ref",
   "tungstenRef": "admin/v0.1.0-alpha.57",
   "tungstenCommit": "cbf0bf0",
-  "adminityCommit": "a91fcc9",
+  "adminityCommit": "45a1eb9",
   "updatedAt": "2027-01-01",
   "rows": [
     {
@@ -18,10 +18,10 @@
         "single-binary-embedded-panel"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via single-binary-embedded-panel."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via single-binary-embedded-panel."
     },
     {
       "id": "resource-lists-generated-from-schema",
@@ -35,10 +35,10 @@
         "resource-list-schema-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via resource-list-schema-crud."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via resource-list-schema-crud."
     },
     {
       "id": "list-search",
@@ -52,10 +52,10 @@
         "list-search"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via list-search."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via list-search."
     },
     {
       "id": "list-sorting",
@@ -69,10 +69,10 @@
         "list-sorting"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via list-sorting."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via list-sorting."
     },
     {
       "id": "list-filters",
@@ -86,10 +86,10 @@
         "list-filters"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via list-filters."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via list-filters."
     },
     {
       "id": "list-tabs",
@@ -103,10 +103,10 @@
         "list-tabs"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via list-tabs."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via list-tabs."
     },
     {
       "id": "inline-toggles",
@@ -120,7 +120,7 @@
         "inline-cell-save"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "adminity(inline-cell-save): AdminitY Cell.svelte currently supports inline boolean toggles only, not inline text/number/money/select cell editing."
@@ -137,10 +137,10 @@
         "column-visibility"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via column-visibility."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via column-visibility."
     },
     {
       "id": "pagination",
@@ -169,10 +169,10 @@
         "form-validation-roundtrip"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via form-validation-roundtrip."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via form-validation-roundtrip."
     },
     {
       "id": "detail-pages",
@@ -186,10 +186,10 @@
         "detail-page-view"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via detail-page-view."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via detail-page-view."
     },
     {
       "id": "relation-fields-belongs-to-many-to-many",
@@ -203,10 +203,10 @@
         "relation-options-and-links"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via relation-options-and-links."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via relation-options-and-links."
     },
     {
       "id": "rich-field-types-rich-text-dates-money-options",
@@ -220,10 +220,10 @@
         "rich-field-types"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via rich-field-types."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via rich-field-types."
     },
     {
       "id": "media-library-and-uploads",
@@ -237,10 +237,10 @@
         "media-upload-and-list"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via media-upload-and-list."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via media-upload-and-list."
     },
     {
       "id": "trash-and-soft-delete",
@@ -254,10 +254,10 @@
         "trash-soft-delete-restore"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via trash-soft-delete-restore."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via trash-soft-delete-restore."
     },
     {
       "id": "bulk-actions",
@@ -271,10 +271,10 @@
         "bulk-actions"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via bulk-actions."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via bulk-actions."
     },
     {
       "id": "csv-export",
@@ -288,10 +288,10 @@
         "csv-export"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via csv-export."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via csv-export."
     },
     {
       "id": "excel-export",
@@ -305,10 +305,10 @@
         "excel-export"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via excel-export."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via excel-export."
     },
     {
       "id": "import",
@@ -322,10 +322,10 @@
         "import-with-error"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
     },
     {
       "id": "saved-views",
@@ -339,10 +339,10 @@
         "saved-views-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via saved-views-crud."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via saved-views-crud."
     },
     {
       "id": "roles-and-permissions",
@@ -356,10 +356,10 @@
         "roles-matrix"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix."
     },
     {
       "id": "sign-in",
@@ -374,10 +374,10 @@
         "auth-sign-out"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
     },
     {
       "id": "two-factor-sign-in",
@@ -391,10 +391,10 @@
         "two-factor-setup"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup."
     },
     {
       "id": "social-sign-in-and-connected-accounts",
@@ -423,10 +423,10 @@
         "impersonation-flow"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow."
     },
     {
       "id": "dashboards-with-charts",
@@ -440,10 +440,10 @@
         "dashboard-charts"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via dashboard-charts."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via dashboard-charts."
     },
     {
       "id": "global-search-ctrl-k",
@@ -457,10 +457,10 @@
         "global-search"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via global-search."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via global-search."
     },
     {
       "id": "dark-theme",
@@ -474,10 +474,10 @@
         "dark-theme-toggle"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via dark-theme-toggle."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via dark-theme-toggle."
     },
     {
       "id": "skins",
@@ -491,10 +491,10 @@
         "theme-skins-density"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via theme-skins-density."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via theme-skins-density."
     },
     {
       "id": "mobile-layout-and-menu",
@@ -508,10 +508,10 @@
         "mobile-responsive-layout"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via mobile-responsive-layout."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via mobile-responsive-layout."
     },
     {
       "id": "i18n-en-ru",
@@ -540,10 +540,10 @@
         "strict-csp-headers"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers."
     },
     {
       "id": "server-side-rich-text-sanitizing",
@@ -557,10 +557,10 @@
         "rich-text-sanitizing"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing."
     },
     {
       "id": "upload-content-checks",
@@ -574,10 +574,10 @@
         "upload-content-validation"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via upload-content-validation."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via upload-content-validation."
     },
     {
       "id": "installer-and-cli-make-user",
@@ -591,10 +591,10 @@
         "cli-make-user-login"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via cli-make-user-login."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via cli-make-user-login."
     },
     {
       "id": "queue-monitor-plugin",
@@ -608,10 +608,10 @@
         "plugin-queue-monitor"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-queue-monitor."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-queue-monitor."
     },
     {
       "id": "system-health-plugin",
@@ -620,15 +620,15 @@
       "tungstenRef": "plugins",
       "tungstenBehavior": "Tungsten plugins (System health plugin)",
       "adminityBehavior": "done (Database, Panel store, Disk, Production settings, Cache, Queue, and Scheduler checks)",
-      "status": "unverified",
+      "status": "verified",
       "scenarioIds": [
         "plugin-system-health"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "tungsten(plugin-system-health): Tungsten system health failed: HTTP 429"
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-system-health."
     },
     {
       "id": "log-viewer-plugin",
@@ -642,10 +642,10 @@
         "plugin-log-viewer"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-log-viewer."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-log-viewer."
     },
     {
       "id": "backups-plugin",
@@ -659,7 +659,7 @@
         "restore-attachment"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "AdminitY passes full self-describing backup + media attachment restore on fresh install (restore-attachment); Tungsten plugins/backup intentionally omits in-panel restore and backs up only the SQLite database."
@@ -676,10 +676,10 @@
         "plugin-calendar"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-calendar."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-calendar."
     },
     {
       "id": "ai-assistants-over-mcp",
@@ -693,10 +693,10 @@
         "plugin-mcp-endpoint"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-endpoint."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-endpoint."
     },
     {
       "id": "plugin-mechanism",
@@ -710,10 +710,10 @@
         "plugin-registry"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-registry."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-registry."
     },
     {
       "id": "notifications",
@@ -727,10 +727,10 @@
         "notifications-list-and-read"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via notifications-list-and-read."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via notifications-list-and-read."
     },
     {
       "id": "profile-and-settings",
@@ -744,10 +744,10 @@
         "profile-update"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via profile-update."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via profile-update."
     },
     {
       "id": "tenancy",
@@ -756,15 +756,15 @@
       "tungstenRef": "admin tenancy",
       "tungstenBehavior": "Tungsten admin tenancy (Tenancy)",
       "adminityBehavior": "done (dataset & column scoping, desktop/mobile switcher, SQLite migration)",
-      "status": "unverified",
+      "status": "verified",
       "scenarioIds": [
         "switch-organization"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "tungsten(switch-organization): Tungsten tenant switch failed: {\"ok\":true,\"status\":200,\"before\":\"Amsterdam\",\"target\":\"Berlin\",\"after\":\"Amsterdam\",\"count\":8}"
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
     },
     {
       "id": "demo-app",
@@ -778,10 +778,10 @@
         "demo-app-seeded"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via demo-app-seeded."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via demo-app-seeded."
     },
     {
       "id": "benchmark",
@@ -810,10 +810,10 @@
         "password-recovery-flow"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow."
     },
     {
       "id": "password-confirmation-and-idle-handling",
@@ -827,10 +827,10 @@
         "auth-password-confirmation"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
     },
     {
       "id": "user-dashboards",
@@ -844,10 +844,10 @@
         "user-dashboards-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via user-dashboards-crud."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via user-dashboards-crud."
     },
     {
       "id": "custom-pages",
@@ -856,15 +856,15 @@
       "tungstenRef": "admin/pages.go",
       "tungstenBehavior": "Tungsten admin/pages.go (Custom pages)",
       "adminityBehavior": "done (Panel.AddPage supports Markdown, widgets, tables and forms at /page/{slug} with RBAC checks and HTML sanitization)",
-      "status": "unverified",
+      "status": "verified",
       "scenarioIds": [
         "custom-pages-render"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "tungsten(custom-pages-render): Tungsten custom pages failed: {\"count\":5,\"pgOk\":false,\"slug\":\"\",\"results\":[{\"slug\":\"reports\",\"status\":429},{\"slug\":\"queue\",\"status\":429},{\"slug\":\"health\",\"status\":429},{\"slug\":\"backups\",\"status\":429},{\"slug\":\"calendar\",\"status\":429}]}"
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via custom-pages-render."
     },
     {
       "id": "record-history-before-after",
@@ -878,10 +878,10 @@
         "record-history-audit"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via record-history-audit."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via record-history-audit."
     },
     {
       "id": "mcp-api-keys",
@@ -895,10 +895,10 @@
         "plugin-mcp-keys"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-keys."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-keys."
     },
     {
       "id": "form-sections-tabs-wizards-and-repeaters",
@@ -912,10 +912,10 @@
         "form-structured-layout"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via form-structured-layout."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via form-structured-layout."
     },
     {
       "id": "custom-row-and-header-actions",
@@ -929,10 +929,10 @@
         "custom-row-header-actions"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via custom-row-header-actions."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via custom-row-header-actions."
     },
     {
       "id": "markdown-fields-and-columns",
@@ -946,10 +946,10 @@
         "markdown-field-render"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via markdown-field-render."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via markdown-field-render."
     },
     {
       "id": "media-galleries-and-private-files",
@@ -963,10 +963,10 @@
         "media-gallery-private-access"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via media-gallery-private-access."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via media-gallery-private-access."
     },
     {
       "id": "translated-content-rtl-and-additional-languages",
@@ -995,10 +995,10 @@
         "app-settings-update"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (a91fcc9) and Tungsten (admin/v0.1.0-alpha.57) via app-settings-update."
+      "note": "Verified in both AdminitY (45a1eb9) and Tungsten (admin/v0.1.0-alpha.57) via app-settings-update."
     },
     {
       "id": "auth-constructor-temporary",
@@ -1027,7 +1027,7 @@
         "external-custom-widget"
       ],
       "verifiedAt": {
-        "adminityCommit": "a91fcc9",
+        "adminityCommit": "45a1eb9",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "adminity(external-custom-widget): AdminitY compiles Svelte components at build time and does not expose runtime JS widget registration without rebuilding."

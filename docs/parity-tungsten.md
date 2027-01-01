@@ -9,4 +9,4 @@ The parity matrix is now machine-readable and continuously tested against Tungst
 - Harness & scenarios: [e2e/parity/README.md](../e2e/parity/README.md)
 - Pinned Tungsten ref: `admin/v0.1.0-alpha.57` (`cbf0bf0`) in `e2e/parity/tungsten.ref`
 
-Current counts (61 rows): **49** verified, **2** partial, **7** intentional-difference, **3** unverified.
+Current counts (61 rows): **52** verified, **2** partial, **7** intentional-difference, **0** unverified.

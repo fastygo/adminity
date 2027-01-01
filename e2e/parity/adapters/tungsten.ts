@@ -67,7 +67,7 @@ function ensureTungstenCheckout(ref: string, existingDir?: string): { dir: strin
 }
 
 async function loginTungsten(page: Page, base: string, email = "parity@example.test", password = "ParityPassword123!"): Promise<void> {
-  await page.goto(`${base}/admin/login`);
+  await page.goto(`${base}/admin/login?next=/admin/r/amenities`);
   await page.fill('input[type="email"], input[name="email"]', email);
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');
@@ -1219,7 +1219,6 @@ export async function runTungstenScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "custom-pages-render") {
-          Bun.spawnSync([bin, "cache:clear"], { cwd: workDir, stdout: "pipe", stderr: "pipe" });
           await loginTungsten(page, base);
           const check = await page.evaluate(async () => {
             const schema = await (await fetch("/admin/api/schema")).json();
@@ -1422,7 +1421,6 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "plugin-system-health") {
           await loginTungsten(page, base);
-          Bun.spawnSync([bin, "cache:clear"], { cwd: workDir, stdout: "pipe", stderr: "pipe" });
           const check = await page.evaluate(async () => {
             const res = await fetch("/admin/api/pages/health", { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } });
             return { ok: res.ok, status: res.status };
