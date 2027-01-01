@@ -21,7 +21,8 @@
     "test:browser:social-tenants": "bun scripts/browser-social-tenants.ts",
     "parity": "bun e2e/parity/runner.ts",
     "parity:validate": "bun e2e/parity/runner.ts --validate",
-    "parity:render": "bun e2e/parity/runner.ts --render"
+    "parity:render": "bun e2e/parity/runner.ts --render",
+    "test:audit-probe": "bun scripts/audit-probe.ts"
   },
   "dependencies": {
     "@fastygo/core-workspace": "github:fastygo/core#e3c350477fcff4545c89aad656e73349807b4812",
