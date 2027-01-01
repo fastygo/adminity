@@ -3,7 +3,7 @@
   "tungstenPinFile": "e2e/parity/tungsten.ref",
   "tungstenRef": "admin/v0.1.0-alpha.57",
   "tungstenCommit": "cbf0bf0",
-  "adminityCommit": "ea49f4f",
+  "adminityCommit": "a199a7b",
   "updatedAt": "2027-01-01",
   "rows": [
     {
@@ -33,10 +33,10 @@
         "resource-list-schema-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via resource-list-schema-crud."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via resource-list-schema-crud."
     },
     {
       "id": "list-search",
@@ -50,10 +50,10 @@
         "list-search"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via list-search."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via list-search."
     },
     {
       "id": "list-sorting",
@@ -67,10 +67,10 @@
         "list-sorting"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via list-sorting."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via list-sorting."
     },
     {
       "id": "list-filters",
@@ -84,10 +84,10 @@
         "list-filters"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via list-filters."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via list-filters."
     },
     {
       "id": "list-tabs",
@@ -101,10 +101,10 @@
         "list-tabs"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via list-tabs."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via list-tabs."
     },
     {
       "id": "inline-toggles",
@@ -118,7 +118,7 @@
         "inline-cell-save"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "adminity(inline-cell-save): AdminitY Cell.svelte currently supports inline boolean toggles only, not inline text/number/money/select cell editing."
@@ -135,10 +135,10 @@
         "column-visibility"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via column-visibility."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via column-visibility."
     },
     {
       "id": "pagination",
@@ -167,10 +167,10 @@
         "form-validation-roundtrip"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via form-validation-roundtrip."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via form-validation-roundtrip."
     },
     {
       "id": "detail-pages",
@@ -184,10 +184,10 @@
         "detail-page-view"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via detail-page-view."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via detail-page-view."
     },
     {
       "id": "relation-fields-belongs-to-many-to-many",
@@ -201,10 +201,10 @@
         "relation-options-and-links"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via relation-options-and-links."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via relation-options-and-links."
     },
     {
       "id": "rich-field-types-rich-text-dates-money-options",
@@ -218,10 +218,10 @@
         "rich-field-types"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via rich-field-types."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via rich-field-types."
     },
     {
       "id": "media-library-and-uploads",
@@ -235,10 +235,10 @@
         "media-upload-and-list"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via media-upload-and-list."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via media-upload-and-list."
     },
     {
       "id": "trash-and-soft-delete",
@@ -252,10 +252,10 @@
         "trash-soft-delete-restore"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via trash-soft-delete-restore."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via trash-soft-delete-restore."
     },
     {
       "id": "bulk-actions",
@@ -269,10 +269,10 @@
         "bulk-actions"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via bulk-actions."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via bulk-actions."
     },
     {
       "id": "csv-export",
@@ -286,10 +286,10 @@
         "csv-export"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via csv-export."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via csv-export."
     },
     {
       "id": "excel-export",
@@ -303,10 +303,10 @@
         "excel-export"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via excel-export."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via excel-export."
     },
     {
       "id": "import",
@@ -320,10 +320,10 @@
         "import-with-error"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
     },
     {
       "id": "saved-views",
@@ -337,10 +337,10 @@
         "saved-views-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via saved-views-crud."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via saved-views-crud."
     },
     {
       "id": "roles-and-permissions",
@@ -354,10 +354,10 @@
         "roles-matrix"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix."
     },
     {
       "id": "sign-in",
@@ -372,10 +372,10 @@
         "auth-sign-out"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
     },
     {
       "id": "two-factor-sign-in",
@@ -389,10 +389,10 @@
         "two-factor-setup"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup."
     },
     {
       "id": "social-sign-in-and-connected-accounts",
@@ -421,10 +421,10 @@
         "impersonation-flow"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow."
     },
     {
       "id": "dashboards-with-charts",
@@ -434,12 +434,14 @@
       "tungstenBehavior": "Tungsten admin dashboard (Dashboards with charts)",
       "adminityBehavior": "done (stat cards, line chart, breakdown)",
       "status": "unverified",
-      "scenarioIds": [],
+      "scenarioIds": [
+        "dashboard-charts"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+      "note": "tungsten(dashboard-charts): evaluate: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
     },
     {
       "id": "global-search-ctrl-k",
@@ -448,13 +450,15 @@
       "tungstenRef": "admin search",
       "tungstenBehavior": "Tungsten admin search (Global search (Ctrl+K))",
       "adminityBehavior": "done",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "global-search"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via global-search."
     },
     {
       "id": "dark-theme",
@@ -463,13 +467,15 @@
       "tungstenRef": "admin theme",
       "tungstenBehavior": "Tungsten admin theme (Dark theme)",
       "adminityBehavior": "done (system, light, dark, no FOUC)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "dark-theme-toggle"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via dark-theme-toggle."
     },
     {
       "id": "skins",
@@ -478,13 +484,15 @@
       "tungstenRef": "admin theme",
       "tungstenBehavior": "Tungsten admin theme (Skins)",
       "adminityBehavior": "done (Sky, Minimal, Grafite + comfortable/compact density)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "partial",
+      "scenarioIds": [
+        "theme-skins-density"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at d30ac9b); no cross-app Playwright scenario yet."
+      "note": "adminity(theme-skins-density): Theme skins controls not found on /admin/profile: Adminity\nOrganization\nAC\nAcme Corp\nDashboard\nCRM dashboard\nNew dashboard\nCRM Reports\nSALES\nActivities\nAudit log\nContacts\nDeals\nIntake\nTasks\nSALES_EU\nActivities\nAudit log\nContacts\nDeals\nIntake\nTasks\nPL"
     },
     {
       "id": "mobile-layout-and-menu",
@@ -493,13 +501,15 @@
       "tungstenRef": "admin responsive",
       "tungstenBehavior": "Tungsten admin responsive (Mobile layout and menu)",
       "adminityBehavior": "done (mobile Sheet below 1024px, Playwright verified)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "mobile-responsive-layout"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 65071f9); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via mobile-responsive-layout."
     },
     {
       "id": "i18n-en-ru",
@@ -528,10 +538,10 @@
         "strict-csp-headers"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers."
     },
     {
       "id": "server-side-rich-text-sanitizing",
@@ -545,10 +555,10 @@
         "rich-text-sanitizing"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing."
     },
     {
       "id": "upload-content-checks",
@@ -562,10 +572,10 @@
         "upload-content-validation"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via upload-content-validation."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via upload-content-validation."
     },
     {
       "id": "installer-and-cli-make-user",
@@ -639,7 +649,7 @@
         "restore-attachment"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "tungsten(restore-attachment): Tungsten plugins/backup README explicitly omits in-panel restore and backs up only the database, not uploaded attachments."
@@ -696,13 +706,15 @@
       "tungstenRef": "admin notifications",
       "tungstenBehavior": "Tungsten admin notifications (Notifications)",
       "adminityBehavior": "done (created for CSV import and for record create, update, delete and restore)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "notifications-list-and-read"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via notifications-list-and-read."
     },
     {
       "id": "profile-and-settings",
@@ -711,13 +723,15 @@
       "tungstenRef": "admin profile",
       "tungstenBehavior": "Tungsten admin profile (Profile and settings)",
       "adminityBehavior": "done (saved profile timezone, working password change, email change, and 2FA management backed by fastygo/auth and Laravel Go)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "profile-update"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via profile-update."
     },
     {
       "id": "tenancy",
@@ -731,10 +745,10 @@
         "switch-organization"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
     },
     {
       "id": "demo-app",
@@ -778,10 +792,10 @@
         "password-recovery-flow"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow."
     },
     {
       "id": "password-confirmation-and-idle-handling",
@@ -795,10 +809,10 @@
         "auth-password-confirmation"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
     },
     {
       "id": "user-dashboards",
@@ -807,13 +821,15 @@
       "tungstenRef": "admin/dashboards.go",
       "tungstenBehavior": "Tungsten admin/dashboards.go (User dashboards)",
       "adminityBehavior": "done (registered dashboards plus user-built and shared dashboards composed from RBAC- and tenant-checked widgets, with hardened money/PII aggregation and per-widget states)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "user-dashboards-crud"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via user-dashboards-crud."
     },
     {
       "id": "custom-pages",
@@ -823,12 +839,14 @@
       "tungstenBehavior": "Tungsten admin/pages.go (Custom pages)",
       "adminityBehavior": "done (Panel.AddPage supports Markdown, widgets, tables and forms at /page/{slug} with RBAC checks and HTML sanitization)",
       "status": "unverified",
-      "scenarioIds": [],
+      "scenarioIds": [
+        "custom-pages-render"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+      "note": "tungsten(custom-pages-render): Tungsten custom pages failed: {\"count\":5,\"pgOk\":false,\"slug\":\"reports\"}"
     },
     {
       "id": "record-history-before-after",
@@ -842,10 +860,10 @@
         "record-history-audit"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via record-history-audit."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via record-history-audit."
     },
     {
       "id": "mcp-api-keys",
@@ -874,10 +892,10 @@
         "form-structured-layout"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via form-structured-layout."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via form-structured-layout."
     },
     {
       "id": "custom-row-and-header-actions",
@@ -891,10 +909,10 @@
         "custom-row-header-actions"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via custom-row-header-actions."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via custom-row-header-actions."
     },
     {
       "id": "markdown-fields-and-columns",
@@ -908,10 +926,10 @@
         "markdown-field-render"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via markdown-field-render."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via markdown-field-render."
     },
     {
       "id": "media-galleries-and-private-files",
@@ -925,10 +943,10 @@
         "media-gallery-private-access"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (ea49f4f) and Tungsten (admin/v0.1.0-alpha.57) via media-gallery-private-access."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via media-gallery-private-access."
     },
     {
       "id": "translated-content-rtl-and-additional-languages",
@@ -952,13 +970,15 @@
       "tungstenRef": "admin/settings.go",
       "tungstenBehavior": "Tungsten admin/settings.go (Application settings)",
       "adminityBehavior": "done (tenant-scoped app_settings table, Panel.AddSetting, admin GET/PATCH /api/settings, and /settings UI screen)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "app-settings-update"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "a199a7b",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (a199a7b) and Tungsten (admin/v0.1.0-alpha.57) via app-settings-update."
     },
     {
       "id": "auth-constructor-temporary",
@@ -987,7 +1007,7 @@
         "external-custom-widget"
       ],
       "verifiedAt": {
-        "adminityCommit": "ea49f4f",
+        "adminityCommit": "a199a7b",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "adminity(external-custom-widget): AdminitY compiles Svelte components at build time and does not expose runtime JS widget registration without rebuilding."

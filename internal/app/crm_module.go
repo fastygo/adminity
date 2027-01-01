@@ -146,6 +146,12 @@ func CRMModule() appkit.Module {
 		RegisterPanel: func(rt *appkit.Runtime) error {
 			tmp := &Runtime{Svc: rt.Svc, Panel: rt.Panel, sqlStore: rt.SQLStore, crm: mod}
 			registerPIIUnflag(tmp)
+			rt.Panel.AddPage(panel.CustomPage{
+				Slug:     "crm-reports",
+				Title:    "CRM Reports",
+				Icon:     "file-text",
+				Markdown: "# CRM Reports\n\nOperational overview for the sales pipeline.",
+			})
 			rt.Panel.AddAction(panel.CustomAction{
 				Name:       "pipeline_summary",
 				Label:      "Pipeline summary",
