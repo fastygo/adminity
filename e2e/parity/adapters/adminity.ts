@@ -565,7 +565,7 @@ export async function runAdminityScenarios(
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
             const me = await (await fetch("/admin/api/auth/me")).json();
-            await fetch("/admin/api/auth/confirm", {
+            const confirmRes = await fetch("/admin/api/auth/confirm", {
               method: "POST",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
               body: JSON.stringify({ password: "admin@123" }),
@@ -578,12 +578,16 @@ export async function runAdminityScenarios(
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
               body: JSON.stringify({ label: "Parity Auditor", grants: sampleRole.grants || {} }),
             });
+            const putError = putRes.ok ? "" : await putRes.text();
             const r2 = await (await fetch("/admin/api/roles")).json();
             await fetch("/admin/api/roles/parity_auditor", {
               method: "DELETE",
               headers: { "X-CSRF-Token": me.csrf },
             });
-            return { getOk: r1.ok, putOk: putRes.ok, putStatus: putRes.status, roleCount: Array.isArray(roles.roles) ? roles.roles.length : Object.keys(roles).length, hasNew: JSON.stringify(r2).includes("parity_auditor") };
+            return { getOk: r1.ok, putOk: putRes.ok, putStatus: putRes.status, roleCount: Array.isArray(roles.roles) ? roles.roles.length : Object.keys(roles).length, hasNew: JSON.stringify(r2).includes("parity_auditor"),
+              confirmStatus: confirmRes.status,
+              putError,
+            };
           });
           if (!check.getOk || !check.putOk || !check.hasNew) {
             throw new Error(`Roles matrix check failed: ${JSON.stringify(check)}`);
