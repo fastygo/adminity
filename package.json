@@ -13,7 +13,7 @@
     "test:browser:social-tenants": "bun scripts/browser-social-tenants.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#be15970e1f6cd2ec09c834e96f0a43ce731308b5",
+    "@fastygo/core-workspace": "github:fastygo/core#d51ab275a8f91819b7b321cf12b1423a4176f7a0",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",

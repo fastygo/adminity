@@ -19,7 +19,7 @@ import (
 // by <data>/auth.config.json. With no file, social sign-in is disabled.
 func loadSocialAuth(dataDir string) (*panel.SocialAuth, error) {
 	if path := env("ADMINITY_AUTH_CONFIG", ""); path != "" {
-		return panel.LoadSocialAuth(path, os.Getenv)
+		return panel.LoadSocialAuth(path, os.Getenv, DevMode())
 	}
 	for _, path := range []string{"auth.config.json", filepath.Join(dataDir, "auth.config.json")} {
 		if _, err := os.Stat(path); err != nil {
@@ -28,7 +28,7 @@ func loadSocialAuth(dataDir string) (*panel.SocialAuth, error) {
 			}
 			return nil, fmt.Errorf("read auth config: %w", err)
 		}
-		return panel.LoadSocialAuth(path, os.Getenv)
+		return panel.LoadSocialAuth(path, os.Getenv, DevMode())
 	}
 	return nil, nil
 }

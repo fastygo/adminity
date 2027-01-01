@@ -93,6 +93,11 @@ func TestSocialAuthConfiguration(t *testing.T) {
 		t.Fatalf("no config: %v %v", s, err)
 	}
 	writeSocialConfig(t, filepath.Join(dir, "auth.config.json"), "http://127.0.0.1:1", false)
+	t.Setenv("ADMINITY_ENV", "production")
+	if s, err = loadSocialAuth(dir); err == nil {
+		t.Fatal("production accepted a loopback HTTP provider")
+	}
+	t.Setenv("ADMINITY_ENV", "dev")
 	s, err = loadSocialAuth(dir)
 	if err != nil || !s.Enabled() {
 		t.Fatalf("data directory config: %v %v", s, err)
