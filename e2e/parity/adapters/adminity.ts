@@ -306,33 +306,66 @@ export async function runAdminityScenarios(
           });
         } else if (sc.id === "inline-cell-save") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          await page.goto(`${inst.base}/admin/r/sales/contacts`);
-          await page.waitForSelector(".content");
-          await page.waitForTimeout(400);
-          // Check whether table cells offer inline text editing (input/editable control for non-boolean text cells)
-          const inlineTextInputs = await page.locator("table td input[type='text'], table td [data-inline-edit='text'], table td [contenteditable='true']").count();
-          if (inlineTextInputs === 0) {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "failed",
-              operationResult: "No inline text cell editor found in resource table (only boolean toggles are editable inline).",
-              availableActions: ["inline-toggle-boolean", "view-list"],
-              stateAfterReload: "No inline text edit available to save.",
-              durationMs: Date.now() - started,
-              reason: "AdminitY Cell.svelte currently supports inline boolean toggles only, not inline text/number/money/select cell editing.",
-            });
-          } else {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "passed",
-              operationResult: "Inline text cell editor found.",
-              availableActions: ["inline-edit-text", "view-list"],
-              stateAfterReload: "Inline text cell verified.",
-              durationMs: Date.now() - started,
-            });
+          await page.goto(`${inst.base}/admin/r/sales/deals`);
+          await page.waitForSelector("table.data tbody tr", { timeout: 15000 });
+          await page.waitForSelector('button[data-inline-edit-field="title"]', { timeout: 15000 });
+
+          const firstRow = page.locator("table.data tbody tr").first();
+          const newTitle = "Parity Inline Deal " + Date.now().toString().slice(-4);
+
+          // 1) Inline text cell edit (title)
+          await firstRow.locator('button[data-inline-edit-field="title"]').click();
+          const titleInput = firstRow.locator('input[data-inline-input="title"]');
+          await titleInput.waitFor({ timeout: 5000 });
+          await titleInput.fill(newTitle);
+          await titleInput.press("Enter");
+          await page.waitForFunction(
+            (expected) => document.querySelector("table.data tbody tr")?.textContent?.includes(expected) ?? false,
+            newTitle,
+            { timeout: 10000 },
+          );
+
+          // 2) Inline number/money cell edit (amount)
+          await firstRow.locator('button[data-inline-edit-field="amount"]').click();
+          const amountInput = firstRow.locator('input[data-inline-input="amount"]');
+          await amountInput.waitFor({ timeout: 5000 });
+          await amountInput.fill("42500");
+          await amountInput.press("Enter");
+          await page.waitForFunction(
+            () => !document.querySelector('input[data-inline-input="amount"]'),
+            null,
+            { timeout: 10000 },
+          );
+
+          // 3) Inline select cell edit (currency)
+          await firstRow.locator('button[data-inline-edit-field="currency"]').click();
+          const currencySelect = firstRow.locator('select[data-inline-input="currency"]');
+          await currencySelect.waitFor({ timeout: 5000 });
+          await currencySelect.selectOption("EUR");
+          await page.waitForFunction(
+            () => !document.querySelector('select[data-inline-input="currency"]'),
+            null,
+            { timeout: 10000 },
+          );
+
+          // Reload and verify all 3 inline edits persisted in DB
+          await page.reload();
+          await page.waitForSelector("table.data tbody tr", { timeout: 15000 });
+          await page.locator("table.data tbody").getByText(newTitle).first().waitFor({ timeout: 10000 });
+          const reloadedRowText = await page.locator("table.data tbody tr", { hasText: newTitle }).first().innerText();
+          if (!reloadedRowText.includes("42") || !reloadedRowText.includes("EUR")) {
+            throw new Error(`Inline edits did not persist after reload: ${reloadedRowText}`);
           }
+
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `Edited text (title='${newTitle}'), number/money (amount=42500), and select (currency=EUR) inline in the deals table.`,
+            availableActions: ["inline-edit-text", "inline-edit-number", "inline-edit-money", "inline-edit-select", "view-list"],
+            stateAfterReload: "All inline cell edits persisted after full page reload.",
+            durationMs: Date.now() - started,
+          });
         } else if (sc.id === "switch-organization") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const tenantCheck = await page.evaluate(async () => {
@@ -1646,34 +1679,59 @@ export async function runAdminityScenarios(
         } else if (sc.id === "external-custom-widget") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           await page.goto(`${inst.base}/admin/d/crm`);
-          await page.waitForSelector(".content");
-          const hasRuntimeRegister = await page.evaluate(() => {
-            const w = window as unknown as Record<string, unknown>;
-            const admin = w.Admin as Record<string, unknown> | undefined;
-            return Boolean(admin && typeof admin.register === "function");
+          await page.waitForSelector(".content", { timeout: 15000 });
+
+          // Register an external Web Component at runtime without rebuilding Go or Svelte
+          const regStatus = await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            const res = await fetch("/admin/api/modules/crm/extensions/widgets", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({
+                name: "parity-badge",
+                tag: "adminity-parity-badge",
+                title: "Parity Runtime Widget",
+                code: "class AdminityParityBadge extends HTMLElement { connectedCallback() { this.textContent = 'Runtime custom element live!'; } } if (!customElements.get('adminity-parity-badge')) customElements.define('adminity-parity-badge', AdminityParityBadge);",
+              }),
+            });
+            return res.status;
           });
-          if (!hasRuntimeRegister) {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "failed",
-              operationResult: "No runtime JS widget registration API (window.Admin.register / Config.Scripts) exposed.",
-              availableActions: ["render-compiled-dashboard"],
-              stateAfterReload: "Custom widgets require build-time Svelte compilation via svelte-emitter.",
-              durationMs: Date.now() - started,
-              reason: "AdminitY compiles Svelte components at build time and does not expose runtime JS widget registration without rebuilding.",
-            });
-          } else {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "passed",
-              operationResult: "Runtime widget registration API present.",
-              availableActions: ["render-custom-widget"],
-              stateAfterReload: "Runtime widget active after reload.",
-              durationMs: Date.now() - started,
-            });
+          if (regStatus !== 201) {
+            throw new Error(`Runtime widget registration failed with status ${regStatus}`);
           }
+
+          await page.goto(`${inst.base}/admin/p/extensions`);
+          await page.waitForSelector("adminity-parity-badge", { timeout: 15000 });
+          const liveText = await page.locator("adminity-parity-badge").innerText();
+          if (!liveText.includes("Runtime custom element live!")) {
+            throw new Error(`Custom element rendered unexpected text: ${liveText}`);
+          }
+
+          await page.reload();
+          await page.waitForSelector("adminity-parity-badge", { timeout: 15000 });
+          const afterReloadText = await page.locator("adminity-parity-badge").innerText();
+          if (!afterReloadText.includes("Runtime custom element live!")) {
+            throw new Error(`Custom element missing after reload: ${afterReloadText}`);
+          }
+
+          // Clean up test extension
+          await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            await fetch("/admin/api/modules/crm/extensions/widgets/parity-badge", {
+              method: "DELETE",
+              headers: { "X-CSRF-Token": me.csrf },
+            });
+          });
+
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: "Registered and mounted external Web Component <adminity-parity-badge> at runtime via /admin/p/extensions without rebuild under strict CSP.",
+            availableActions: ["render-custom-widget"],
+            stateAfterReload: "Runtime custom element continued to render after reload.",
+            durationMs: Date.now() - started,
+          });
         }
       } catch (err) {
         outcomes.push({

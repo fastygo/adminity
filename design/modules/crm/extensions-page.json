@@ -1,0 +1,15 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "crm-extensions-page",
+  "route": "/p/extensions",
+  "customRoute": true,
+  "title": {
+    "t": "crm.deals"
+  },
+  "description": "Runtime external custom element host page.",
+  "view": {
+    "custom": "ExternalWidgetHost",
+    "src": "web/src/components/ExternalWidgetHost.svelte"
+  }
+}

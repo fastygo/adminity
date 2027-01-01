@@ -63,8 +63,8 @@ try {
   ];
   for (const [path, marker] of routes) {
     await page.goto(base + path);
-    await page.waitForSelector(".content");
-    await page.waitForTimeout(500);
+    await page.waitForSelector(".content", { timeout: 15000 });
+    await page.locator(".content").getByText(marker, { exact: false }).first().waitFor({ timeout: 15000 });
     const text = await page.locator(".content").innerText();
     if (!text.includes(marker) || /Not found/i.test(text)) fail(`${path} did not render ${marker}`);
     console.log("ok", path);
@@ -74,7 +74,15 @@ try {
   await page.goto(base + "/admin/r/sales/deals");
   await page.waitForSelector(".content a[href*='/admin/r/sales/deals/']");
   await page.locator(".content a[href*='/admin/r/sales/deals/']").first().click();
-  await page.waitForTimeout(600);
+  await page.waitForURL(/\/admin\/r\/sales\/deals\/.+/, { timeout: 15000 });
+  await page.waitForFunction(
+    () => {
+      const txt = document.querySelector(".content")?.textContent?.trim() ?? "";
+      return txt.length >= 20 && !/Not found/i.test(txt);
+    },
+    null,
+    { timeout: 15000 },
+  );
   const detailText = await page.locator(".content").innerText();
   if (/Not found/i.test(detailText) || detailText.trim().length < 20) fail("deal detail screen failed to render");
   console.log("ok /admin/r/sales/deals/:id");

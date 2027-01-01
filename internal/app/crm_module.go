@@ -146,6 +146,7 @@ func CRMModule() appkit.Module {
 		RegisterPanel: func(rt *appkit.Runtime) error {
 			tmp := &Runtime{Svc: rt.Svc, Panel: rt.Panel, sqlStore: rt.SQLStore, crm: mod}
 			registerPIIUnflag(tmp)
+			registerExtensionRoutes(rt.Panel)
 			rt.Panel.AddPage(panel.CustomPage{
 				Slug:     "crm-reports",
 				Title:    "CRM Reports",

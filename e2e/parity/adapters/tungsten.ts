@@ -363,7 +363,7 @@ export async function runTungstenScenarios(
               headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
               body: JSON.stringify({ id: target.id }),
             });
-            const s2 = await (await fetch("/admin/api/schema")).json();
+            const s2 = await (await fetch("/admin/api/schema", { cache: "no-store" })).json();
             return { ok: res.ok, status: res.status, before: current1, target: target.id, after: s2.tenant?.id || "", count: tenants.length };
           });
           if (!sw.ok || sw.after !== sw.target) {
@@ -1064,22 +1064,25 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "form-structured-layout") {
           await loginTungsten(page, base);
+          await page.goto(`${base}/admin/r/companies/create`);
+          await page.waitForSelector("form input, form select, form textarea", { timeout: 15000 });
           const check = await page.evaluate(async () => {
             const schema = await (await fetch("/admin/api/schema")).json();
             const raw = JSON.stringify(schema);
             const hasStructured = raw.includes("section") && raw.includes("tab") && raw.includes("repeater");
-            return { ok: Boolean(schema.resources?.length), hasStructured };
+            const fieldCount = document.querySelectorAll("form input, form select, form textarea").length;
+            return { ok: Boolean(schema.resources?.length), hasStructured, fieldCount };
           });
-          if (!check.ok || !check.hasStructured) {
+          if (!check.ok || !check.hasStructured || check.fieldCount < 3) {
             throw new Error(`Tungsten structured form layout failed: ${JSON.stringify(check)}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: "Schema exposes sections, tabs, and repeaters on Companies form.",
+            operationResult: `Rendered Companies create form (${check.fieldCount} controls) with sections, tabs, and repeaters.`,
             availableActions: ["render-structured-form"],
-            stateAfterReload: "Structured form schema verified.",
+            stateAfterReload: "Structured form rendered and verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "media-upload-and-list") {
@@ -1223,25 +1226,27 @@ export async function runTungstenScenarios(
           const check = await page.evaluate(async () => {
             const schema = await (await fetch("/admin/api/schema")).json();
             const pages: Array<{ slug?: string }> = schema.pages || [];
-            const results: Array<{ slug: string; status: number }> = [];
             for (const p of pages) {
               if (!p.slug) continue;
               const r = await fetch(`/admin/api/pages/${p.slug}`, { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } });
-              results.push({ slug: p.slug, status: r.status });
-              if (r.ok) return { count: pages.length, pgOk: true, slug: p.slug, results };
+              if (r.ok) return { count: pages.length, pgOk: true, slug: p.slug };
             }
-            return { count: pages.length, pgOk: false, slug: "", results };
+            return { count: pages.length, pgOk: false, slug: "" };
           });
           if (!check.pgOk || check.count < 1) {
             throw new Error(`Tungsten custom pages failed: ${JSON.stringify(check)}`);
           }
+          await page.goto(`${base}/admin/p/${check.slug}`);
+          await page.waitForSelector("main, .content, h1", { timeout: 15000 });
+          const bodyLen = (await page.locator("body").innerText()).trim().length;
+          if (bodyLen < 20) throw new Error(`Custom page /admin/p/${check.slug} rendered empty body`);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Custom page '${check.slug}' loaded cleanly (${check.count} page(s)).`,
+            operationResult: `Custom page '/admin/p/${check.slug}' rendered in browser (${bodyLen} chars, ${check.count} page(s) registered).`,
             availableActions: ["view-custom-page"],
-            stateAfterReload: "Custom page verified.",
+            stateAfterReload: "Custom page rendered and verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "global-search") {
