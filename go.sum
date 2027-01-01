@@ -11,10 +11,10 @@ github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XL
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
-github.com/fastygo/auth v0.0.0-20270101005957-b501847adfc9 h1:5bWswT+oOwN/JufnNlyR8zze5qpJSay3y/JIdlaAwyc=
-github.com/fastygo/auth v0.0.0-20270101005957-b501847adfc9/go.mod h1:QVblH3ZBv0N07Iipdx+dMSsUD6AlLvxjcnB9ArjMUJ0=
-github.com/fastygo/core v0.0.0-20270101010727-4055152b6751 h1:k/5gaw70fRj5t/a3mmgabBAdC7KsaoSXFDvmhjUA+44=
-github.com/fastygo/core v0.0.0-20270101010727-4055152b6751/go.mod h1:3q9zM9n2JpSfpN9RKdrFJjGz7w0mn6zFsU4ZXqDTyxw=
+github.com/fastygo/auth v0.0.0-20270101013058-1e830108b044 h1:MSQM6OXlM3SF3ibzfIYkOtD3fmxPdYByjPqotB7wrKM=
+github.com/fastygo/auth v0.0.0-20270101013058-1e830108b044/go.mod h1:QVblH3ZBv0N07Iipdx+dMSsUD6AlLvxjcnB9ArjMUJ0=
+github.com/fastygo/core v0.0.0-20270101020106-90dc845cee48 h1:wPt6AAubVig37lS1ZlQhKAwrBnvWT3tqJELw4WrnFKA=
+github.com/fastygo/core v0.0.0-20270101020106-90dc845cee48/go.mod h1:OX+jts/GBaFaQ2+5RAeZz06dtw9fDiidygF+aqyjfjU=
 github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592 h1:BB99LK8m2s4iQlsw6PXHfoLOyCfhRE8IskA8wQ4lP3g=
 github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592/go.mod h1:I/aZCnzNojqRWBbeKxtEzDUxsuYO5knOIieyz+0CEgc=
 github.com/fastygo/server v0.0.0-20261231234644-d206056b3d91 h1:F/r0E/8YvwsWpBaTcfGmHr5ZSal10uX5IOttO1vr3Lo=

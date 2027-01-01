@@ -12,7 +12,7 @@
     "test:browser:social": "bun scripts/browser-social.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#4055152b67516089ee5523feb8d4464604477e00",
+    "@fastygo/core-workspace": "github:fastygo/core#90dc845cee488353cc18c6beb059e68915c422a9",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
