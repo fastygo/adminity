@@ -5,7 +5,7 @@
     "": {
       "name": "adminity",
       "dependencies": {
-        "@fastygo/core-workspace": "github:fastygo/core#ea512f3f034bbb30a4f3e289d426e5d84f061041",
+        "@fastygo/core-workspace": "github:fastygo/core#9ff7b1ae6f5b233465e90870a630c860defc6011",
         "markdown-it": "^14.1.0",
         "prosemirror-commands": "^1.7.1",
         "prosemirror-dropcursor": "^1.8.2",
@@ -106,7 +106,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fastygo/core-workspace": ["@fastygo/core-workspace@github:fastygo/core#ea512f3", { "bin": { "fastygo-compose": "./tools/compose/cli.ts" } }, "fastygo-core-ea512f3", "sha512-2wZIJQyYewaY2lNzPzuZ7P1ZsV3nXPzl3IHr8hgcIV/is1D/2QSqEcTOe4VI0ibz9ULTZzA5zyMWfe1nF9ju0A=="],
+    "@fastygo/core-workspace": ["@fastygo/core-workspace@github:fastygo/core#9ff7b1a", { "bin": { "fastygo-compose": "./tools/compose/cli.ts" } }, "fastygo-core-9ff7b1a", "sha512-OoXibX6U2lA5RP48KbZkpf6fpBBpWup5FV4HuUvdINxUu1N49bdEieCSe3IQkLuxDGrGazobimuTPiQBTB8xUw=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
