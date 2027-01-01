@@ -3,8 +3,8 @@
   "tungstenPinFile": "e2e/parity/tungsten.ref",
   "tungstenRef": "admin/v0.1.0-alpha.57",
   "tungstenCommit": "cbf0bf0",
-  "adminityCommit": "a2dbeb5",
-  "updatedAt": "2027-01-01",
+  "adminityCommit": "b65d087",
+  "updatedAt": "2027-01-01T15:29:03.769Z",
   "rows": [
     {
       "id": "single-binary-with-embedded-panel",
@@ -18,7 +18,7 @@
         "single-binary-embedded-panel"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via single-binary-embedded-panel."
@@ -30,15 +30,15 @@
       "tungstenRef": "admin resources",
       "tungstenBehavior": "Tungsten admin resources (Resource lists generated from schema)",
       "adminityBehavior": "done (Entity v3 at runtime)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "resource-list-schema-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via resource-list-schema-crud."
+      "note": "Downgraded from verified: AdminitY scenario only checks HTTP status codes; stored field values, schema columns, and 404/absence after delete are not asserted."
     },
     {
       "id": "list-search",
@@ -52,7 +52,7 @@
         "list-search"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via list-search."
@@ -69,7 +69,7 @@
         "list-sorting"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via list-sorting."
@@ -86,7 +86,7 @@
         "list-filters"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via list-filters."
@@ -98,15 +98,15 @@
       "tungstenRef": "admin tabs",
       "tungstenBehavior": "Tungsten admin tabs (List tabs)",
       "adminityBehavior": "done (tab counts/totals cover all filtered rows; Panel.AddTabs supports custom Where/WhereNot/WhereNull/WhereNotNull/WhereGe/WhereLe/WhereGt/WhereLt conditions and hides PII-field tabs without pii grant)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "list-tabs"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via list-tabs."
+      "note": "Downgraded from verified: AdminitY picks the first tab (no filter key) so no tab filter is sent or asserted; Tungsten only checks HTTP 200 on /counts and ?tab= without verifying filtered results."
     },
     {
       "id": "inline-toggles",
@@ -120,7 +120,7 @@
         "inline-cell-save"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via inline-cell-save."
@@ -132,15 +132,15 @@
       "tungstenRef": "admin columns",
       "tungstenBehavior": "Tungsten admin columns (Column visibility)",
       "adminityBehavior": "done",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "column-visibility"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via column-visibility."
+      "note": "Downgraded from verified: scenario toggles visible columns in table UI but does not assert that hidden columns are omitted from exported CSV/Excel output."
     },
     {
       "id": "pagination",
@@ -169,7 +169,7 @@
         "form-validation-roundtrip"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via form-validation-roundtrip."
@@ -186,7 +186,7 @@
         "detail-page-view"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via detail-page-view."
@@ -203,7 +203,7 @@
         "relation-options-and-links"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via relation-options-and-links."
@@ -215,15 +215,15 @@
       "tungstenRef": "admin fields",
       "tungstenBehavior": "Tungsten admin fields (Rich field types (rich text, dates, money, options))",
       "adminityBehavior": "done (rich text buttons wrap selected text, money edited in major units, Markdown field/column with safe preview, repeaters, conditional fields)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "rich-field-types"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via rich-field-types."
+      "note": "Downgraded from verified: AdminitY scenario does not assert date or rich-text round-trip/sanitization, and logs stage=new without setting or asserting it."
     },
     {
       "id": "media-library-and-uploads",
@@ -237,7 +237,7 @@
         "media-upload-and-list"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via media-upload-and-list."
@@ -254,7 +254,7 @@
         "trash-soft-delete-restore"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via trash-soft-delete-restore."
@@ -271,7 +271,7 @@
         "bulk-actions"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via bulk-actions."
@@ -288,7 +288,7 @@
         "csv-export"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via csv-export."
@@ -305,7 +305,7 @@
         "excel-export"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via excel-export."
@@ -322,7 +322,7 @@
         "import-with-error"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
@@ -339,7 +339,7 @@
         "saved-views-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via saved-views-crud."
@@ -356,7 +356,7 @@
         "roles-matrix"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix."
@@ -374,7 +374,7 @@
         "auth-sign-out"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
@@ -386,15 +386,15 @@
       "tungstenRef": "admin 2FA",
       "tungstenBehavior": "Tungsten admin 2FA (Two-factor sign-in)",
       "adminityBehavior": "done (TOTP QR SVG + manual secret setup, confirmation, login challenge, 8 single-use recovery codes, regenerate & disable behind password confirmation)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "two-factor-setup"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup."
+      "note": "Downgraded from verified: scenario only checks TOTP secret/QR setup in both apps; full 2FA enable -> logout -> login with TOTP -> recovery code -> disable is not yet asserted."
     },
     {
       "id": "social-sign-in-and-connected-accounts",
@@ -423,7 +423,7 @@
         "impersonation-flow"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow."
@@ -440,7 +440,7 @@
         "dashboard-charts"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via dashboard-charts."
@@ -457,7 +457,7 @@
         "global-search"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via global-search."
@@ -474,7 +474,7 @@
         "dark-theme-toggle"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via dark-theme-toggle."
@@ -486,15 +486,15 @@
       "tungstenRef": "admin theme",
       "tungstenBehavior": "Tungsten admin theme (Skins)",
       "adminityBehavior": "done (Sky, Minimal, Grafite + comfortable/compact density)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "theme-skins-density"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via theme-skins-density."
+      "note": "Downgraded from verified: Tungsten side only checks schema theme/density keys instead of switching skin/density and asserting persistence across reload."
     },
     {
       "id": "mobile-layout-and-menu",
@@ -508,7 +508,7 @@
         "mobile-responsive-layout"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via mobile-responsive-layout."
@@ -540,7 +540,7 @@
         "strict-csp-headers"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers."
@@ -557,7 +557,7 @@
         "rich-text-sanitizing"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing."
@@ -574,7 +574,7 @@
         "upload-content-validation"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via upload-content-validation."
@@ -591,7 +591,7 @@
         "cli-make-user-login"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via cli-make-user-login."
@@ -603,15 +603,15 @@
       "tungstenRef": "plugins",
       "tungstenBehavior": "Tungsten plugins (Queue monitor plugin)",
       "adminityBehavior": "done (pending, running, delayed jobs, failed jobs with individual and batch retry-all, job deletion, and scheduler history)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "plugin-queue-monitor"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-queue-monitor."
+      "note": "Downgraded from verified: scenario only checks HTTP 200 on queue endpoints; does not assert a queue job/task run appears and can be retried."
     },
     {
       "id": "system-health-plugin",
@@ -625,7 +625,7 @@
         "plugin-system-health"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-system-health."
@@ -637,15 +637,15 @@
       "tungstenRef": "plugins",
       "tungstenBehavior": "Tungsten plugins (Log viewer plugin)",
       "adminityBehavior": "done (panel warnings and errors, and API responses with status 500 or higher, are written to the log)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "plugin-log-viewer"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-log-viewer."
+      "note": "Downgraded from verified: scenario only checks HTTP 200 on logs endpoint; does not assert actual log lines/entries are returned and rendered."
     },
     {
       "id": "backups-plugin",
@@ -671,15 +671,15 @@
       "tungstenRef": "plugins",
       "tungstenBehavior": "Tungsten plugins (Calendar plugin)",
       "adminityBehavior": "done (SQL range-queried monthly calendar with multi-day events and user-timezone day placement)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "plugin-calendar"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-calendar."
+      "note": "Downgraded from verified: scenario only checks HTTP 200 / schema presence; does not assert a calendar event renders in the calendar view."
     },
     {
       "id": "ai-assistants-over-mcp",
@@ -688,15 +688,15 @@
       "tungstenRef": "plugins",
       "tungstenBehavior": "Tungsten plugins (AI assistants over MCP)",
       "adminityBehavior": "done (JSON-RPC MCP at POST /mcp via fastygo/server with panel session or scoped MCP API key bearer auth, RBAC, tenant and PII rules)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "plugin-mcp-endpoint"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-endpoint."
+      "note": "Downgraded from verified: scenario only checks HTTP 200 / schema presence; does not assert MCP JSON-RPC tools/list succeeds with a key and fails without one."
     },
     {
       "id": "plugin-mechanism",
@@ -705,15 +705,15 @@
       "tungstenRef": "plugins API",
       "tungstenBehavior": "Tungsten plugins API (Plugin mechanism)",
       "adminityBehavior": "done (unified Panel.Use(PanelPlugin) registry for migrations, HTTP handlers, actions, tabs, dashboards, pages, themes, banners, locales, and settings)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "plugin-registry"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-registry."
+      "note": "Downgraded from verified: Tungsten side only checks schema page/resource counts instead of loading and verifying mounted plugin routes/views."
     },
     {
       "id": "notifications",
@@ -727,7 +727,7 @@
         "notifications-list-and-read"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via notifications-list-and-read."
@@ -744,7 +744,7 @@
         "profile-update"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via profile-update."
@@ -761,7 +761,7 @@
         "switch-organization"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
@@ -778,7 +778,7 @@
         "demo-app-seeded"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via demo-app-seeded."
@@ -805,15 +805,15 @@
       "tungstenRef": "admin/reset.go",
       "tungstenBehavior": "Tungsten admin/reset.go (Password recovery)",
       "adminityBehavior": "done (forgot-password + signed reset-password email link flow via Laravel Go auth.SendResetLink / auth.ResetPassword and UI screens)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "password-recovery-flow"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow."
+      "note": "Downgraded from verified: scenario does not complete the password reset or log in with the new password, and accepts any HTTP status >= 400 on invalid token."
     },
     {
       "id": "password-confirmation-and-idle-handling",
@@ -827,7 +827,7 @@
         "auth-password-confirmation"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
@@ -844,7 +844,7 @@
         "user-dashboards-crud"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via user-dashboards-crud."
@@ -861,7 +861,7 @@
         "custom-pages-render"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via custom-pages-render."
@@ -878,7 +878,7 @@
         "record-history-audit"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via record-history-audit."
@@ -890,15 +890,15 @@
       "tungstenRef": "plugins/mcp/keys.go",
       "tungstenBehavior": "Tungsten plugins/mcp/keys.go (MCP API keys)",
       "adminityBehavior": "done (fastygo/auth TokenGuard over Entity v3 api_tokens: fgk_ prefix, SHA-256 hashed at rest, tenant_id, revoked_at, expiring, explicit pii.read/dataset scopes, bearer auth on /mcp and UI management)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "plugin-mcp-keys"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-keys."
+      "note": "Downgraded from verified: scenario only checks HTTP 200 on keys list; does not create a key, authenticate MCP tools/list with it, or verify rejection without/after revoking key."
     },
     {
       "id": "form-sections-tabs-wizards-and-repeaters",
@@ -907,15 +907,15 @@
       "tungstenRef": "admin/docs/forms.md",
       "tungstenBehavior": "Tungsten admin/docs/forms.md (Form sections, tabs, wizards and repeaters)",
       "adminityBehavior": "done (FieldPresentation supports sections, tabs, wizard steps, visibleWhen conditional fields and repeater sub-items)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "form-structured-layout"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via form-structured-layout."
+      "note": "Downgraded from verified: AdminitY scenario only substring-matches /meta JSON ('tab' matches 'table') with no DOM render check for form sections, tabs, or repeaters."
     },
     {
       "id": "custom-row-and-header-actions",
@@ -924,15 +924,15 @@
       "tungstenRef": "admin/docs/actions.md",
       "tungstenBehavior": "Tungsten admin/docs/actions.md (Custom row and header actions)",
       "adminityBehavior": "done (Panel.AddAction with When/WhenNot conditions, FromRecord prefill and readonly field stripping, InTrash, and Scope: bulk with AlsoRow)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "custom-row-header-actions"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via custom-row-header-actions."
+      "note": "Downgraded from verified: Tungsten side only checks schema action count instead of invoking a custom action and asserting its result."
     },
     {
       "id": "markdown-fields-and-columns",
@@ -946,7 +946,7 @@
         "markdown-field-render"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via markdown-field-render."
@@ -958,15 +958,15 @@
       "tungstenRef": "admin/docs/media.md",
       "tungstenBehavior": "Tungsten admin/docs/media.md (Media galleries and private files)",
       "adminityBehavior": "done (tenant-validated galleries with lightbox plus per-field Private: true / Panel.SetFieldPrivate restricting GET /api/uploads/{digest} to users who can view an owning record)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "media-gallery-private-access"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via media-gallery-private-access."
+      "note": "Downgraded from verified: Tungsten side checks unauthenticated 401 on private file route and schema substring 'pictures', without asserting authenticated gallery/media access."
     },
     {
       "id": "translated-content-rtl-and-additional-languages",
@@ -995,7 +995,7 @@
         "app-settings-update"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
+        "adminityCommit": "b65d087",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via app-settings-update."
@@ -1022,15 +1022,15 @@
       "tungstenRef": "admin/docs/custom-components.md",
       "tungstenBehavior": "Loads external JS via Config.Scripts and registers custom fields, columns, and widgets at runtime via window.Admin.register without rebuilding.",
       "adminityBehavior": "done (runtime external Web Component registration via /admin/api/modules/crm/extensions/widgets + ExternalWidgetHost.svelte on /admin/p/extensions; loads same-origin ES modules without rebuild under strict script-src 'self' CSP)",
-      "status": "verified",
+      "status": "partial",
       "scenarioIds": [
         "external-custom-widget"
       ],
       "verifiedAt": {
-        "adminityCommit": "a2dbeb5",
-        "tungstenRef": "admin/v0.1.0-alpha.57"
+        "adminityCommit": null,
+        "tungstenRef": null
       },
-      "note": "Verified in both AdminitY (a2dbeb5) and Tungsten (admin/v0.1.0-alpha.57) via external-custom-widget."
+      "note": "Downgraded from verified: AdminitY renders a runtime Web Component at /admin/p/extensions, but Tungsten side only checks that window.Admin.register exists without registering and rendering a real custom component at runtime."
     }
   ]
 }
