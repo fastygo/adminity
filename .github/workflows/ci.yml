@@ -119,4 +119,5 @@ jobs:
       - run: bunx playwright install --with-deps chromium
       - run: bun run test:browser
       - run: bun run test:browser:social
+      - run: bun run test:browser:social-tenants
 

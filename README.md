@@ -44,11 +44,19 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 
 ## Social sign-in
 
-Social sign-in is disabled unless `auth.config.json` configures providers. Copy `auth.config.example.json` to `auth.config.json` in the working directory or in `ADMINITY_DATA`, or set `ADMINITY_AUTH_CONFIG` to the file's path. The working-directory file takes precedence over the data-directory file. Restart the server after changing the configuration.
+Social sign-in is disabled unless `auth.config.json` or a tenant's saved auth constructor configuration configures providers. Copy `auth.config.example.json` to `auth.config.json` in the working directory or in `ADMINITY_DATA`, or set `ADMINITY_AUTH_CONFIG` to the file's path. The working-directory file takes precedence over the data-directory file. Restart the server after changing the configuration.
 
 Each provider names environment variables in `clientIdEnv` and `clientSecretEnv`; the credentials themselves are read only from those variables. Supported kinds are `builtin` (Google, GitHub and Microsoft) and `oidc` (a custom OAuth2 provider with explicit endpoints). The default callback is `/auth/<provider>/callback`; set `redirectUrl` to use another URL.
 
-Social sign-in never creates users and never links accounts by email. Users are created by an administrator or with `adminity:make-user`. A user signs in with a password and connects a provider under Connected accounts on the profile page, after confirming the password. Two-factor authentication still applies to social sign-in.
+Social sign-in never creates users. By default it never links accounts by email; a tenant administrator can enable `social.linkByVerifiedEmail` only by saving that tenant's auth constructor configuration. Users are created by an administrator or with `adminity:make-user`. A user signs in with a password and connects a provider under Connected accounts on the profile page, after confirming the password. Two-factor authentication still applies to social sign-in.
+
+### Per-tenant social sign-in
+
+Each tenant's saved auth constructor configuration selects its social.providers and social.linkByVerifiedEmail. A tenant without a saved configuration uses the static providers from auth.config.json and never links accounts by email (linkByVerifiedEmail: false). Tenants can enable linking by verified email only in their own saved constructor configuration.
+
+Social callbacks are bound to the tenant resolved by the panel (Hooks.TenantFor), even when several tenants share one Host. A callback in another tenant is rejected with social_invalid_state. Leave redirectUrl empty to use /auth/{provider}/callback, or set it to {prefix}/api/auth/social/{provider}/callback. Both routes serve every provider without a restart. Other custom callback paths are mounted when the application starts; tenant configurations cannot use reserved panel API paths.
+
+At startup, the application registers the static custom OIDC providers together with the custom OIDC providers saved by all tenants. Laravel Go v0.7.0 registers custom providers only at startup, so adding a custom OIDC provider or changing its endpoints, issuer or scopes requires a restart. The auth constructor shows a warning for these providers, and they stay hidden until the restart. Google, GitHub and Microsoft, as well as changes to credentials or the standard callback routes of a registered provider, apply immediately. Static providers take precedence, followed by tenant providers in tenant ID order. If two custom OIDC providers have the same name but different endpoints, only the first is registered; use distinct names for such tenants. A tenant-only custom provider with missing credentials is logged and skipped at startup. Hosts that register social providers before creating the panel can load the same set with panel.TenantSocialAuth; after creating the panel, use Panel.Social().
 
 Run `bun run test:browser:social` for the Playwright end-to-end test with a fake provider.
 

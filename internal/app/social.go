@@ -1,10 +1,12 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -53,4 +55,30 @@ func registerSocial(opts *laravel.Options, s *panel.SocialAuth) {
 			panic(err)
 		}
 	}
+}
+
+// loadStartupSocialAuth combines the static providers with the providers saved
+// by every tenant. Laravel Go registers custom providers before the runtime
+// opens, so a fresh installation without metadata uses only static providers.
+func loadStartupSocialAuth(ctx context.Context, dataDir string) (*panel.SocialAuth, error) {
+	static, err := loadSocialAuth(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	dsn := MetaDSN(dataDir)
+	if !strings.HasPrefix(dsn, "postgres://") && !strings.HasPrefix(dsn, "postgresql://") {
+		path := strings.TrimPrefix(dsn, "sqlite://")
+		if _, err := os.Stat(path); err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				return static, nil
+			}
+			return nil, err
+		}
+	}
+	m, err := openMeta(ctx, dataDir)
+	if err != nil {
+		return nil, err
+	}
+	defer m.Close()
+	return panel.TenantSocialAuth(ctx, static, m)
 }

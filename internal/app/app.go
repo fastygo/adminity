@@ -313,7 +313,7 @@ func Options(ui fs.FS) laravel.Options {
 		panic(err)
 	}
 	mailLogPath := env("ADMINITY_MAIL_LOG", filepath.Join(dataDir, "mail.log"))
-	social, err := loadSocialAuth(dataDir)
+	social, err := loadStartupSocialAuth(ctx, dataDir)
 	if err != nil {
 		panic(err)
 	}
