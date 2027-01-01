@@ -4,9 +4,9 @@ go 1.27
 
 require (
 	github.com/fastygo/auth v0.0.0-20270101033604-1a932a2e0513
-	github.com/fastygo/core v0.0.0-20270101102535-e3c350477fcf
+	github.com/fastygo/core v0.0.0-20270101155558-a7ac7934dbf4
 	github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592
-	github.com/fastygo/server v0.0.0-20270101091117-4abcd0d0f876
+	github.com/fastygo/server v0.0.0-20270101154501-7b9864a97a0d
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
 	modernc.org/sqlite v1.64.0

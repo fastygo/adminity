@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io/fs"
 	"net/http"
-	"sort"
 	"strings"
 	"sync"
 
@@ -27,110 +26,34 @@ func EntityModel() json.RawMessage {
 	return json.RawMessage(entityModelJSON)
 }
 
-func matchesOwner(s meta.Session, rec panel.Row) bool {
-	owner, _ := rec.Data["ownerUser"].(string)
-	owner = strings.ToLower(strings.TrimSpace(owner))
-	if owner == "" {
-		return false
-	}
-	if u := strings.ToLower(strings.TrimSpace(s.Username)); u != "" && owner == u {
-		return true
-	}
-	if e := strings.ToLower(strings.TrimSpace(s.Email)); e != "" && owner == e {
-		return true
-	}
-	return false
-}
-
-// matchesManagerGroup checks whether a user with the "manager" role is allowed to
-// access rec. A manager named "manager-<group>" (e.g. "manager-north") sees records
-// whose "group" field equals "<group>", as well as tickets directly assigned to them.
-func matchesManagerGroup(s meta.Session, rec panel.Row) bool {
-	u := strings.ToLower(strings.TrimSpace(s.Username))
-	group, _ := rec.Data["group"].(string)
-	group = strings.ToLower(strings.TrimSpace(group))
-	if strings.HasPrefix(u, "manager-") {
-		allowedGroup := strings.TrimPrefix(u, "manager-")
-		if group != "" && group == allowedGroup {
-			return true
+// cabinetRecordPredicate returns a declarative, SQL-pushable RecordPredicate for
+// cabinet collections (admin/editor: allow all; manager-<group>: group OR assignee;
+// client: ownerUser equals current user, plus non-internal filter on messages).
+func cabinetRecordPredicate(collection string) panel.RecordPredicate {
+	ownerPred := panel.PolicyFieldEqualsUser("ownerUser")
+	return func(ctx context.Context, s meta.Session, op string) panel.PolicyFilter {
+		if s.Role == "admin" || s.Role == "editor" {
+			return panel.AllowAll()
 		}
-	}
-	if assignee, _ := rec.Data["assignee"].(string); strings.EqualFold(strings.TrimSpace(assignee), u) && u != "" {
-		return true
-	}
-	return false
-}
-
-func allowCabinetRecord(collection string, s meta.Session, rec panel.Row) bool {
-	if s.Role == "admin" || s.Role == "editor" {
-		return true
-	}
-	if s.Role == "manager" {
-		return matchesManagerGroup(s, rec)
-	}
-	if collection == "messages" {
-		if internal, _ := rec.Data["internal"].(bool); internal {
-			return false
-		}
-	}
-	return matchesOwner(s, rec)
-}
-
-// policyAggregator enforces cabinet record policies on stat/chart dashboard aggregations.
-type policyAggregator struct {
-	svc *service.CoreService
-}
-
-func (a policyAggregator) Aggregate(ctx context.Context, p *panel.Panel, s meta.Session, q panel.AggregateQuery) (panel.AggregateResult, error) {
-	if q.Dataset != "cabinet" {
-		return panel.AggregateResult{}, fmt.Errorf("%w: unsupported dataset %s", domain.ErrNotFound, q.Dataset)
-	}
-	if !p.Can(ctx, s.Role, q.Dataset+"/"+q.Collection, "read") {
-		return panel.AggregateResult{}, fmt.Errorf("%w: cannot read %s/%s", domain.ErrForbidden, q.Dataset, q.Collection)
-	}
-	recs, err := a.svc.ListRecords(ctx, domain.OfflinePrincipal{}, q.Dataset, q.Collection)
-	if err != nil {
-		return panel.AggregateResult{}, err
-	}
-	op := q.Op
-	if op == "" {
-		op = "count"
-	}
-	groups := map[string]int{}
-	total := 0
-	for _, r := range recs {
-		row := panel.Row{ID: r.ID, Version: r.Version, Data: r.Data, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt}
-		if !allowCabinetRecord(q.Collection, s, row) {
-			continue
-		}
-		match := true
-		for k, v := range q.Filters {
-			if fmt.Sprint(r.Data[k]) != v {
-				match = false
-				break
+		if s.Role == "manager" {
+			u := strings.ToLower(strings.TrimSpace(s.Username))
+			var branches []panel.PolicyFilter
+			if strings.HasPrefix(u, "manager-") {
+				if g := strings.TrimPrefix(u, "manager-"); g != "" {
+					branches = append(branches, panel.FieldEq("group", g))
+				}
 			}
+			if u != "" && collection == "tickets" {
+				branches = append(branches, panel.FieldEq("assignee", u))
+			}
+			return panel.AnyOf(branches...)
 		}
-		if !match {
-			continue
+		pf := ownerPred(ctx, s, op)
+		if collection == "messages" {
+			return panel.AllOf(pf, panel.FieldNeq("internal", "true"))
 		}
-		total++
-		if q.GroupBy != "" {
-			key := fmt.Sprint(r.Data[q.GroupBy])
-			groups[key]++
-		}
+		return pf
 	}
-	out := panel.AggregateResult{Op: op, Count: total, Value: float64(total)}
-	if q.GroupBy != "" {
-		keys := make([]string, 0, len(groups))
-		for k := range groups {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			out.Buckets = append(out.Buckets, panel.AggregateBucket{Key: k, Count: groups[k], Value: float64(groups[k])})
-		}
-	}
-	return out, nil
 }
 
 // NotificationDeliverer ensures redelivery of the same ticket event key is idempotent.
@@ -230,13 +153,9 @@ func Module() appkit.Module {
 		}},
 		RegisterPanel: func(rt *appkit.Runtime) error {
 			for _, col := range []string{"tickets", "clients", "messages"} {
-				col := col
-				rt.Panel.AddRecordPolicy("cabinet", col, func(_ context.Context, s meta.Session, _ string, rec panel.Row) bool {
-					return allowCabinetRecord(col, s, rec)
-				})
+				rt.Panel.AddRecordPredicate("cabinet", col, cabinetRecordPredicate(col))
 			}
 			rt.Panel.SetFieldPrivate("cabinet", "tickets", "attachment")
-			rt.Panel.SetAggregator(policyAggregator{svc: rt.Svc})
 			rt.Panel.HandleAPI("cabinet", "POST /api/modules/cabinet/notify", func(w http.ResponseWriter, r *http.Request, s panel.Session) {
 				if s.Role != "admin" && s.Role != "editor" && s.Role != "manager" {
 					w.WriteHeader(http.StatusForbidden)

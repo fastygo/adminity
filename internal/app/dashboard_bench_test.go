@@ -211,13 +211,7 @@ func TestDashboardScaleBenchmark(t *testing.T) {
 			if err := rt.Meta.PutUser(ctx, "rep-a", "Rep A", "rep"); err != nil {
 				t.Fatalf("meta rep: %v", err)
 			}
-			rt.Panel.AddRecordPolicy("sales", "deals", func(_ context.Context, s meta.Session, _ string, rec panel.Row) bool {
-				if s.Role == "admin" {
-					return true
-				}
-				owner, _ := rec.Data["contactId"].(string)
-				return owner == s.Username
-			})
+			rt.Panel.AddRecordPredicate("sales", "deals", panel.PolicyFieldEqualsUser("contactId"))
 
 			seedStart := time.Now()
 			if _, err := rt.Svc.CreateRecord(ctx, domain.OfflinePrincipal{}, "sales", "deals", "dl-000000", map[string]any{
@@ -236,13 +230,7 @@ func TestDashboardScaleBenchmark(t *testing.T) {
 				t.Fatalf("reopen: %v", err)
 			}
 			defer rt.Close()
-			rt.Panel.AddRecordPolicy("sales", "deals", func(_ context.Context, s meta.Session, _ string, rec panel.Row) bool {
-				if s.Role == "admin" {
-					return true
-				}
-				owner, _ := rec.Data["contactId"].(string)
-				return owner == s.Username
-			})
+			rt.Panel.AddRecordPredicate("sales", "deals", panel.PolicyFieldEqualsUser("contactId"))
 			t.Logf("seeded %d deals in %v", n, time.Since(seedStart).Round(time.Millisecond))
 
 			h, err := rt.Handler()
