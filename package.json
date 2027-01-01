@@ -5,6 +5,8 @@
     "postinstall": "bun scripts/link-core.ts",
     "compose:screens": "bun scripts/build-ui.ts screens",
     "build:ui": "bun scripts/build-ui.ts build",
+    "build:starter": "bun scripts/build-ui.ts starter",
+    "test:browser:starter": "bun scripts/browser-starter.ts",
     "check:ui": "bun scripts/build-ui.ts check",
     "test:ui": "bun scripts/build-ui.ts test",
     "build": "bun run build:ui && go build -o adminity ./cmd/adminity",
@@ -16,7 +18,7 @@
     "parity:render": "bun e2e/parity/runner.ts --render"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#9ff7b1ae6f5b233465e90870a630c860defc6011",
+    "@fastygo/core-workspace": "github:fastygo/core#ed0056478e9db9ae034287e8956ee5c9e8ba163b",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
