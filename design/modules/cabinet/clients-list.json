@@ -1,0 +1,127 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "cabinet-clients-list",
+  "route": "/r/cabinet/clients",
+  "title": {
+    "t": "cabinet.clients"
+  },
+  "description": "Resource list screen for cabinet/clients.",
+  "data": {
+    "records": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": "cabinet",
+        "collection": "clients",
+        "q": {
+          "$": "filters.q"
+        },
+        "sort": {
+          "$": "filters.sort"
+        },
+        "cursor": {
+          "$": "filters.cursor"
+        },
+        "limit": 24
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/cabinet/clients/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "createRecord": {
+      "type": "navigate",
+      "route": "/r/cabinet/clients/new"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Text",
+            "text": {
+              "t": "cabinet.clients"
+            },
+            "as": "h1"
+          },
+          {
+            "use": "Button",
+            "label": {
+              "t": "cabinet.new"
+            },
+            "on": { "click": "createRecord" }
+          }
+        ]
+      },
+      {
+        "use": "Table",
+        "slots": {
+          "header": [
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.name"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.email"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.company"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.status"
+              }
+            }
+          ],
+          "body": [
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.name"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.email"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.company"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.status"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

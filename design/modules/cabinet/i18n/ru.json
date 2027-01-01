@@ -1,0 +1,14 @@
+{
+  "cabinet.tickets": "Тикеты поддержки",
+  "cabinet.clients": "Клиенты",
+  "cabinet.new": "Создать",
+  "cabinet.emptyTickets": "Тикеты не найдены",
+  "cabinet.emptyClients": "Клиенты не найдены",
+  "cabinet.field.subject": "Тема",
+  "cabinet.field.status": "Статус",
+  "cabinet.field.priority": "Приоритет",
+  "cabinet.field.assignee": "Исполнитель",
+  "cabinet.field.name": "Имя",
+  "cabinet.field.email": "Эл. почта",
+  "cabinet.field.company": "Компания"
+}

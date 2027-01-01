@@ -1,0 +1,14 @@
+{
+  "cabinet.tickets": "Support tickets",
+  "cabinet.clients": "Clients",
+  "cabinet.new": "New",
+  "cabinet.emptyTickets": "No tickets found",
+  "cabinet.emptyClients": "No clients found",
+  "cabinet.field.subject": "Subject",
+  "cabinet.field.status": "Status",
+  "cabinet.field.priority": "Priority",
+  "cabinet.field.assignee": "Assignee",
+  "cabinet.field.name": "Name",
+  "cabinet.field.email": "Email",
+  "cabinet.field.company": "Company"
+}

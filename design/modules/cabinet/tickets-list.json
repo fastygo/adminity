@@ -1,0 +1,127 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "cabinet-tickets-list",
+  "route": "/r/cabinet/tickets",
+  "title": {
+    "t": "cabinet.tickets"
+  },
+  "description": "Resource list screen for cabinet/tickets.",
+  "data": {
+    "records": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": "cabinet",
+        "collection": "tickets",
+        "q": {
+          "$": "filters.q"
+        },
+        "sort": {
+          "$": "filters.sort"
+        },
+        "cursor": {
+          "$": "filters.cursor"
+        },
+        "limit": 24
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/cabinet/tickets/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "createRecord": {
+      "type": "navigate",
+      "route": "/r/cabinet/tickets/new"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Text",
+            "text": {
+              "t": "cabinet.tickets"
+            },
+            "as": "h1"
+          },
+          {
+            "use": "Button",
+            "label": {
+              "t": "cabinet.new"
+            },
+            "on": { "click": "createRecord" }
+          }
+        ]
+      },
+      {
+        "use": "Table",
+        "slots": {
+          "header": [
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.subject"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.status"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.priority"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "cabinet.field.assignee"
+              }
+            }
+          ],
+          "body": [
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.subject"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.status"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.priority"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.assignee"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

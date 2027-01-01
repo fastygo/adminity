@@ -1,0 +1,99 @@
+{
+  "$schema": "urn:smarty-cab:entity:3",
+  "version": 3,
+  "name": "fastygo-cabinet",
+  "collections": [
+    {
+      "name": "clients",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "company",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "ownerUser",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "tickets",
+      "fields": [
+        {
+          "name": "subject",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "clientId",
+          "type": "string"
+        },
+        {
+          "name": "assignee",
+          "type": "string"
+        },
+        {
+          "name": "ownerUser",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "messages",
+      "fields": [
+        {
+          "name": "ticketId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "ownerUser",
+          "type": "string"
+        },
+        {
+          "name": "internal",
+          "type": "boolean"
+        }
+      ]
+    }
+  ]
+}

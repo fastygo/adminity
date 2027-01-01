@@ -1,0 +1,61 @@
+{
+  "$schema": "https://github.com/fastygo/core/packages/specs/schema/module-manifest.schema.json",
+  "manifestVersion": 2,
+  "name": "cabinet",
+  "version": "0.1.0",
+  "entities": [
+    {
+      "dataset": "cabinet",
+      "schema": "design/modules/cabinet/entity.json"
+    }
+  ],
+  "screens": [
+    "design/modules/cabinet/tickets-list.json",
+    "design/modules/cabinet/clients-list.json"
+  ],
+  "i18n": {
+    "en": "design/modules/cabinet/i18n/en.json",
+    "ru": "design/modules/cabinet/i18n/ru.json"
+  },
+  "fieldPresentations": [
+    {
+      "collection": "tickets",
+      "fields": {
+        "status": {
+          "display": "badge",
+          "filterable": true,
+          "filterChoices": [
+            "open",
+            "in_progress",
+            "waiting",
+            "resolved",
+            "closed"
+          ]
+        },
+        "priority": {
+          "display": "badge",
+          "filterable": true,
+          "filterChoices": [
+            "low",
+            "normal",
+            "high",
+            "urgent"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "clients",
+      "fields": {
+        "status": {
+          "display": "badge",
+          "filterable": true,
+          "filterChoices": [
+            "active",
+            "inactive"
+          ]
+        }
+      }
+    }
+  ]
+}
