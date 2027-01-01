@@ -922,6 +922,248 @@ export async function runTungstenScenarios(
             stateAfterReload: "Markdown field verified.",
             durationMs: Date.now() - started,
           });
+        } else if (sc.id === "form-validation-roundtrip") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const bad = await fetch("/admin/api/r/amenities", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ name: "" }),
+            });
+            const good = await fetch("/admin/api/r/amenities", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ name: "Parity Valid Amenity" }),
+            });
+            const created = await good.json();
+            const id = created.id || created.data?.id;
+            if (id) {
+              await fetch(`/admin/api/r/amenities/${id}`, { method: "DELETE", headers: { "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf } });
+            }
+            return { badStatus: bad.status, goodStatus: good.status, hasId: Boolean(id) };
+          });
+          if (check.badStatus < 400 || check.goodStatus >= 300 || !check.hasId) {
+            throw new Error(`Tungsten form validation failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Invalid payload rejected (${check.badStatus}); valid payload created (${check.goodStatus}).`,
+            availableActions: ["create-record"],
+            stateAfterReload: "Form validation verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "detail-page-view") {
+          await loginTungsten(page, base);
+          const firstId = await page.evaluate(async () => {
+            const list = await (await fetch("/admin/api/r/companies")).json();
+            return (list.data || [])[0]?.id;
+          });
+          if (!firstId) throw new Error("No company record found");
+          await page.goto(`${base}/admin/r/companies/${firstId}`);
+          await page.waitForTimeout(500);
+          await page.reload();
+          await page.waitForTimeout(400);
+          const detail = await page.evaluate(async (id) => (await fetch(`/admin/api/view/companies/${id}`)).ok, firstId);
+          if (!detail) throw new Error("Tungsten detail view API failed");
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Company detail view /admin/r/companies/${firstId} rendered cleanly.`,
+            availableActions: ["view-detail"],
+            stateAfterReload: "Detail page rendered consistently after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "relation-options-and-links") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const res = await fetch("/admin/api/r/companies/options/category_id");
+            const data = await res.json();
+            const items = data.options || data.data || (Array.isArray(data) ? data : []);
+            return { ok: res.ok, count: items.length };
+          });
+          if (!check.ok || check.count < 1) {
+            throw new Error(`Tungsten relation options failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Relation options endpoint returned ${check.count} categories.`,
+            availableActions: ["query-relation-options"],
+            stateAfterReload: "Relation options verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "rich-field-types") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const list = await (await fetch("/admin/api/r/companies")).json();
+            const row = (list.data || [])[0];
+            if (!row) return { ok: false };
+            const patch = await fetch(`/admin/api/r/companies/${row.id}?only=min_order`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ min_order: 2500 }),
+            });
+            const detail = await (await fetch(`/admin/api/r/companies/${row.id}`)).json();
+            const val = detail.data?.min_order ?? detail.min_order;
+            return { ok: patch.ok, val };
+          });
+          if (!check.ok || Number(check.val) !== 2500) {
+            throw new Error(`Tungsten rich field types failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: "Company money field (min_order=2500) updated and persisted accurately.",
+            availableActions: ["edit-rich-fields"],
+            stateAfterReload: "Rich field value verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "record-history-audit") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const list = await (await fetch("/admin/api/r/companies")).json();
+            const row = (list.data || [])[0];
+            if (!row) return { ok: false };
+            await fetch(`/admin/api/r/companies/${row.id}?only=phone`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ phone: "+44 20 555 0188" }),
+            });
+            const act = await (await fetch("/admin/api/activity")).json();
+            const items = act.data || act.items || [];
+            return { ok: items.length > 0, count: items.length };
+          });
+          if (!check.ok) {
+            throw new Error(`Tungsten record history failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Activity log recorded ${check.count} history entries.`,
+            availableActions: ["view-history"],
+            stateAfterReload: "Activity history verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "form-structured-layout") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const schema = await (await fetch("/admin/api/schema")).json();
+            const raw = JSON.stringify(schema);
+            const hasStructured = raw.includes("section") && raw.includes("tab") && raw.includes("repeater");
+            return { ok: Boolean(schema.resources?.length), hasStructured };
+          });
+          if (!check.ok || !check.hasStructured) {
+            throw new Error(`Tungsten structured form layout failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: "Schema exposes sections, tabs, and repeaters on Companies form.",
+            availableActions: ["render-structured-form"],
+            stateAfterReload: "Structured form schema verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "media-upload-and-list") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async (b64) => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const fd = new FormData();
+            fd.append("file", new Blob([bin], { type: "image/png" }), "parity-media.png");
+            fd.append("resource", "categories");
+            fd.append("field", "pictures");
+            const up = await fetch("/admin/api/upload?resource=categories&field=pictures", {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: fd,
+            });
+            const body = await up.json();
+            return { upOk: up.ok, status: up.status, hasPath: Boolean(body.path || body.url || body.id), body };
+          }, "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+          if (!check.upOk || !check.hasPath) {
+            throw new Error(`Tungsten media upload failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Uploaded PNG to Tungsten uploads endpoint (HTTP ${check.status}).`,
+            availableActions: ["upload-media", "download-media"],
+            stateAfterReload: "Media upload verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "upload-content-validation") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const fd = new FormData();
+            fd.append("file", new Blob(["<html><script>alert(1)</script></html>"], { type: "text/html" }), "evil.html");
+            fd.append("resource", "categories");
+            fd.append("field", "pictures");
+            const up = await fetch("/admin/api/upload?resource=categories&field=pictures", {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: fd,
+            });
+            return { status: up.status };
+          });
+          if (check.status < 400) {
+            throw new Error(`Tungsten did not reject disallowed HTML upload: HTTP ${check.status}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Disallowed text/html upload rejected with HTTP ${check.status}.`,
+            availableActions: ["validate-upload"],
+            stateAfterReload: "Upload content validation verified.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "media-gallery-private-access") {
+          const unauth = await fetch(`${base}/admin/api/files/companies/logo`);
+          if (unauth.status !== 401 && unauth.status !== 403 && unauth.status !== 302) {
+            throw new Error(`Expected 401/403/302 on unauthenticated private file route, got ${unauth.status}`);
+          }
+          await loginTungsten(page, base);
+          const hasGallery = await page.evaluate(async () => {
+            const schema = await (await fetch("/admin/api/schema")).json();
+            return JSON.stringify(schema).includes("pictures");
+          });
+          if (!hasGallery) throw new Error("Gallery field missing in Tungsten schema");
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Unauthenticated private file access denied (${unauth.status}); gallery field present in schema.`,
+            availableActions: ["view-media-gallery"],
+            stateAfterReload: "Gallery and private file protection verified.",
+            durationMs: Date.now() - started,
+          });
         } else if (sc.id === "external-custom-widget") {
           await loginTungsten(page, base);
           await page.goto(`${base}/admin/`);
