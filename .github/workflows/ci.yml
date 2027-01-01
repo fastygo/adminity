@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      tungsten_ref:
+        description: "Tungsten git tag or commit SHA (defaults to e2e/parity/tungsten.ref)"
+        required: false
+        type: string
   push:
     branches: [main]
   pull_request:
@@ -121,3 +126,46 @@ jobs:
       - run: bun run test:browser:social
       - run: bun run test:browser:social-tenants
 
+  parity:
+    name: parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - run: bun install --frozen-lockfile
+      - name: Validate parity matrix and generated docs
+        run: bun run parity:validate
+      - run: bunx playwright install --with-deps chromium
+      - name: Run AdminitY parity scenarios
+        run: bun run parity -- --app adminity
+
+  parity-both:
+    name: parity (both apps)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - name: Run parity against AdminitY and Tungsten
+        env:
+          INPUT_TUNGSTEN_REF: ${{ inputs.tungsten_ref }}
+        run: |
+          ref="${INPUT_TUNGSTEN_REF:-$(cat e2e/parity/tungsten.ref)}"
+          bun run parity -- --app both --tungsten-ref "$ref" --output parity-report.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: parity-report
+          path: parity-report.json

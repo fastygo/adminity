@@ -10,7 +10,10 @@
     "build": "bun run build:ui && go build -o adminity ./cmd/adminity",
     "test:browser": "bun scripts/browser-smoke.ts",
     "test:browser:social": "bun scripts/browser-social.ts",
-    "test:browser:social-tenants": "bun scripts/browser-social-tenants.ts"
+    "test:browser:social-tenants": "bun scripts/browser-social-tenants.ts",
+    "parity": "bun e2e/parity/runner.ts",
+    "parity:validate": "bun e2e/parity/runner.ts --validate",
+    "parity:render": "bun e2e/parity/runner.ts --render"
   },
   "dependencies": {
     "@fastygo/core-workspace": "github:fastygo/core#9ff7b1ae6f5b233465e90870a630c860defc6011",

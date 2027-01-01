@@ -1,0 +1,942 @@
+{
+  "schemaVersion": 1,
+  "tungstenPinFile": "e2e/parity/tungsten.ref",
+  "tungstenRef": "admin/v0.1.0-alpha.57",
+  "tungstenCommit": "cbf0bf0",
+  "adminityCommit": "03d7026",
+  "updatedAt": "2027-01-01",
+  "rows": [
+    {
+      "id": "single-binary-with-embedded-panel",
+      "area": "core",
+      "feature": "Single binary with embedded panel",
+      "tungstenRef": "README, admin embed",
+      "tungstenBehavior": "Tungsten README, admin embed (Single binary with embedded panel)",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "resource-lists-generated-from-schema",
+      "area": "lists",
+      "feature": "Resource lists generated from schema",
+      "tungstenRef": "admin resources",
+      "tungstenBehavior": "Tungsten admin resources (Resource lists generated from schema)",
+      "adminityBehavior": "done (Entity v3 at runtime)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "list-search",
+      "area": "lists",
+      "feature": "List search",
+      "tungstenRef": "admin list search",
+      "tungstenBehavior": "Tungsten admin list search (List search)",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "list-sorting",
+      "area": "lists",
+      "feature": "List sorting",
+      "tungstenRef": "admin list sort",
+      "tungstenBehavior": "Tungsten admin list sort (List sorting)",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at b1af94d); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "list-filters",
+      "area": "lists",
+      "feature": "List filters",
+      "tungstenRef": "admin filters",
+      "tungstenBehavior": "Tungsten admin filters (List filters)",
+      "adminityBehavior": "done (SQL predicates via fastygo/server: eq, Unicode case-insensitive contains with literal %/_, in, hasAny JSON-array tags, inclusive-to-exclusive range; PII filter 403 guard and UI hiding)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 9e178a9); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "list-tabs",
+      "area": "lists",
+      "feature": "List tabs",
+      "tungstenRef": "admin tabs",
+      "tungstenBehavior": "Tungsten admin tabs (List tabs)",
+      "adminityBehavior": "done (tab counts/totals cover all filtered rows; Panel.AddTabs supports custom Where/WhereNot/WhereNull/WhereNotNull/WhereGe/WhereLe/WhereGt/WhereLt conditions and hides PII-field tabs without pii grant)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at ef34761); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "inline-toggles",
+      "area": "lists",
+      "feature": "Inline toggles",
+      "tungstenRef": "admin inline edit",
+      "tungstenBehavior": "Tungsten admin inline edit (Inline toggles)",
+      "adminityBehavior": "done (boolean fields)",
+      "status": "partial",
+      "scenarioIds": [
+        "inline-cell-save"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "adminity(inline-cell-save): AdminitY Cell.svelte currently supports inline boolean toggles only, not inline text/number/money/select cell editing."
+    },
+    {
+      "id": "column-visibility",
+      "area": "lists",
+      "feature": "Column visibility",
+      "tungstenRef": "admin columns",
+      "tungstenBehavior": "Tungsten admin columns (Column visibility)",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "pagination",
+      "area": "lists",
+      "feature": "Pagination",
+      "tungstenRef": "admin pagination",
+      "tungstenBehavior": "Tungsten admin pagination (Pagination)",
+      "adminityBehavior": "done (cursor/keyset API with First/Prev/Next)",
+      "status": "intentional-difference",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Deliberate UX/API difference: Tungsten uses offset pagination with last-page jump; AdminitY uses cursor/keyset pagination (First/Prev/Next) over Entity v3."
+    },
+    {
+      "id": "forms-with-validation",
+      "area": "forms",
+      "feature": "Forms with validation",
+      "tungstenRef": "admin forms",
+      "tungstenBehavior": "Tungsten admin forms (Forms with validation)",
+      "adminityBehavior": "done (schema validation, read-only 422 enforcement, tenant-validated media attachment and gallery fields, sections, tabs, wizards, repeaters, conditional fields)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at R5); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "detail-pages",
+      "area": "forms",
+      "feature": "Detail pages",
+      "tungstenRef": "admin detail",
+      "tungstenBehavior": "Tungsten admin detail (Detail pages)",
+      "adminityBehavior": "done (read-only edit hiding, per-record history, and reusable RelatedRecords has-many panel on runtime and generated detail pages)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 84002cb); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "relation-fields-belongs-to-many-to-many",
+      "area": "forms",
+      "feature": "Relation fields (belongs to, many to many)",
+      "tungstenRef": "admin relations",
+      "tungstenBehavior": "Tungsten admin relations (Relation fields (belongs to, many to many))",
+      "adminityBehavior": "done (server-queried combobox plus generic RelatedRecords has-many panel wired in svelte-emitter for generated detail pages)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 84002cb); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "rich-field-types-rich-text-dates-money-options",
+      "area": "forms",
+      "feature": "Rich field types (rich text, dates, money, options)",
+      "tungstenRef": "admin fields",
+      "tungstenBehavior": "Tungsten admin fields (Rich field types (rich text, dates, money, options))",
+      "adminityBehavior": "done (rich text buttons wrap selected text, money edited in major units, Markdown field/column with safe preview, repeaters, conditional fields)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "media-library-and-uploads",
+      "area": "media",
+      "feature": "Media library and uploads",
+      "tungstenRef": "admin uploads",
+      "tungstenBehavior": "Tungsten admin uploads (Media library and uploads)",
+      "adminityBehavior": "done (standalone library, tenant-validated media attachment fields, and multi-upload media galleries with lightbox)",
+      "status": "unverified",
+      "scenarioIds": [
+        "restore-attachment"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "tungsten(restore-attachment): Tungsten plugins/backup README explicitly omits in-panel restore and backs up only the database, not uploaded attachments."
+    },
+    {
+      "id": "trash-and-soft-delete",
+      "area": "lists",
+      "feature": "Trash and soft delete",
+      "tungstenRef": "admin trash",
+      "tungstenBehavior": "Tungsten admin trash (Trash and soft delete)",
+      "adminityBehavior": "done (panel trash)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "bulk-actions",
+      "area": "lists",
+      "feature": "Bulk actions",
+      "tungstenRef": "admin bulk actions",
+      "tungstenBehavior": "Tungsten admin bulk actions (Bulk actions)",
+      "adminityBehavior": "done (built-in delete/restore/forceDelete/update plus custom bulk actions via Panel.AddAction Scope: bulk, AlsoRow, InTrash, and modal input forms)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at ef34761); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "csv-export",
+      "area": "transfer",
+      "feature": "CSV export",
+      "tungstenRef": "admin export",
+      "tungstenBehavior": "Tungsten admin export (CSV export)",
+      "adminityBehavior": "done (streamed via fastygo/server StreamRecords cursor iterator with visible-column ?columns=... selection, SQL predicates, tenant/record-policy/PII checks)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 9e178a9); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "excel-export",
+      "area": "transfer",
+      "feature": "Excel export",
+      "tungstenRef": "admin export",
+      "tungstenBehavior": "Tungsten admin export (Excel export)",
+      "adminityBehavior": "done (selected rows, visible-column ?columns=... selection, and StreamRecords query pushdown)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 9e178a9); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "import",
+      "area": "transfer",
+      "feature": "Import",
+      "tungstenRef": "admin import",
+      "tungstenBehavior": "Tungsten admin import (Import)",
+      "adminityBehavior": "done (CSV import with schema validation, dryRun=1 validation preview, and atomic=1 all-or-nothing rollback mode)",
+      "status": "verified",
+      "scenarioIds": [
+        "import-with-error"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
+    },
+    {
+      "id": "saved-views",
+      "area": "lists",
+      "feature": "Saved views",
+      "tungstenRef": "admin views",
+      "tungstenBehavior": "Tungsten admin views (Saved views)",
+      "adminityBehavior": "done (create, apply, delete per resource)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 4ed270b); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "roles-and-permissions",
+      "area": "security",
+      "feature": "Roles and permissions",
+      "tungstenRef": "admin roles",
+      "tungstenBehavior": "Tungsten admin roles (Roles and permissions)",
+      "adminityBehavior": "done (role matrix, multi-role assignment per user with union of grants, and per-record policies via Panel.AddRecordPolicy)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 84002cb); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "sign-in",
+      "area": "auth",
+      "feature": "Sign-in",
+      "tungstenRef": "admin auth",
+      "tungstenBehavior": "Tungsten admin auth (Sign-in)",
+      "adminityBehavior": "done (Laravel Go database sessions, bcrypt passwords, remember-me cookies via fastygo/auth over Entity v3 users; dev admin seeded only in dev mode)",
+      "status": "verified",
+      "scenarioIds": [
+        "auth-sign-in",
+        "auth-sign-out"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
+    },
+    {
+      "id": "two-factor-sign-in",
+      "area": "auth",
+      "feature": "Two-factor sign-in",
+      "tungstenRef": "admin 2FA",
+      "tungstenBehavior": "Tungsten admin 2FA (Two-factor sign-in)",
+      "adminityBehavior": "done (TOTP QR SVG + manual secret setup, confirmation, login challenge, 8 single-use recovery codes, regenerate & disable behind password confirmation)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "social-sign-in-and-connected-accounts",
+      "area": "auth",
+      "feature": "Social sign-in and connected accounts",
+      "tungstenRef": "admin auth",
+      "tungstenBehavior": "Tungsten admin auth (Social sign-in and connected accounts)",
+      "adminityBehavior": "done (providers from auth.config.json social.providers with credentials read from named environment variables; sign-in only for previously linked users, with two-factor challenge; profile connect behind password confirmation, disconnect, and linked provider display)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 8e23cfd); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "impersonation",
+      "area": "auth",
+      "feature": "Impersonation",
+      "tungstenRef": "plugins/impersonation",
+      "tungstenBehavior": "Tungsten plugins/impersonation (Impersonation)",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "dashboards-with-charts",
+      "area": "dashboards",
+      "feature": "Dashboards with charts",
+      "tungstenRef": "admin dashboard",
+      "tungstenBehavior": "Tungsten admin dashboard (Dashboards with charts)",
+      "adminityBehavior": "done (stat cards, line chart, breakdown)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "global-search-ctrl-k",
+      "area": "ui",
+      "feature": "Global search (Ctrl+K)",
+      "tungstenRef": "admin search",
+      "tungstenBehavior": "Tungsten admin search (Global search (Ctrl+K))",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "dark-theme",
+      "area": "ui",
+      "feature": "Dark theme",
+      "tungstenRef": "admin theme",
+      "tungstenBehavior": "Tungsten admin theme (Dark theme)",
+      "adminityBehavior": "done (system, light, dark, no FOUC)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "skins",
+      "area": "ui",
+      "feature": "Skins",
+      "tungstenRef": "admin theme",
+      "tungstenBehavior": "Tungsten admin theme (Skins)",
+      "adminityBehavior": "done (Sky, Minimal, Grafite + comfortable/compact density)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at d30ac9b); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "mobile-layout-and-menu",
+      "area": "ui",
+      "feature": "Mobile layout and menu",
+      "tungstenRef": "admin responsive",
+      "tungstenBehavior": "Tungsten admin responsive (Mobile layout and menu)",
+      "adminityBehavior": "done (mobile Sheet below 1024px, Playwright verified)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 65071f9); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "i18n-en-ru",
+      "area": "ui",
+      "feature": "i18n (en, ru)",
+      "tungstenRef": "admin translations",
+      "tungstenBehavior": "Tungsten admin translations (i18n (en, ru))",
+      "adminityBehavior": "done (en and ru across shell, lists, forms, media, profile, notifications)",
+      "status": "intentional-difference",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Deliberate owner decision: AdminitY ships English and Russian only (never Arabic), while Tungsten ships additional locales."
+    },
+    {
+      "id": "strict-csp",
+      "area": "security",
+      "feature": "Strict CSP",
+      "tungstenRef": "admin security",
+      "tungstenBehavior": "Tungsten admin security (Strict CSP)",
+      "adminityBehavior": "done (per-request nonce)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "server-side-rich-text-sanitizing",
+      "area": "security",
+      "feature": "Server-side rich text sanitizing",
+      "tungstenRef": "admin sanitizer",
+      "tungstenBehavior": "Tungsten admin sanitizer (Server-side rich text sanitizing)",
+      "adminityBehavior": "done",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "upload-content-checks",
+      "area": "media",
+      "feature": "Upload content checks",
+      "tungstenRef": "admin uploads",
+      "tungstenBehavior": "Tungsten admin uploads (Upload content checks)",
+      "adminityBehavior": "done (content checks plus per-user 60/min rate limit and 500 MB/day volume quota returning HTTP 429)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 84002cb); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "installer-and-cli-make-user",
+      "area": "core",
+      "feature": "Installer and CLI (make-user)",
+      "tungstenRef": "admin commands",
+      "tungstenBehavior": "Tungsten admin commands (Installer and CLI (make-user))",
+      "adminityBehavior": "done (install, backup, and adminity:make-user creating/updating real Entity v3 users with --email, --username, --name, --password, --role for production sign-in)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "queue-monitor-plugin",
+      "area": "plugins",
+      "feature": "Queue monitor plugin",
+      "tungstenRef": "plugins",
+      "tungstenBehavior": "Tungsten plugins (Queue monitor plugin)",
+      "adminityBehavior": "done (pending, running, delayed jobs, failed jobs with individual and batch retry-all, job deletion, and scheduler history)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at R7); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "system-health-plugin",
+      "area": "plugins",
+      "feature": "System health plugin",
+      "tungstenRef": "plugins",
+      "tungstenBehavior": "Tungsten plugins (System health plugin)",
+      "adminityBehavior": "done (Database, Panel store, Disk, Production settings, Cache, Queue, and Scheduler checks)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at R7); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "log-viewer-plugin",
+      "area": "plugins",
+      "feature": "Log viewer plugin",
+      "tungstenRef": "plugins",
+      "tungstenBehavior": "Tungsten plugins (Log viewer plugin)",
+      "adminityBehavior": "done (panel warnings and errors, and API responses with status 500 or higher, are written to the log)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "backups-plugin",
+      "area": "plugins",
+      "feature": "Backups plugin",
+      "tungstenRef": "plugins",
+      "tungstenBehavior": "Tungsten plugins (Backups plugin)",
+      "adminityBehavior": "done (full backup/restore with erasure tombstones, PII scrub, retention, built-in daily UTC scheduler StartBackupScheduler, and optional remote storage adapter Config.RemoteBackups)",
+      "status": "unverified",
+      "scenarioIds": [
+        "restore-attachment"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "tungsten(restore-attachment): Tungsten plugins/backup README explicitly omits in-panel restore and backs up only the database, not uploaded attachments."
+    },
+    {
+      "id": "calendar-plugin",
+      "area": "plugins",
+      "feature": "Calendar plugin",
+      "tungstenRef": "plugins",
+      "tungstenBehavior": "Tungsten plugins (Calendar plugin)",
+      "adminityBehavior": "done (SQL range-queried monthly calendar with multi-day events and user-timezone day placement)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 9e178a9); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "ai-assistants-over-mcp",
+      "area": "plugins",
+      "feature": "AI assistants over MCP",
+      "tungstenRef": "plugins",
+      "tungstenBehavior": "Tungsten plugins (AI assistants over MCP)",
+      "adminityBehavior": "done (JSON-RPC MCP at POST /mcp via fastygo/server with panel session or scoped MCP API key bearer auth, RBAC, tenant and PII rules)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at R5); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "plugin-mechanism",
+      "area": "plugins",
+      "feature": "Plugin mechanism",
+      "tungstenRef": "plugins API",
+      "tungstenBehavior": "Tungsten plugins API (Plugin mechanism)",
+      "adminityBehavior": "done (unified Panel.Use(PanelPlugin) registry for migrations, HTTP handlers, actions, tabs, dashboards, pages, themes, banners, locales, and settings)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at R7); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "notifications",
+      "area": "ui",
+      "feature": "Notifications",
+      "tungstenRef": "admin notifications",
+      "tungstenBehavior": "Tungsten admin notifications (Notifications)",
+      "adminityBehavior": "done (created for CSV import and for record create, update, delete and restore)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "profile-and-settings",
+      "area": "ui",
+      "feature": "Profile and settings",
+      "tungstenRef": "admin profile",
+      "tungstenBehavior": "Tungsten admin profile (Profile and settings)",
+      "adminityBehavior": "done (saved profile timezone, working password change, email change, and 2FA management backed by fastygo/auth and Laravel Go)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "tenancy",
+      "area": "tenancy",
+      "feature": "Tenancy",
+      "tungstenRef": "admin tenancy",
+      "tungstenBehavior": "Tungsten admin tenancy (Tenancy)",
+      "adminityBehavior": "done (dataset & column scoping, desktop/mobile switcher, SQLite migration)",
+      "status": "verified",
+      "scenarioIds": [
+        "switch-organization"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
+    },
+    {
+      "id": "demo-app",
+      "area": "core",
+      "feature": "Demo app",
+      "tungstenRef": "examples",
+      "tungstenBehavior": "Tungsten examples (Demo app)",
+      "adminityBehavior": "done (CRM sales preset demo seeded in development)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "benchmark",
+      "area": "core",
+      "feature": "Benchmark",
+      "tungstenRef": "benchmark",
+      "tungstenBehavior": "Tungsten benchmark (Benchmark)",
+      "adminityBehavior": "done (`go test ./panel -bench .`)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 5df2f61); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "password-recovery",
+      "area": "auth",
+      "feature": "Password recovery",
+      "tungstenRef": "admin/reset.go",
+      "tungstenBehavior": "Tungsten admin/reset.go (Password recovery)",
+      "adminityBehavior": "done (forgot-password + signed reset-password email link flow via Laravel Go auth.SendResetLink / auth.ResetPassword and UI screens)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "password-confirmation-and-idle-handling",
+      "area": "auth",
+      "feature": "Password confirmation and idle handling",
+      "tungstenRef": "admin/docs/security.md, admin/idle.go",
+      "tungstenBehavior": "Tungsten admin/docs/security.md, admin/idle.go (Password confirmation and idle handling)",
+      "adminityBehavior": "done (fastygo/auth password confirmation + Laravel Go rate limiting for sensitive actions; server-side idle timeout logs out and invalidates remember-me cookies)",
+      "status": "verified",
+      "scenarioIds": [
+        "auth-password-confirmation"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
+    },
+    {
+      "id": "user-dashboards",
+      "area": "dashboards",
+      "feature": "User dashboards",
+      "tungstenRef": "admin/dashboards.go",
+      "tungstenBehavior": "Tungsten admin/dashboards.go (User dashboards)",
+      "adminityBehavior": "done (registered dashboards plus user-built and shared dashboards composed from RBAC- and tenant-checked widgets, with hardened money/PII aggregation and per-widget states)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "custom-pages",
+      "area": "dashboards",
+      "feature": "Custom pages",
+      "tungstenRef": "admin/pages.go",
+      "tungstenBehavior": "Tungsten admin/pages.go (Custom pages)",
+      "adminityBehavior": "done (Panel.AddPage supports Markdown, widgets, tables and forms at /page/{slug} with RBAC checks and HTML sanitization)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "record-history-before-after",
+      "area": "forms",
+      "feature": "Record history (before/after)",
+      "tungstenRef": "admin/docs/events.md",
+      "tungstenBehavior": "Tungsten admin/docs/events.md (Record history (before/after))",
+      "adminityBehavior": "done (before/after history for create, update and delete; PII fields store only `{field, changed: true}` with one-off scrub migration and mobile wrapping)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "mcp-api-keys",
+      "area": "plugins",
+      "feature": "MCP API keys",
+      "tungstenRef": "plugins/mcp/keys.go",
+      "tungstenBehavior": "Tungsten plugins/mcp/keys.go (MCP API keys)",
+      "adminityBehavior": "done (fastygo/auth TokenGuard over Entity v3 api_tokens: fgk_ prefix, SHA-256 hashed at rest, tenant_id, revoked_at, expiring, explicit pii.read/dataset scopes, bearer auth on /mcp and UI management)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "form-sections-tabs-wizards-and-repeaters",
+      "area": "forms",
+      "feature": "Form sections, tabs, wizards and repeaters",
+      "tungstenRef": "admin/docs/forms.md",
+      "tungstenBehavior": "Tungsten admin/docs/forms.md (Form sections, tabs, wizards and repeaters)",
+      "adminityBehavior": "done (FieldPresentation supports sections, tabs, wizard steps, visibleWhen conditional fields and repeater sub-items)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "custom-row-and-header-actions",
+      "area": "lists",
+      "feature": "Custom row and header actions",
+      "tungstenRef": "admin/docs/actions.md",
+      "tungstenBehavior": "Tungsten admin/docs/actions.md (Custom row and header actions)",
+      "adminityBehavior": "done (Panel.AddAction with When/WhenNot conditions, FromRecord prefill and readonly field stripping, InTrash, and Scope: bulk with AlsoRow)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at ef34761); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "markdown-fields-and-columns",
+      "area": "lists",
+      "feature": "Markdown fields and columns",
+      "tungstenRef": "admin/field/, admin/column/",
+      "tungstenBehavior": "Tungsten admin/field/, admin/column/ (Markdown fields and columns)",
+      "adminityBehavior": "done (Markdown control with write/preview tabs and toolbar, safe HTML-escaped renderer in list and detail)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "media-galleries-and-private-files",
+      "area": "media",
+      "feature": "Media galleries and private files",
+      "tungstenRef": "admin/docs/media.md",
+      "tungstenBehavior": "Tungsten admin/docs/media.md (Media galleries and private files)",
+      "adminityBehavior": "done (tenant-validated galleries with lightbox plus per-field Private: true / Panel.SetFieldPrivate restricting GET /api/uploads/{digest} to users who can view an owning record)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 84002cb); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "translated-content-rtl-and-additional-languages",
+      "area": "ui",
+      "feature": "Translated content, RTL and additional languages",
+      "tungstenRef": "admin/docs/languages.md, admin/docs/tags-and-translations.md",
+      "tungstenBehavior": "Tungsten admin/docs/languages.md, admin/docs/tags-and-translations.md (Translated content, RTL and additional languages)",
+      "adminityBehavior": "done (ships en and ru only per owner decision, automatic RTL layout, translatable fields, plus Panel.AddLocale runtime registration for extra interface languages)",
+      "status": "intentional-difference",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Deliberate owner decision: AdminitY ships en/ru only by default and supports extra locales via Panel.AddLocale."
+    },
+    {
+      "id": "application-settings",
+      "area": "ui",
+      "feature": "Application settings",
+      "tungstenRef": "admin/settings.go",
+      "tungstenBehavior": "Tungsten admin/settings.go (Application settings)",
+      "adminityBehavior": "done (tenant-scoped app_settings table, Panel.AddSetting, admin GET/PATCH /api/settings, and /settings UI screen)",
+      "status": "unverified",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at Phase 4); no cross-app Playwright scenario yet."
+    },
+    {
+      "id": "auth-constructor-temporary",
+      "area": "auth",
+      "feature": "Auth constructor (temporary)",
+      "tungstenRef": "fastygo/auth config and export",
+      "tungstenBehavior": "Tungsten fastygo/auth config and export (Auth constructor (temporary))",
+      "adminityBehavior": "temporary (admin-only /auth-constructor section from fastygo/core: schema-driven auth.config.json form stored per tenant, validation, export preview with manifest SHA-256 values, and zip download; export bytes match export.Build and config.Marshal. Saving applies the configuration to that tenant's runtime immediately. For a saved config, the export is byte-identical to fastygo-auth export. When no config is saved, the constructor and its exports return the panel's own AdminitY defaults, the same defaults the runtime uses, rather than the fastygo/auth library defaults)",
+      "status": "intentional-difference",
+      "scenarioIds": [],
+      "verifiedAt": {
+        "adminityCommit": null,
+        "tungstenRef": null
+      },
+      "note": "AdminitY-specific temporary fastygo/auth config/export section; not a Tungsten feature."
+    },
+    {
+      "id": "custom-external-widget",
+      "area": "extensibility",
+      "feature": "Runtime external custom field/column/widget registration",
+      "tungstenRef": "admin/docs/custom-components.md",
+      "tungstenBehavior": "Loads external JS via Config.Scripts and registers custom fields, columns, and widgets at runtime via window.Admin.register without rebuilding.",
+      "adminityBehavior": "Compiles Svelte components at build time via svelte-emitter; no verified runtime JS widget registration without rebuilding.",
+      "status": "partial",
+      "scenarioIds": [
+        "external-custom-widget"
+      ],
+      "verifiedAt": {
+        "adminityCommit": "03d7026",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
+      },
+      "note": "adminity(external-custom-widget): AdminitY compiles Svelte components at build time and does not expose runtime JS widget registration without rebuilding."
+    }
+  ]
+}
