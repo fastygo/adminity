@@ -208,7 +208,14 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		Users:  rt.Users,
 		Tokens: rt.Tokens,
 	}
-	if dev && env("ADMINITY_DEMO", "1") == "1" {
+	tenantsCfg, err := loadTenantsConfig(DataDir())
+	if err != nil {
+		rt.Close()
+		return nil, err
+	}
+	if tenantsCfg != nil {
+		cfg.Tenancy = tenantsCfg.panelTenancy()
+	} else if dev && env("ADMINITY_DEMO", "1") == "1" {
 		cfg.Tenancy = &panel.Tenancy{
 			Label:        "Workspace",
 			TenantScoped: profileTenantScoped(),
@@ -267,6 +274,35 @@ func MountCRM(ctx context.Context, svc *service.CoreService) error {
 type preset struct {
 	id    string
 	model json.RawMessage
+}
+
+// EnsureCRMDatasets creates empty CRM datasets when they do not exist and mounts CRM,
+// without inserting sample demo records.
+func EnsureCRMDatasets(ctx context.Context, svc *service.CoreService, datasetIDs []string) error {
+	if len(datasetIDs) == 0 {
+		datasetIDs = []string{"sales"}
+	}
+	admin := domain.OfflinePrincipal{}
+	existing, err := svc.ListDatasets(ctx, admin)
+	if err != nil {
+		return err
+	}
+	have := map[string]bool{}
+	for _, d := range existing {
+		have[d.ID] = true
+	}
+	model := sales.EntityModel()
+	for _, id := range datasetIDs {
+		if !have[id] {
+			if _, err := svc.CreateDataset(ctx, admin, domain.Dataset{ID: id, Name: id, EntityModel: model}); err != nil {
+				return err
+			}
+		}
+		if err := mount.MountModules(ctx, svc, map[string][]string{id: {"crm"}}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // SeedDemo creates the CRM demo datasets from the fastygo/crm presets when they do not exist, mounts CRM and adds sample records.
@@ -347,7 +383,7 @@ func Options(ui fs.FS) laravel.Options {
 				r.Get("/", func(req *web.Request) *web.Response { return web.Redirect(rt.Panel.Path() + "/") })
 			},
 		},
-		Commands: []laravel.Command{&makeUser{}, install{}, backup{}},
+		Commands: []laravel.Command{&makeUser{}, &install{}, backup{}},
 	}
 	registerSocial(&opts, social)
 	return opts

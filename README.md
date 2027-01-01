@@ -19,12 +19,44 @@ Open http://localhost:8000/admin/ and sign in with `admin` / `admin@123`. The te
 
 ```sh
 ./adminity adminity:install
+./adminity adminity:make-user --email admin@example.com --password 'change-this-password' --role admin
 ./adminity serve
 ```
 
-The installer creates the CRM demo datasets. Every start, in production and development, mounts CRM on existing compatible datasets.
+By default in production (`ADMINITY_ENV=production`, `ADMINITY_DEMO` unset or `0`), `adminity:install` creates the empty CRM dataset (`sales`, or all datasets declared in `tenants.json`) and mounts the CRM module without seeding demo contacts or deals. Pass `--demo` (or set `ADMINITY_DEMO=1`) only when you explicitly want sample demo data. Every start, in production and development, mounts CRM on existing compatible datasets.
 
-**There is no production sign-in until Authfly is connected.** Only the development login provider exists. In production, the server starts and logs a warning, and sign-in requests return HTTP 403. `adminity:make-user` assigns a role to a user but does not enable sign-in ([ADR-0004](docs/adr/ADR-0004-auth-port.md)).
+`adminity:make-user` creates or updates a local user account (password hash + panel role) so you can sign in immediately at `/admin/`. Outgoing mail (such as password-reset links) uses the built-in `log` mail transport by default and writes messages to `ADMINITY_MAIL_LOG` (default `<data>/mail.log`); configure a real mail transport before relying on email delivery in production.
+
+## Backup and restore
+
+Create a backup from the panel (Plugins → Backups) or via CLI (`./adminity adminity:backup`). Backups are self-describing JSON files written to `<data>/backups/` with a SHA-256 checksum, all active-tenant datasets, panel metadata (roles, users, settings, views, notifications, activity), and uploaded media files.
+
+To restore on a fresh installation:
+
+1. Run `./adminity adminity:install` and `./adminity adminity:make-user ...` on the new server.
+2. Copy the backup `.json` file into `<data>/backups/` on the new server.
+3. Start `./adminity serve`, open Plugins → Backups (or call `GET /admin/api/plugins/backups`), and restore the backup.
+
+## Multi-tenancy in production
+
+To run multiple isolated organizations in production, place a `tenants.json` file in `ADMINITY_DATA` (or point `ADMINITY_TENANTS_CONFIG` to it) before running `adminity:install` and `serve`:
+
+```json
+{
+  "label": "Organization",
+  "tenants": [
+    { "id": "org-a", "name": "Org A", "datasets": ["sales_org_a"] },
+    { "id": "org-b", "name": "Org B", "datasets": ["sales_org_b"] }
+  ],
+  "memberships": {
+    "alice": ["org-a"],
+    "bob": ["org-b"],
+    "ops@example.com": ["org-a", "org-b"]
+  }
+}
+```
+
+Memberships match by username or email (case-insensitive). Users without a membership entry are denied access (HTTP 403). Each organization is isolated across datasets, uploads, settings, imports, and backups.
 
 ## Configuration
 
@@ -34,7 +66,9 @@ The installer creates the CRM demo datasets. Every start, in production and deve
 | `ADMINITY_DATA` | `data` | Directory for databases, panel store, uploads and backups |
 | `ADMINITY_DSN` | `sqlite://<data>/adminity.db` | Core database DSN |
 | `ADMINITY_META_DSN` | follows `ADMINITY_DSN` | Panel metadata DSN. By default a PostgreSQL `ADMINITY_DSN` stores metadata in the same database (`panel_` tables; tables created earlier as `adminity_panel_` are renamed on open), and SQLite keeps `<data>/panel.db`. Supported engines: SQLite and PostgreSQL |
-| `ADMINITY_DEMO` | `1` | Seed the CRM demo in development mode |
+| `ADMINITY_DEMO` | `1` in dev, `0` in production | Seed sample CRM demo records (`adminity:install --demo` or `ADMINITY_DEMO=1`) |
+| `ADMINITY_TENANTS_CONFIG` | `<data>/tenants.json` | Optional JSON file defining production organizations and per-user tenant memberships |
+| `ADMINITY_MAIL_LOG` | `<data>/mail.log` | Log file path for the default `log` mail transport |
 | `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |
 | CRM_INTAKE_RETENTION | 30d | Single retention setting for un-promoted intake, read by the CRM module (7d, 72h, or 0 to disable). Adminity passes the environment through to CRM. The former ADMINITY_INTAKE_RETENTION is removed; startup fails if it is set. Promoted intake and permanently erased contacts are scrubbed immediately, including outbox and idempotency copies |
@@ -90,8 +124,8 @@ Each approved removal is recorded once in the core database table _entity_meta, 
 
 ## Console
 
-- `adminity:install`: create the data directory, databases and CRM demo datasets.
-- `adminity:make-user`: assign a panel role to a user (does not create sign-in credentials).
+- `adminity:install`: create the data directory, databases and initial CRM datasets (add `--demo` or `ADMINITY_DEMO=1` for sample records).
+- `adminity:make-user`: create or update a local user account with password and panel role.
 - `adminity:backup`: write a backup of every dataset.
 
 ## Development

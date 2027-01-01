@@ -88,22 +88,48 @@ func (m *makeUser) Run(ctx context.Context, c *console.Console) error {
 	return nil
 }
 
-// install prepares the data directory and demo datasets (adminity:install).
-type install struct{}
-
-func (install) Name() string { return "adminity:install" }
-func (install) Description() string {
-	return "Create the data directory, databases and CRM demo datasets"
+// install prepares the data directory and initial CRM datasets (adminity:install).
+type install struct {
+	demo bool
 }
 
-func (install) Run(ctx context.Context, c *console.Console) error {
+func (*install) Name() string { return "adminity:install" }
+func (*install) Description() string {
+	return "Create the data directory, databases and initial CRM datasets (pass --demo or ADMINITY_DEMO=1 to seed sample records)"
+}
+
+func (i *install) Flags(fs *flag.FlagSet) {
+	fs.BoolVar(&i.demo, "demo", false, "seed sample CRM demo records")
+}
+
+func (i *install) Run(ctx context.Context, c *console.Console) error {
+	tenantsCfg, err := loadTenantsConfig(DataDir())
+	if err != nil {
+		return err
+	}
 	rt, err := OpenStores(ctx)
 	if err != nil {
 		return err
 	}
 	defer rt.Close()
-	if err := SeedDemo(ctx, rt.Svc); err != nil {
-		return err
+	wantDemo := i.demo || env("ADMINITY_DEMO", "") == "1"
+	if wantDemo {
+		if err := SeedDemo(ctx, rt.Svc); err != nil {
+			return err
+		}
+		if tenantsCfg != nil {
+			if err := EnsureCRMDatasets(ctx, rt.Svc, tenantsCfg.allDatasets()); err != nil {
+				return err
+			}
+		}
+	} else {
+		var datasets []string
+		if tenantsCfg != nil {
+			datasets = tenantsCfg.allDatasets()
+		}
+		if err := EnsureCRMDatasets(ctx, rt.Svc, datasets); err != nil {
+			return err
+		}
 	}
 	if err := rt.syncPII(ctx); err != nil {
 		return err

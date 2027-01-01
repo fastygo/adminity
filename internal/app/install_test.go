@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/fastygo/server/pkg/domain"
 	"go.laravel.com/console"
 )
 
@@ -28,7 +29,7 @@ func TestInstallThenStartInProduction(t *testing.T) {
 	ctx := context.Background()
 	var output bytes.Buffer
 	c := console.New(strings.NewReader(""), &output, &output)
-	if err := (install{}).Run(ctx, c); err != nil {
+	if err := (&install{}).Run(ctx, c); err != nil {
 		t.Fatalf("install: %v", err)
 	}
 	if !strings.Contains(output.String(), "make-user") {
@@ -70,7 +71,7 @@ func TestPostgresMetaFollowsDSN(t *testing.T) {
 	ctx := context.Background()
 	var output bytes.Buffer
 	c := console.New(strings.NewReader(""), &output, &output)
-	if err := (install{}).Run(ctx, c); err != nil {
+	if err := (&install{}).Run(ctx, c); err != nil {
 		t.Fatalf("install: %v", err)
 	}
 	rt, err := Open(ctx, nil)
@@ -83,5 +84,42 @@ func TestPostgresMetaFollowsDSN(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(DataDir(), "panel.db")); !os.IsNotExist(err) {
 		t.Fatalf("panel.db should not be created for PostgreSQL: %v", err)
+	}
+}
+
+func TestInstallProductionNoDemoSeedsZeroRecords(t *testing.T) {
+	for _, demoVal := range []string{"0", ""} {
+		t.Run("ADMINITY_DEMO="+demoVal, func(t *testing.T) {
+			t.Setenv("ADMINITY_DATA", t.TempDir())
+			t.Setenv("ADMINITY_DSN", "")
+			t.Setenv("ADMINITY_ENV", "production")
+			t.Setenv("APP_ENV", "")
+			t.Setenv("ADMINITY_DEMO", demoVal)
+			t.Setenv("ADMINITY_PATH", "/admin")
+
+			ctx := context.Background()
+			var output bytes.Buffer
+			c := console.New(strings.NewReader(""), &output, &output)
+			if err := (&install{}).Run(ctx, c); err != nil {
+				t.Fatalf("install: %v", err)
+			}
+			rt, err := Open(ctx, nil)
+			if err != nil {
+				t.Fatalf("open: %v", err)
+			}
+			defer rt.Close()
+			if !rt.Svc.IsMounted("sales", "crm") {
+				t.Fatal("CRM should be mounted on sales")
+			}
+			for _, col := range []string{"contacts", "deals"} {
+				recs, err := rt.Svc.ListRecords(ctx, domain.OfflinePrincipal{}, "sales", col)
+				if err != nil {
+					t.Fatalf("query %s: %v", col, err)
+				}
+				if len(recs) != 0 {
+					t.Fatalf("expected 0 demo %s when ADMINITY_DEMO=%q, got %d", col, demoVal, len(recs))
+				}
+			}
+		})
 	}
 }
