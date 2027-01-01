@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import * as strict from "./strict-adminity.ts";
+import { adminityFormFixture } from "./fixtures.ts";
 import { existsSync, mkdtempSync, mkdirSync, copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { totpCode } from "../totp.ts";
 import { createServer } from "node:net";
@@ -148,7 +151,8 @@ export async function runAdminityScenarios(
   const buildDir = mkdtempSync(join(tmpdir(), "adminity-parity-bin-"));
   const bin = join(buildDir, "adminity");
 
-  const build = Bun.spawnSync(["go", "build", "-o", bin, "./cmd/adminity"], {
+  const overlay = adminityFormFixture(repoRoot, buildDir);
+  const build = Bun.spawnSync(["go", "build", "-overlay", overlay, "-o", bin, "./cmd/adminity"], {
     cwd: repoRoot,
     stdout: "pipe",
     stderr: "pipe",
@@ -162,6 +166,23 @@ export async function runAdminityScenarios(
     withTenants: true,
     demo: true,
   });
+  async function withAdminityFixture(original: Page, fixture: boolean, run: (page: Page, base: string) => Promise<string>): Promise<string> {
+    const instance = await startAdminityInstance(repoRoot, bin, fixture
+      ? { demo: true, extraEnv: { ADMINITY_PARITY_FIXTURES: "1" } }
+      : { demo: false });
+    const browser = original.context().browser()!;
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      const p = await ctx.newPage();
+      p.setDefaultTimeout(12000);
+      await loginAdminity(p, instance.base, "admin", "admin@123");
+      return await run(p, instance.base);
+    } finally {
+      await ctx.close();
+      instance.stop();
+    }
+  }
+
   const browser = await launchBrowser();
   const outcomes: ScenarioOutcome[] = [];
 
@@ -1017,49 +1038,18 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "list-tabs") {
-
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const me = await (await fetch("/admin/api/auth/me")).json();
-            const allRes = await fetch("/admin/api/resources/sales/deals/records?limit=100");
-            const allData = await allRes.json();
-            const allRows: Array<{ id?: string; data?: Record<string, unknown> }> = allData.records || [];
-            const firstId = allRows[0]?.id;
-            if (firstId) {
-              await fetch("/admin/api/modules/crm/sales/stage-transition", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-                body: JSON.stringify({ recordId: firstId, toStage: "lost" }),
-              });
-            }
-            const tabs: Array<{ value?: string; key?: string; count?: number }> = allData.tabs || [];
-            const nonEmptyTab = tabs.find((t) => Boolean(t.value || t.key));
-            const tabVal = String(nonEmptyTab?.value || nonEmptyTab?.key || "");
-            if (!tabVal) return { ok: false, reason: "no non-empty tab found", tabs };
-            const tabRes = await fetch(`/admin/api/resources/sales/deals/records?limit=100&tab=${encodeURIComponent(tabVal)}`);
-            const tabData = await tabRes.json();
-            const tabRows: Array<{ data?: Record<string, unknown> }> = tabData.records || [];
-            const allMatch = tabRows.every((r) => r.data?.stage === tabVal || r.data?.status === tabVal);
-            return {
-              ok: allRes.ok && tabRes.ok && allMatch && tabRows.length <= allRows.length && tabRows.length < allRows.length,
-              tabVal,
-              allCount: allRows.length,
-              tabCount: tabRows.length,
-              allMatch,
-            };
-          });
-          if (!check.ok) {
-            throw new Error(`AdminitY list tabs filter verification failed: ${JSON.stringify(check)}`);
-          }
+          const result = await strict.adminityListTabs(page, inst.base);
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Tab '${check.tabVal}' filtered deals from ${check.allCount} to ${check.tabCount} matching records.`,
+            operationResult: result,
             availableActions: ["switch-tab"],
-            stateAfterReload: "Tab filter predicate verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "column-visibility") {
 
           await loginAdminity(page, inst.base, "admin", "admin@123");
@@ -1361,74 +1351,18 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "rich-field-types") {
-
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const me = await (await fetch("/admin/api/auth/me")).json();
-            const existing = await (await fetch("/admin/api/resources/sales/deals/records")).json();
-            const first = (existing.records || existing.items || [])[0];
-            if (!first) return { ok: false, reason: "no deals" };
-            const targetDate = "2027-01-15T10:30:00Z";
-            const up = await fetch(`/admin/api/resources/sales/deals/records/${first.id}`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-              body: JSON.stringify({ version: first.version, data: { amount: 12500, currency: "USD", lastActivityAt: targetDate } }),
-            });
-            const got = await (await fetch(`/admin/api/resources/sales/deals/records/${first.id}`)).json();
-            const rec = got?.record || got;
-            // Also test rich-text / markdown + date on activities collection
-            const actCreate = await fetch("/admin/api/resources/sales/activities/records", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-              body: JSON.stringify({
-                data: {
-                  dealId: first.id,
-                  kind: "note",
-                  body: "**Rich text** <script>alert(1)</script>",
-                  occurredAt: targetDate,
-                },
-              }),
-            });
-            const actJson = await actCreate.json();
-            const actId = actJson.id || actJson.record?.id;
-            const actGot = actId ? await (await fetch(`/admin/api/resources/sales/activities/records/${actId}`)).json() : null;
-            const actRec = actGot?.record || actGot;
-            if (actId) {
-              await fetch(`/admin/api/resources/sales/activities/records/${actId}`, {
-                method: "DELETE",
-                headers: { "X-CSRF-Token": me.csrf },
-              });
-            }
-            return {
-              ok: up.ok && actCreate.ok,
-              amount: rec?.data?.amount,
-              currency: rec?.data?.currency,
-              lastActivityAt: String(rec?.data?.lastActivityAt || ""),
-              stage: String(rec?.data?.stage || ""),
-              actDate: String(actRec?.data?.occurredAt || ""),
-              actBody: String(actRec?.data?.body || ""),
-            };
-          });
-          if (
-            !check.ok ||
-            Number(check.amount) !== 12500 ||
-            check.currency !== "USD" ||
-            !check.lastActivityAt.startsWith("2027-01-15") ||
-            !check.actDate.startsWith("2027-01-15") ||
-            !check.actBody.includes("**Rich text**") ||
-            !check.stage
-          ) {
-            throw new Error(`AdminitY rich field types failed: ${JSON.stringify(check)}`);
-          }
+          const result = await withAdminityFixture(page, true, strict.adminityRichFields);
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Persisted money (12500 USD), datetime (2027-01-15), enum (stage=${check.stage}), and rich-text/markdown activity note.`,
+            operationResult: result,
             availableActions: ["edit-rich-fields"],
-            stateAfterReload: "All rich field values round-tripped and verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "record-history-audit") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
@@ -1459,35 +1393,17 @@ export async function runAdminityScenarios(
           });
         } else if (sc.id === "form-structured-layout") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          await page.goto(`${inst.base}/admin/r/sales/deals/new`);
-          await page.waitForSelector("form", { timeout: 15000 });
-          const counts = await page.evaluate(() => ({
-            sections: document.querySelectorAll("form fieldset, form [data-form-section], form .form-section").length,
-            tabs: document.querySelectorAll("form [role='tab']").length,
-            repeaters: document.querySelectorAll("form [data-repeater]").length,
-          }));
-          if (counts.sections === 0 && counts.tabs === 0 && counts.repeaters === 0) {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "failed",
-              operationResult: "CRM deal form rendered without sections, tabs, or repeaters in DOM.",
-              availableActions: ["render-flat-form"],
-              stateAfterReload: "No structured form layout rendered on /admin/r/sales/deals/new.",
-              durationMs: Date.now() - started,
-              reason: "Core Form.svelte supports sections/tabs/repeaters, but AdminitY CRM resources do not declare formSections/tabs/repeaters yet.",
-            });
-          } else {
-            outcomes.push({
-              scenarioId: sc.id,
-              app: "adminity",
-              status: "passed",
-              operationResult: `Rendered structured form controls: ${JSON.stringify(counts)}.`,
-              availableActions: ["render-structured-form"],
-              stateAfterReload: "Structured form rendered in DOM.",
-              durationMs: Date.now() - started,
-            });
-          }
+          const result = await withAdminityFixture(page, true, strict.adminityStructuredLayout);
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: result,
+            availableActions: ["render-structured-form"],
+            stateAfterReload: "Verified saved state and rendered content.",
+            durationMs: Date.now() - started,
+          });
+
         } else if (sc.id === "media-upload-and-list") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async (b64) => {
@@ -1940,21 +1856,22 @@ export async function runAdminityScenarios(
           });
         } else if (sc.id === "plugin-system-health") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/plugins/health");
-            const body = await res.json();
-            return { ok: res.ok, status: res.status, checks: Array.isArray(body.checks) ? body.checks.length : Object.keys(body || {}).length };
+          let result = await strict.adminityHealth(page, inst.base, true);
+          await withAdminityFixture(page, false, async (p, b) => {
+            await strict.adminityHealth(p, b, false);
+            return "";
           });
-          if (!check.ok || check.checks < 1) throw new Error(`System health failed: ${JSON.stringify(check)}`);
+                    result += " A production instance reported production settings as healthy.";
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `GET /admin/api/plugins/health returned ${check.checks} health checks.`,
+            operationResult: result,
             availableActions: ["view-health"],
-            stateAfterReload: "System health verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "plugin-log-viewer") {
 
           await loginAdminity(page, inst.base, "admin", "admin@123");
@@ -2201,7 +2118,7 @@ export async function runAdminityScenarios(
                 name: "parity-badge",
                 tag: "adminity-parity-badge",
                 title: "Parity Runtime Widget",
-                code: "class AdminityParityBadge extends HTMLElement { connectedCallback() { this.textContent = 'Runtime custom element live!'; } } if (!customElements.get('adminity-parity-badge')) customElements.define('adminity-parity-badge', AdminityParityBadge);",
+                code: "class AdminityParityBadge extends HTMLElement {\n connectedCallback() {\n  let count = 0;\n  const status = document.createElement('span');\n  status.textContent = 'Runtime custom element live!';\n  const button = document.createElement('button');\n  button.type = 'button';\n  button.textContent = 'Parity clicks: 0';\n  button.addEventListener('click', () => { count++; button.textContent = 'Parity clicks: ' + count; });\n  this.replaceChildren(status, button);\n }\n}\nif (!customElements.get('adminity-parity-badge')) customElements.define('adminity-parity-badge', AdminityParityBadge);",
               }),
             });
             return res.status;
@@ -2212,6 +2129,13 @@ export async function runAdminityScenarios(
 
           await page.goto(`${inst.base}/admin/p/extensions`);
           await page.waitForSelector("adminity-parity-badge", { timeout: 15000 });
+          for (const expected of [1, 2]) {
+            const badge = page.locator("adminity-parity-badge");
+            assert.equal(await badge.count(), 1);
+            assert.equal(await badge.getByRole("button").innerText(), "Parity clicks: " + (expected - 1));
+            await badge.getByRole("button").click();
+            await badge.getByRole("button", { name: "Parity clicks: " + expected, exact: true }).waitFor();
+          }
           const liveText = await page.locator("adminity-parity-badge").innerText();
           if (!liveText.includes("Runtime custom element live!")) {
             throw new Error(`Custom element rendered unexpected text: ${liveText}`);
@@ -2224,6 +2148,11 @@ export async function runAdminityScenarios(
             throw new Error(`Custom element missing after reload: ${afterReloadText}`);
           }
 
+          const reloadedBadge = page.locator("adminity-parity-badge");
+          assert.equal(await reloadedBadge.getByRole("button").innerText(), "Parity clicks: 0");
+          await reloadedBadge.getByRole("button").click();
+          await reloadedBadge.getByRole("button", { name: "Parity clicks: 1", exact: true }).waitFor();
+
           // Clean up test extension
           await page.evaluate(async () => {
             const me = await (await fetch("/admin/api/auth/me")).json();
@@ -2232,6 +2161,11 @@ export async function runAdminityScenarios(
               headers: { "X-CSRF-Token": me.csrf },
             });
           });
+
+          await page.reload();
+          await page.waitForSelector(".content");
+          await page.waitForLoadState("networkidle");
+          assert.equal(await page.locator("adminity-parity-badge").count(), 0, "Deleted custom widget is still rendered");
 
           outcomes.push({
             scenarioId: sc.id,

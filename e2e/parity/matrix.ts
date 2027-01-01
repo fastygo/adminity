@@ -116,7 +116,7 @@ export function writeRenderedMarkdown(repoRoot: string, matrix: ParityMatrix): v
 }
 
 
-const CONCRETE_REF_RE = /^(docs\/adr\/ADR-\d+[A-Za-z0-9_.-]*\.md|[A-Za-z0-9_./-]+\.(?:md|go|ts|tsx|js|mjs|json|sql):\d+)$/;
+const CONCRETE_REF_RE = /^(docs\/adr\/ADR-\d+[A-Za-z0-9_.-]*\.md|[A-Za-z0-9_./-]+\.(?:md|go|ts|tsx|js|mjs|json|sql|svelte):\d+)$/;
 
 function isAncestorOfHead(repoRoot: string, commit: string): { ok: boolean; reason?: string } {
   if (!commit || !/^[0-9a-f]{7,40}$/i.test(commit)) {

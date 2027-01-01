@@ -351,7 +351,8 @@ func checkDashboardWidgets(t *testing.T, roleName string, n, wantCount int, bodi
 		gotAmount[b.Key] += b.Value
 	}
 	for k, want := range amountByCurrency {
-		if got := gotAmount[k]; got != want && got != want/100 {
+		// Dashboard amounts use the same units as the stored deal amount.
+		if got := gotAmount[k]; got != want {
 			t.Errorf("role=%s pipeline amount %s=%v, want %v", roleName, k, got, want)
 		}
 	}

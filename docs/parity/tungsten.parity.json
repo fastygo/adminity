@@ -157,7 +157,8 @@
       },
       "note": "Both panels lack a last-page button. Tungsten shows \"Page N of M\" with Previous/Next (admin/ui/src/ResourceList.tsx). AdminitY uses cursors and shows the record count, \"Page N of M\" when the total is known, and First/Prev/Next. The difference is cursor versus offset paging, not a missing last page.",
       "references": [
-        "tungsten/admin/ui/src/ResourceList.tsx:442",
+        "tungsten/admin/ui/src/ResourceList.tsx:450",
+        "core/web/src/components/List.svelte:118",
         "docs/adr/ADR-0006-schema-driven-resources.md"
       ]
     },
@@ -416,7 +417,9 @@
       "note": "AdminitY ships built-in per-tenant social sign-in and connected accounts with a two-factor challenge (browser-social.ts, browser-social-tenants.ts). Tungsten leaves social sign-in to the host application, but the Tungsten panel has its own two-factor authentication.",
       "references": [
         "tungsten/admin/docs/security.md:11",
-        "tungsten/admin/twofactor.go:1",
+        "tungsten/admin/twofactor.go:54",
+        "internal/app/social.go:20",
+        "core/panel/auth_handlers.go:282",
         "docs/adr/ADR-0004-auth-port.md"
       ]
     },
@@ -537,7 +540,8 @@
       },
       "note": "Owner decision: AdminitY ships English and Russian only. Tungsten ships seven built-in languages and does not include Russian.",
       "references": [
-        "tungsten/admin/docs/languages.md:1",
+        "tungsten/admin/docs/languages.md:11",
+        "core/panel/r7_platform.go:272",
         "docs/adr/ADR-0001-architecture-and-layout.md"
       ]
     },
@@ -677,7 +681,10 @@
       },
       "note": "AdminitY restores a full organization backup including media attachments on a fresh install (restore-attachment). The Tungsten backup plugin supports SQLite, PostgreSQL and MySQL databases, but it has no in-panel restore and does not restore media.",
       "references": [
-        "tungsten/plugins/backup/README.md:11",
+        "tungsten/plugins/backup/README.md:13",
+        "tungsten/plugins/backup/README.md:32",
+        "core/panel/restore.go:172",
+        "internal/app/disaster_backup.go:523",
         "docs/adr/ADR-0007-server-laravel-go.md"
       ]
     },
@@ -815,9 +822,10 @@
       },
       "note": "AdminitY measures dashboards with Go tests (internal/app/dashboard_bench_test.go, which fails on a value mismatch). Tungsten measures in the browser with bench/measure.mjs and under load with the k6 script bench/load.js; it has no Go benchmarks. The methods differ, so no shared browser scenario compares them.",
       "references": [
-        "tungsten/bench/measure.mjs:1",
-        "tungsten/bench/load.js:1",
-        "internal/app/dashboard_bench_test.go:1"
+        "tungsten/bench/measure.mjs:191",
+        "tungsten/bench/load.js:160",
+        "internal/app/dashboard_bench_test.go:181",
+        "internal/app/dashboard_bench_test.go:314"
       ]
     },
     {
@@ -1005,8 +1013,9 @@
       },
       "note": "Owner decision: shipped content locales are en and ru, and RTL layout is supported. Extra interface languages can be registered with Panel.AddLocale; the UI locale list, profile, appearance and translatable fields follow the server list (scripts/browser-locales.ts registers the RTL test locale he). Tungsten has seven built-in languages and translated content.",
       "references": [
-        "tungsten/admin/docs/tags-and-translations.md:1",
-        "scripts/browser-locales.ts:1"
+        "tungsten/admin/docs/tags-and-translations.md:38",
+        "core/panel/r7_platform.go:234",
+        "scripts/browser-locales.ts:69"
       ]
     },
     {

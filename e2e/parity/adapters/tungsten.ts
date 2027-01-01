@@ -1,3 +1,5 @@
+import * as strict from "./strict-tungsten.ts";
+import { tungstenDateFixture } from "./fixtures.ts";
 import { Database } from "bun:sqlite";
 import { cpSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { totpCode } from "../totp.ts";
@@ -105,7 +107,8 @@ export async function runTungstenScenarios(
   const outcomes: ScenarioOutcome[] = [];
 
   try {
-    const build = Bun.spawnSync(["go", "build", "-o", bin, "."], {
+    const overlay = tungstenDateFixture(join(checkout.dir, "demo-app"), workDir);
+    const build = Bun.spawnSync(["go", "build", "-overlay", overlay, "-o", bin, "."], {
       cwd: join(checkout.dir, "demo-app"),
       stdout: "pipe",
       stderr: "pipe",
@@ -148,6 +151,7 @@ export async function runTungstenScenarios(
     if (mkUser.exitCode !== 0) throw new Error(`Tungsten admin:make-user failed: ${mkUser.stderr.toString()}`);
     const db = new Database(join(workDir, "database.sqlite"));
     db.run("UPDATE users SET role = 'admin' WHERE email = 'parity@example.test'");
+    db.run("CREATE TABLE IF NOT EXISTS parity_dates (id integer primary key autoincrement not null, name varchar not null, day date null, moment datetime null)");
     db.close();
 
     const logPath = join(workDir, "serve.log");
@@ -961,42 +965,18 @@ export async function runTungstenScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "list-tabs") {
-
           await loginTungsten(page, base);
-          const check = await page.evaluate(async () => {
-            const schema = await (await fetch("/admin/api/schema")).json();
-            const comp = (schema.resources || []).find((r: { slug: string }) => r.slug === "companies");
-            const tabs: Array<{ slug?: string; key?: string }> = comp?.tabs || [];
-            const allRes = await (await fetch("/admin/api/r/companies?per_page=100")).json();
-            const allRows = allRes.data || allRes.items || allRes.rows || [];
-            const counts = await (await fetch("/admin/api/r/companies/counts")).json();
-            const tab = tabs.find((t) => {
-              const k = t.slug || t.key || "";
-              return k && k !== "all";
-            });
-            const tabKey = tab?.slug || tab?.key || "live";
-            const tabRes = await (await fetch(`/admin/api/r/companies?per_page=100&tab=${encodeURIComponent(tabKey)}`)).json();
-            const tabRows = tabRes.data || tabRes.items || tabRes.rows || [];
-            return {
-              tabKey,
-              allCount: allRows.length,
-              tabCount: tabRows.length,
-              countsVal: counts?.tabs?.[tabKey] ?? counts?.[tabKey] ?? null,
-              ok: tabRows.length > 0 && tabRows.length <= allRows.length,
-            };
-          });
-          if (!check.ok) {
-            throw new Error(`Tungsten list tabs filter check failed: ${JSON.stringify(check)}`);
-          }
+          const result = await strict.tungstenListTabs(page, base, workDir);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Tab '${check.tabKey}' returned ${check.tabCount} filtered companies out of ${check.allCount} total.`,
+            operationResult: result,
             availableActions: ["switch-tab"],
-            stateAfterReload: "Tab filtering verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "column-visibility") {
 
           await loginTungsten(page, base);
@@ -1297,35 +1277,17 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "rich-field-types") {
           await loginTungsten(page, base);
-          const check = await page.evaluate(async () => {
-            const xsrf = (() => {
-              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-              return m ? decodeURIComponent(m[1]) : "";
-            })();
-            const list = await (await fetch("/admin/api/r/companies")).json();
-            const row = (list.data || [])[0];
-            if (!row) return { ok: false };
-            const patch = await fetch(`/admin/api/r/companies/${row.id}?only=min_order`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
-              body: JSON.stringify({ min_order: 2500 }),
-            });
-            const detail = await (await fetch(`/admin/api/r/companies/${row.id}`)).json();
-            const val = detail.data?.min_order ?? detail.min_order;
-            return { ok: patch.ok, val };
-          });
-          if (!check.ok || Number(check.val) !== 2500) {
-            throw new Error(`Tungsten rich field types failed: ${JSON.stringify(check)}`);
-          }
+          const result = await strict.tungstenRichFields(page, base, workDir);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: "Company money field (min_order=2500) updated and persisted accurately.",
+            operationResult: result,
             availableActions: ["edit-rich-fields"],
-            stateAfterReload: "Rich field value verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "record-history-audit") {
           await loginTungsten(page, base);
           const check = await page.evaluate(async () => {
@@ -1359,27 +1321,17 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "form-structured-layout") {
           await loginTungsten(page, base);
-          await page.goto(`${base}/admin/r/companies/create`);
-          await page.waitForSelector("form input, form select, form textarea", { timeout: 15000 });
-          const check = await page.evaluate(async () => {
-            const schema = await (await fetch("/admin/api/schema")).json();
-            const raw = JSON.stringify(schema);
-            const hasStructured = raw.includes("section") && raw.includes("tab") && raw.includes("repeater");
-            const fieldCount = document.querySelectorAll("form input, form select, form textarea").length;
-            return { ok: Boolean(schema.resources?.length), hasStructured, fieldCount };
-          });
-          if (!check.ok || !check.hasStructured || check.fieldCount < 3) {
-            throw new Error(`Tungsten structured form layout failed: ${JSON.stringify(check)}`);
-          }
+          const result = await strict.tungstenStructuredLayout(page, base);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Rendered Companies create form (${check.fieldCount} controls) with sections, tabs, and repeaters.`,
+            operationResult: result,
             availableActions: ["render-structured-form"],
-            stateAfterReload: "Structured form rendered and verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "media-upload-and-list") {
           await loginTungsten(page, base);
           const check = await page.evaluate(async (b64) => {
@@ -1865,20 +1817,17 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "plugin-system-health") {
           await loginTungsten(page, base);
-          const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/pages/health", { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } });
-            return { ok: res.ok, status: res.status };
-          });
-          if (!check.ok) throw new Error(`Tungsten system health failed: HTTP ${check.status}`);
+          const result = await strict.tungstenHealth(page, base, workDir);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `GET /admin/api/pages/health returned HTTP ${check.status}.`,
+            operationResult: result,
             availableActions: ["view-health"],
-            stateAfterReload: "System health verified.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "plugin-log-viewer") {
 
           await loginTungsten(page, base);
@@ -2176,39 +2125,15 @@ export async function runTungstenScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "external-custom-widget") {
-
           await loginTungsten(page, base);
-          await page.goto(`${base}/admin/r/companies/create`);
-          await page.waitForSelector('form', { timeout: 15000 });
-          // Switch through form tabs until the runtime-registered Stepper component is visible
-          const tabs = page.locator('[role="tab"]');
-          const tabCount = await tabs.count();
-          for (let i = 0; i < tabCount; i++) {
-            if (await page.locator('button[aria-label="Increase"]').isVisible()) break;
-            await tabs.nth(i).click();
-          }
-          await page.locator('button[aria-label="Increase"]').waitFor({ state: "visible", timeout: 10000 });
-          const beforeVal = await page.locator('button[aria-label="Increase"]').locator("..").locator('input[type="number"]').inputValue();
-          await page.locator('button[aria-label="Increase"]').click();
-          const afterVal = await page.locator('button[aria-label="Increase"]').locator("..").locator('input[type="number"]').inputValue();
-          const registeredRuntime = await page.evaluate(() => {
-            const w = window as unknown as { Admin?: { h?: Function; register?: Function } };
-            if (!w.Admin?.register || !w.Admin?.h) return false;
-            w.Admin.register("widget", "parity-live-widget", () => w.Admin!.h!("div", { "data-parity-live": "1" }, "Live"));
-            return true;
-          });
-          if (Number(afterVal) !== Number(beforeVal || "0") + 1 || !registeredRuntime) {
-            throw new Error(`Tungsten runtime custom component check failed: before=${beforeVal}, after=${afterVal}, registered=${registeredRuntime}`);
-          }
-          await page.reload();
-          await page.waitForSelector('button[aria-label="Increase"]', { state: "attached", timeout: 15000 });
+          const result = await strict.tungstenCustomWidget(page, base, workDir);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Rendered runtime-registered Stepper component from /js/admin.js (incremented ${beforeVal || 0} -> ${afterVal}) and verified window.Admin.register.`,
+            operationResult: result,
             availableActions: ["render-custom-widget"],
-            stateAfterReload: "Runtime custom component continued to render after reload.",
+            stateAfterReload: "Verified saved state and rendered content.",
             durationMs: Date.now() - started,
           });
         }
