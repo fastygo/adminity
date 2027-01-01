@@ -601,45 +601,80 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "impersonation-flow") {
           await loginTungsten(page, base);
-          const check = await page.evaluate(async () => {
-            const xsrf = (() => {
-              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-              return m ? decodeURIComponent(m[1]) : "";
-            })();
-            const list = await (await fetch("/admin/api/r/users")).json();
+          // The panel keeps loading data after login. If those responses arrive after an identity
+          // change, their cookies restore the previous session and the browser can be signed out.
+          await page.waitForLoadState("networkidle");
+          const before = await page.evaluate(async () => {
+            const res = await fetch("/admin/api/me", { cache: "no-store" });
+            const body = await res.json();
+            return { status: res.status, email: body.email as string | undefined };
+          });
+          if (before.status !== 200 || before.email !== "parity@example.test") {
+            throw new Error(`Tungsten impersonation did not start from the admin account: ${JSON.stringify(before)}`);
+          }
+
+          const start = await page.evaluate(async () => {
+            const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+            const xsrf = m ? decodeURIComponent(m[1]) : "";
+            const list = await (await fetch("/admin/api/r/users", { cache: "no-store" })).json();
             const rows: Array<{ id: number; email: string }> = list.data || [];
             const target = rows.find((u) => u.email === "editor@example.com") || rows.find((u) => u.email !== "parity@example.test");
-            if (!target) return { ok: false, reason: "no target user" };
-            const start = await fetch("/admin/api/r/users/actions/impersonate", {
+            if (!target) throw new Error("Tungsten impersonation failed: no target user");
+            const res = await fetch("/admin/api/r/users/actions/impersonate", {
               method: "POST",
               headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
               body: JSON.stringify({ ids: [target.id] }),
             });
-            const me1 = await (await fetch("/admin/api/me")).json();
-            const xsrf2 = (() => {
-              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-              return m ? decodeURIComponent(m[1]) : "";
-            })();
-            const stop = await fetch("/impersonate/stop", {
-              method: "POST",
-              headers: { "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf2 },
-            });
-            const me2 = await (await fetch("/admin/api/me")).json();
-            return { ok: start.ok && stop.ok, startStatus: start.status, stopStatus: stop.status, during: me1.email, after: me2.email, target: target.email };
+            await res.text();
+            return { ok: res.ok, status: res.status, target: target.email };
           });
-          if (!check.ok || check.during !== check.target || check.after !== "parity@example.test") {
-            throw new Error(`Tungsten impersonation failed: ${JSON.stringify(check)}`);
-          }
-          await page.reload();
+
+          const waitForIdentity = async (expected: string, phase: string) => {
+            const deadline = Date.now() + 10000;
+            let last: { status: number; email?: string; message?: string } = { status: 0 };
+            while (Date.now() < deadline) {
+              last = await page.evaluate(async () => {
+                const res = await fetch("/admin/api/me", { cache: "no-store" });
+                const body = await res.json().catch(() => ({}));
+                return { status: res.status, email: body.email as string | undefined, message: body.message as string | undefined };
+              });
+              if (last.status === 200 && last.email === expected) return last.email;
+              await page.waitForTimeout(150);
+            }
+            throw new Error(`Tungsten impersonation failed: ${phase} expected ${expected}, got ${JSON.stringify(last)}`);
+          };
+
+          if (!start.ok) throw new Error(`Tungsten impersonation failed to start: ${JSON.stringify(start)}`);
+          await waitForIdentity(start.target, "after starting");
+          await page.goto(`${base}/admin/r/amenities`, { waitUntil: "networkidle" });
+          const during = await waitForIdentity(start.target, "after reloading as the impersonated user");
+
+          const stop = await page.evaluate(async () => {
+            const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+            const xsrf = m ? decodeURIComponent(m[1]) : "";
+            // Like the panel's banner, ask for JSON so the stop response does not follow a redirect.
+            const res = await fetch("/impersonate/stop", {
+              method: "POST",
+              headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+            });
+            await res.text();
+            return { ok: res.ok, status: res.status };
+          });
+          if (!stop.ok) throw new Error(`Tungsten impersonation failed to stop: ${JSON.stringify(stop)}`);
+          await waitForIdentity(before.email, "after stopping");
+          await page.goto(`${base}/admin/r/amenities`, { waitUntil: "networkidle" });
+          const after = await waitForIdentity(before.email, "after reloading as the admin");
+
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Impersonated ${check.during} and returned to ${check.after}.`,
+            operationResult: `Impersonated ${during} and returned to ${after}.`,
             availableActions: ["start-impersonation", "stop-impersonation"],
             stateAfterReload: "Admin identity restored after reload.",
             durationMs: Date.now() - started,
           });
+
         } else if (sc.id === "password-recovery-flow") {
           const resetEmail = "resetparity@example.test";
           const oldPass = "OldPass!123";
