@@ -17,6 +17,8 @@ github.com/fastygo/core v0.0.0-20270101093714-38e1fdf746c4 h1:p0ALyS9eyGy0gruhfW
 github.com/fastygo/core v0.0.0-20270101093714-38e1fdf746c4/go.mod h1:+bqXJKwwRF/nKr+CTYSVdf/ZxvmeD1qoYnsFMgB4lVU=
 github.com/fastygo/core v0.0.0-20270101095910-1ee27782d5b6 h1:wod7Z7sIeDXKuGX25l9CS24eVCqU80ecAe0xDUcY2Iw=
 github.com/fastygo/core v0.0.0-20270101095910-1ee27782d5b6/go.mod h1:+bqXJKwwRF/nKr+CTYSVdf/ZxvmeD1qoYnsFMgB4lVU=
+github.com/fastygo/core v0.0.0-20270101102535-e3c350477fcf h1:pclQzXLxBkfGTcPtoJ94jDJY3j0y26OK+0D805Kq/iM=
+github.com/fastygo/core v0.0.0-20270101102535-e3c350477fcf/go.mod h1:+bqXJKwwRF/nKr+CTYSVdf/ZxvmeD1qoYnsFMgB4lVU=
 github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592 h1:BB99LK8m2s4iQlsw6PXHfoLOyCfhRE8IskA8wQ4lP3g=
 github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592/go.mod h1:I/aZCnzNojqRWBbeKxtEzDUxsuYO5knOIieyz+0CEgc=
 github.com/fastygo/server v0.0.0-20270101091117-4abcd0d0f876 h1:JNCR6lqD955vlWISWS6dcJOXcHij8sJfDvTxZH5ZU9w=

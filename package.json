@@ -16,6 +16,7 @@
     "test:ui": "bun scripts/build-ui.ts test",
     "build": "bun run build:ui && go build -o adminity ./cmd/adminity",
     "test:browser": "bun scripts/browser-smoke.ts",
+    "test:browser:auth": "bun scripts/browser-auth.ts",
     "test:browser:social": "bun scripts/browser-social.ts",
     "test:browser:social-tenants": "bun scripts/browser-social-tenants.ts",
     "parity": "bun e2e/parity/runner.ts",
@@ -23,7 +24,7 @@
     "parity:render": "bun e2e/parity/runner.ts --render"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#1ee27782d5b6b59d3be1d6d0c9f46d822dff3a3d",
+    "@fastygo/core-workspace": "github:fastygo/core#e3c350477fcff4545c89aad656e73349807b4812",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
