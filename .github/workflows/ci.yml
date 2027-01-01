@@ -36,8 +36,22 @@ jobs:
       - run: bun run test:ui
       - name: Build UI
         run: bun run build:ui
+      - name: Build starter, cabinet and tasks UI
+        run: |
+          bun run build:starter
+          bun run build:cabinet
+          bun run build:tasks
       - name: Committed embedded UI matches the build
-        run: git diff --exit-code -- cmd/adminity/dist
+        run: |
+          git diff --exit-code -- cmd/adminity/dist cmd/starter/dist cmd/cabinet/dist cmd/tasks/dist
+          untracked="$(git ls-files --others --exclude-standard -- cmd/adminity/dist cmd/starter/dist cmd/cabinet/dist cmd/tasks/dist)"
+          if [ -n "$untracked" ]; then
+            echo "Untracked embedded UI files:"
+            echo "$untracked"
+            exit 1
+          fi
+      - name: Bundle budget for all apps
+        run: bun run bundle:check
       - name: Module screens are valid
         run: |
           args=()

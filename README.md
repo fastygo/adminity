@@ -39,6 +39,8 @@ All four binaries share one pinned `fastygo/core` version and require zero chang
 | Project / Task Manager | `./cmd/tasks` | `internal/modules/tasks`, `design/modules/tasks/manifest.json` | `tasks:install --demo` | `bun run test:browser:tasks` |
 | Empty Starter (Auth/Roles/Media/Backups) | `./cmd/starter` | none (`Modules: nil`) | — | `bun run test:browser:starter` |
 
+Run `bun run bundle:check` to enforce the pinned core's 600 KB (614,400 bytes) initial JavaScript and CSS budget for all four embedded applications. CI rebuilds all four applications before running this check.
+
 Example — running Client Cabinet or Project/Task Manager in production mode:
 
 ```sh

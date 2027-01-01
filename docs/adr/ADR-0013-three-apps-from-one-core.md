@@ -26,4 +26,8 @@ Why co-locate in `fastygo/adminity` rather than three new repositories:
 Zero modifications to `fastygo/core` were needed to build Client Cabinet or Project/Task Manager:
 - `appkit.Module` (`Schemas`, `Dashboards`, `FieldPresentations`, `Migrations`, `RegisterPanel`, `SeedDemo`) covered every domain requirement.
 - Client-scoped RBAC in Client Cabinet (clients see only their own tickets, clients, and non-internal messages) worked directly via `panel.Panel.AddRecordPolicy` + a `client` role seeded in a module migration.
-- `tools/compose/cli.ts --manifests-file` composed each app's screens and kept every app's initial bundle well under the 600 KB budget.
+- `tools/compose/cli.ts --manifests-file` composed each app's screens.
+
+## Follow-up: Initial Bundle Budget
+
+The original Sales CRM bundle exceeded the core's 600 KB initial-load budget according to the actual `bundle:check` metric. Core commit `1ee27782d5b6b59d3be1d6d0c9f46d822dff3a3d` added the optional manifest field `lazyScreens`, because only the core emitter generates and validates module screen registries. The CRM dashboard, pipeline board, and deal details now load on demand, as does the generic form with its rich editor. CI rebuilds all four apps and runs the pinned core's bundle check against each one.

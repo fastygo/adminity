@@ -79,6 +79,13 @@ try {
   if (/Not found/i.test(detailText) || detailText.trim().length < 20) fail("deal detail screen failed to render");
   console.log("ok /admin/r/sales/deals/:id");
 
+  // Lazy generic form screen
+  await page.goto(base + "/admin/r/sales/deals/new");
+  await page.waitForSelector(".content form input, .content form textarea, .content form select", { timeout: 15000 });
+  const formText = await page.locator(".content").innerText();
+  if (/Not found/i.test(formText) || formText.trim().length < 20) fail("deal form screen failed to render");
+  console.log("ok /admin/r/sales/deals/new");
+
   // 4. Machine-readable panel contract & password confirmation API (via authenticated browser context)
   const apiCheck = await page.evaluate(async () => {
     const cRes = await fetch("/admin/api/contract");

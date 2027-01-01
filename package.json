@@ -11,6 +11,7 @@
     "test:browser:starter": "bun scripts/browser-starter.ts",
     "test:browser:cabinet": "bun scripts/browser-cabinet.ts",
     "test:browser:tasks": "bun scripts/browser-tasks.ts",
+    "bundle:check": "bun scripts/check-bundle-size.ts",
     "check:ui": "bun scripts/build-ui.ts check",
     "test:ui": "bun scripts/build-ui.ts test",
     "build": "bun run build:ui && go build -o adminity ./cmd/adminity",
@@ -22,7 +23,7 @@
     "parity:render": "bun e2e/parity/runner.ts --render"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#38e1fdf746c49568958440bc6c20d68f5f76bf9f",
+    "@fastygo/core-workspace": "github:fastygo/core#1ee27782d5b6b59d3be1d6d0c9f46d822dff3a3d",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
