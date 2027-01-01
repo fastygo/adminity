@@ -163,6 +163,9 @@ try {
     return out.data;
   }
   async function switchTenant(id: string) {
+    // Leave the SPA first so its in-flight requests cannot overwrite the
+    // session state while the tenant is changing.
+    await page.goto(base + "/admin/api/auth/options");
     await ok("/tenant", "POST", { id });
   }
   const provider = (name: string, panelCallback = false) => ({
@@ -275,6 +278,14 @@ try {
 } catch (e) {
   failed = true;
   console.error("TENANT SOCIAL E2E FAIL:", e);
+  for (const context of await browser?.contexts() ?? []) {
+    for (const current of context.pages()) {
+      try {
+        console.error("page:", current.url());
+        console.error((await current.locator("body").innerText({ timeout: 2000 })).slice(0, 4000));
+      } catch {}
+    }
+  }
   console.error(logs);
 } finally {
   await browser?.close();
