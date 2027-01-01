@@ -80,5 +80,5 @@ func loadStartupSocialAuth(ctx context.Context, dataDir string) (*panel.SocialAu
 		return nil, err
 	}
 	defer m.Close()
-	return panel.TenantSocialAuth(ctx, static, m)
+	return panel.TenantSocialAuth(ctx, static, m, DevMode())
 }

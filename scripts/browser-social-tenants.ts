@@ -110,7 +110,7 @@ try {
     ADMINITY_DATA: dataDir, ADMINITY_ENV: "dev", ADMINITY_DEMO: "1", ADMINITY_PATH: "/admin",
     ADMINITY_DSN: "", ADMINITY_META_DSN: "", ADMINITY_AUTH_DSN: "", ADMINITY_AUTH_CONFIG: "",
     SERVER_PORT: String(port), APP_URL: base,
-    E2E_OAUTH_CLIENT_ID: "e2e-client", E2E_OAUTH_CLIENT_SECRET: "e2e-secret",
+    FASTYGO_AUTH_SOCIAL_E2E_ID: "e2e-client", FASTYGO_AUTH_SOCIAL_E2E_SECRET: "e2e-secret",
   };
   const installed = Bun.spawnSync([bin, "adminity:install"], { cwd: temp, env: baseEnv, stdout: "inherit", stderr: "inherit" });
   assert.equal(installed.exitCode, 0, "install failed");
@@ -170,7 +170,7 @@ try {
   }
   const provider = (name: string, panelCallback = false) => ({
     name, kind: "oidc", scopes: ["openid", "email", "profile"],
-    clientIdEnv: "E2E_OAUTH_CLIENT_ID", clientSecretEnv: "E2E_OAUTH_CLIENT_SECRET",
+    clientIdEnv: "FASTYGO_AUTH_SOCIAL_E2E_ID", clientSecretEnv: "FASTYGO_AUTH_SOCIAL_E2E_SECRET",
     authorizeUrl: idpURL + "/authorize", tokenUrl: idpURL + "/token", userinfoUrl: idpURL + "/userinfo",
     ...(panelCallback ? { redirectUrl: base + "/admin/api/auth/social/" + name + "/callback" } : {}),
   });
