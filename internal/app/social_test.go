@@ -69,13 +69,13 @@ func writeSocialConfig(t *testing.T, path, idp string, builtin bool) {
 	t.Helper()
 	providers := []map[string]any{{
 		"name": "authfly", "kind": "oidc",
-		"clientIdEnv": "ADMINITY_TEST_OAUTH_ID", "clientSecretEnv": "ADMINITY_TEST_OAUTH_SECRET",
+		"clientIdEnv": "FASTYGO_AUTH_SOCIAL_ADMINITY_TEST_OAUTH_ID", "clientSecretEnv": "FASTYGO_AUTH_SOCIAL_ADMINITY_TEST_OAUTH_SECRET",
 		"authorizeUrl": idp + "/authorize", "tokenUrl": idp + "/token", "userinfoUrl": idp + "/userinfo",
 	}}
 	if builtin {
 		providers = append(providers, map[string]any{
 			"name": "google", "kind": "builtin",
-			"clientIdEnv": "ADMINITY_TEST_OAUTH_ID", "clientSecretEnv": "ADMINITY_TEST_OAUTH_SECRET",
+			"clientIdEnv": "FASTYGO_AUTH_SOCIAL_ADMINITY_TEST_OAUTH_ID", "clientSecretEnv": "FASTYGO_AUTH_SOCIAL_ADMINITY_TEST_OAUTH_SECRET",
 		})
 	}
 	data, _ := json.Marshal(map[string]any{"version": 1, "social": map[string]any{"providers": providers}})
@@ -129,8 +129,8 @@ func TestSocialSignInIntegration(t *testing.T) {
 			t.Chdir(t.TempDir())
 			t.Setenv("ADMINITY_AUTH_DSN", "")
 			t.Setenv("ADMINITY_AUTH_CONFIG", "")
-			t.Setenv("ADMINITY_TEST_OAUTH_ID", "adminity-client")
-			t.Setenv("ADMINITY_TEST_OAUTH_SECRET", "adminity-secret")
+			t.Setenv("FASTYGO_AUTH_SOCIAL_ADMINITY_TEST_OAUTH_ID", "adminity-client")
+			t.Setenv("FASTYGO_AUTH_SOCIAL_ADMINITY_TEST_OAUTH_SECRET", "adminity-secret")
 
 			var mu sync.Mutex
 			challenge := ""

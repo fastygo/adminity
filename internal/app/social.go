@@ -70,7 +70,8 @@ func loadStartupSocialAuth(ctx context.Context, dataDir string) (*panel.SocialAu
 		path := strings.TrimPrefix(dsn, "sqlite://")
 		if _, err := os.Stat(path); err != nil {
 			if errors.Is(err, os.ErrNotExist) {
-				return static, nil
+				// Apply development-only loopback rules before registering providers.
+				return panel.TenantSocialAuth(ctx, static, nil, DevMode())
 			}
 			return nil, err
 		}

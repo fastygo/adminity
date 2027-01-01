@@ -97,7 +97,7 @@ writeFileSync(configPath, JSON.stringify({
   social: {
     providers: ["authfly", "second"].map((name) => ({
       name, kind: "oidc",
-      clientIdEnv: "E2E_OAUTH_CLIENT_ID", clientSecretEnv: "E2E_OAUTH_CLIENT_SECRET",
+      clientIdEnv: "FASTYGO_AUTH_SOCIAL_E2E_OAUTH_CLIENT_ID", clientSecretEnv: "FASTYGO_AUTH_SOCIAL_E2E_OAUTH_CLIENT_SECRET",
       authorizeUrl: idpURL + "/authorize", tokenUrl: idpURL + "/token", userinfoUrl: idpURL + "/userinfo",
     })),
     linkByVerifiedEmail: false,
@@ -109,7 +109,7 @@ const baseEnv: Record<string, string | undefined> = {
   ADMINITY_DATA: dataDir, ADMINITY_ENV: "dev", ADMINITY_DEMO: "1", ADMINITY_PATH: "/admin",
   ADMINITY_DSN: "", ADMINITY_META_DSN: "", ADMINITY_AUTH_DSN: "",
   SERVER_PORT: String(port), APP_URL: base,
-  E2E_OAUTH_CLIENT_ID: "e2e-client", E2E_OAUTH_CLIENT_SECRET: "e2e-secret",
+  FASTYGO_AUTH_SOCIAL_E2E_OAUTH_CLIENT_ID: "e2e-client", FASTYGO_AUTH_SOCIAL_E2E_OAUTH_CLIENT_SECRET: "e2e-secret",
 };
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let logs = "";
