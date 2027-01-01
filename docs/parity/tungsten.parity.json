@@ -3,7 +3,7 @@
   "tungstenPinFile": "e2e/parity/tungsten.ref",
   "tungstenRef": "admin/v0.1.0-alpha.57",
   "tungstenCommit": "cbf0bf0",
-  "adminityCommit": "03d7026",
+  "adminityCommit": "e09dbb7",
   "updatedAt": "2027-01-01",
   "rows": [
     {
@@ -108,7 +108,7 @@
         "inline-cell-save"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "adminity(inline-cell-save): AdminitY Cell.svelte currently supports inline boolean toggles only, not inline text/number/money/select cell editing."
@@ -215,7 +215,7 @@
         "restore-attachment"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "tungsten(restore-attachment): Tungsten plugins/backup README explicitly omits in-panel restore and backs up only the database, not uploaded attachments."
@@ -292,10 +292,10 @@
         "import-with-error"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via import-with-error."
     },
     {
       "id": "saved-views",
@@ -319,13 +319,15 @@
       "tungstenRef": "admin roles",
       "tungstenBehavior": "Tungsten admin roles (Roles and permissions)",
       "adminityBehavior": "done (role matrix, multi-role assignment per user with union of grants, and per-record policies via Panel.AddRecordPolicy)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "roles-matrix"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "e09dbb7",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 84002cb); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix."
     },
     {
       "id": "sign-in",
@@ -340,10 +342,10 @@
         "auth-sign-out"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out."
     },
     {
       "id": "two-factor-sign-in",
@@ -352,13 +354,15 @@
       "tungstenRef": "admin 2FA",
       "tungstenBehavior": "Tungsten admin 2FA (Two-factor sign-in)",
       "adminityBehavior": "done (TOTP QR SVG + manual secret setup, confirmation, login challenge, 8 single-use recovery codes, regenerate & disable behind password confirmation)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "two-factor-setup"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "e09dbb7",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup."
     },
     {
       "id": "social-sign-in-and-connected-accounts",
@@ -367,13 +371,13 @@
       "tungstenRef": "admin auth",
       "tungstenBehavior": "Tungsten admin auth (Social sign-in and connected accounts)",
       "adminityBehavior": "done (providers from auth.config.json social.providers with credentials read from named environment variables; sign-in only for previously linked users, with two-factor challenge; profile connect behind password confirmation, disconnect, and linked provider display)",
-      "status": "unverified",
+      "status": "intentional-difference",
       "scenarioIds": [],
       "verifiedAt": {
         "adminityCommit": null,
         "tungstenRef": null
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 8e23cfd); no cross-app Playwright scenario yet."
+      "note": "AdminitY ships built-in per-tenant social sign-in and connected accounts (tested via browser-social.ts and browser-social-tenants.ts); Tungsten demo-app delegates social auth to host app middleware without panel OAuth routes."
     },
     {
       "id": "impersonation",
@@ -382,13 +386,15 @@
       "tungstenRef": "plugins/impersonation",
       "tungstenBehavior": "Tungsten plugins/impersonation (Impersonation)",
       "adminityBehavior": "done",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "impersonation-flow"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "e09dbb7",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow."
     },
     {
       "id": "dashboards-with-charts",
@@ -487,13 +493,15 @@
       "tungstenRef": "admin security",
       "tungstenBehavior": "Tungsten admin security (Strict CSP)",
       "adminityBehavior": "done (per-request nonce)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "strict-csp-headers"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "e09dbb7",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers."
     },
     {
       "id": "server-side-rich-text-sanitizing",
@@ -502,13 +510,15 @@
       "tungstenRef": "admin sanitizer",
       "tungstenBehavior": "Tungsten admin sanitizer (Server-side rich text sanitizing)",
       "adminityBehavior": "done",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "rich-text-sanitizing"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "e09dbb7",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 64a6d78); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing."
     },
     {
       "id": "upload-content-checks",
@@ -597,7 +607,7 @@
         "restore-attachment"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "tungsten(restore-attachment): Tungsten plugins/backup README explicitly omits in-panel restore and backs up only the database, not uploaded attachments."
@@ -689,10 +699,10 @@
         "switch-organization"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization."
     },
     {
       "id": "demo-app",
@@ -731,13 +741,15 @@
       "tungstenRef": "admin/reset.go",
       "tungstenBehavior": "Tungsten admin/reset.go (Password recovery)",
       "adminityBehavior": "done (forgot-password + signed reset-password email link flow via Laravel Go auth.SendResetLink / auth.ResetPassword and UI screens)",
-      "status": "unverified",
-      "scenarioIds": [],
+      "status": "verified",
+      "scenarioIds": [
+        "password-recovery-flow"
+      ],
       "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
+        "adminityCommit": "e09dbb7",
+        "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Migrated from legacy docs/parity-tungsten.md (previously claimed 'done' at 1174bda); no cross-app Playwright scenario yet."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow."
     },
     {
       "id": "password-confirmation-and-idle-handling",
@@ -751,10 +763,10 @@
         "auth-password-confirmation"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "Verified in both AdminitY (03d7026) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
+      "note": "Verified in both AdminitY (e09dbb7) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation."
     },
     {
       "id": "user-dashboards",
@@ -933,7 +945,7 @@
         "external-custom-widget"
       ],
       "verifiedAt": {
-        "adminityCommit": "03d7026",
+        "adminityCommit": "e09dbb7",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "adminity(external-custom-widget): AdminitY compiles Svelte components at build time and does not expose runtime JS widget registration without rebuilding."

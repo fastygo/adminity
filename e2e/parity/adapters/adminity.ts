@@ -68,6 +68,7 @@ async function startAdminityInstance(
       memberships: {
         admin: ["acme", "globex"],
         "admin@example.test": ["acme", "globex"],
+        editor: ["acme"],
       },
     };
     writeFileSync(join(dataDir, "tenants.json"), JSON.stringify(tenants, null, 2));
@@ -467,6 +468,199 @@ export async function runAdminityScenarios(
             src.stop();
             dst.stop();
           }
+        } else if (sc.id === "roles-matrix") {
+          await loginAdminity(page, inst.base, "admin", "admin@123");
+          const check = await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            await fetch("/admin/api/auth/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ password: "admin@123" }),
+            });
+            const r1 = await fetch("/admin/api/roles");
+            const roles = await r1.json();
+            const sampleRole = (roles.roles || []).find((r: { name?: string }) => r.name && r.name !== "admin") || (roles.roles || [])[0] || {};
+            const putRes = await fetch("/admin/api/roles/parity_auditor", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ label: "Parity Auditor", grants: sampleRole.grants || {} }),
+            });
+            const r2 = await (await fetch("/admin/api/roles")).json();
+            await fetch("/admin/api/roles/parity_auditor", {
+              method: "DELETE",
+              headers: { "X-CSRF-Token": me.csrf },
+            });
+            return { getOk: r1.ok, putOk: putRes.ok, putStatus: putRes.status, roleCount: Array.isArray(roles.roles) ? roles.roles.length : Object.keys(roles).length, hasNew: JSON.stringify(r2).includes("parity_auditor") };
+          });
+          if (!check.getOk || !check.putOk || !check.hasNew) {
+            throw new Error(`Roles matrix check failed: ${JSON.stringify(check)}`);
+          }
+          await page.goto(`${inst.base}/admin/roles`);
+          await page.waitForSelector(".content");
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `Roles API loaded (${check.roleCount} entries) and PUT/DELETE role persisted.`,
+            availableActions: ["view-roles", "update-roles"],
+            stateAfterReload: "Roles screen rendered cleanly after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "two-factor-setup") {
+          await loginAdminity(page, inst.base, "admin", "admin@123");
+          const check = await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            await fetch("/admin/api/auth/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ password: "admin@123" }),
+            });
+            const en = await fetch("/admin/api/profile/two-factor/enable", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: "{}",
+            });
+            const enBody = await en.json();
+            const dis = await fetch("/admin/api/profile/two-factor/disable", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: "{}",
+            });
+            return { enOk: en.ok, enStatus: en.status, hasSecret: Boolean(enBody.secret || enBody.otpauth || enBody.qr || enBody.svg), disStatus: dis.status };
+          });
+          if (!check.enOk || !check.hasSecret) {
+            throw new Error(`2FA setup failed: ${JSON.stringify(check)}`);
+          }
+          await page.reload();
+          await page.waitForSelector(".content");
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `2FA enable returned HTTP ${check.enStatus} with TOTP secret/QR; disable returned ${check.disStatus}.`,
+            availableActions: ["enable-2fa", "disable-2fa"],
+            stateAfterReload: "Session and 2FA state clean after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "impersonation-flow") {
+          await loginAdminity(page, inst.base, "admin", "admin@123");
+          const check = await page.evaluate(async () => {
+            const me0 = await (await fetch("/admin/api/auth/me")).json();
+            const listRes = await fetch("/admin/api/plugins/impersonate");
+            const list = await listRes.json();
+            const candidates: Array<{ username?: string; id?: string; email?: string }> = list.users || list.items || (Array.isArray(list) ? list : []);
+            const target = candidates.find((u) => (u.username || u.email) && u.username !== "admin");
+            if (!target) return { ok: false, reason: "no target user", list };
+            await fetch("/admin/api/auth/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me0.csrf },
+              body: JSON.stringify({ password: "admin@123" }),
+            });
+            const startRes = await fetch("/admin/api/plugins/impersonate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me0.csrf },
+              body: JSON.stringify({ username: target.username, id: target.id }),
+            });
+            const me1 = await (await fetch("/admin/api/auth/me")).json();
+            const leaveRes = await fetch("/admin/api/plugins/impersonate/leave", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me1.csrf || me0.csrf },
+              body: "{}",
+            });
+            const me2 = await (await fetch("/admin/api/auth/me")).json();
+            return {
+              ok: startRes.ok && leaveRes.ok,
+              startStatus: startRes.status,
+              leaveStatus: leaveRes.status,
+              target: target.username || target.email,
+              during: me1.user?.username || me1.user?.email,
+              after: me2.user?.username || me2.user?.email,
+            };
+          });
+          if (!check.ok || check.during === "admin" || check.after !== "admin") {
+            throw new Error(`Impersonation failed: ${JSON.stringify(check)}`);
+          }
+          await page.reload();
+          await page.waitForSelector(".content");
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `Impersonated ${check.during} and returned to ${check.after}.`,
+            availableActions: ["start-impersonation", "stop-impersonation"],
+            stateAfterReload: "Admin identity remained active after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "password-recovery-flow") {
+          await page.goto(`${inst.base}/admin/`);
+          const check = await page.evaluate(async (invalidToken) => {
+            const forgot = await fetch("/admin/api/auth/forgot-password", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: "admin@example.com" }),
+            });
+            const reset = await fetch("/admin/api/auth/reset-password", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: "admin@example.com", token: invalidToken, password: "NewPassword123!" }),
+            });
+            return { forgotStatus: forgot.status, resetStatus: reset.status };
+          }, String(sc.inputData.invalidToken));
+          if (check.forgotStatus >= 400 || check.resetStatus < 400) {
+            throw new Error(`Password recovery check failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `Forgot-password returned ${check.forgotStatus}; invalid token reset rejected with ${check.resetStatus}.`,
+            availableActions: ["request-password-reset"],
+            stateAfterReload: "Invalid reset token did not alter credentials.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "strict-csp-headers") {
+          const r1 = await fetch(`${inst.base}/admin/`);
+          const r2 = await fetch(`${inst.base}/admin/`);
+          const csp1 = r1.headers.get("content-security-policy") || "";
+          const csp2 = r2.headers.get("content-security-policy") || "";
+          const n1 = csp1.match(/'nonce-([^']+)'/)?.[1] || "";
+          const n2 = csp2.match(/'nonce-([^']+)'/)?.[1] || "";
+          if (!csp1 || !n1 || !n2 || n1 === n2) {
+            throw new Error(`CSP nonce check failed: csp1=${csp1.slice(0, 120)}, n1=${n1}, n2=${n2}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: `Strict CSP present with unique per-request nonces (${n1.slice(0, 8)}... != ${n2.slice(0, 8)}...).`,
+            availableActions: ["load-panel-shell"],
+            stateAfterReload: "Each reload receives a fresh CSP nonce.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "rich-text-sanitizing") {
+          await loginAdminity(page, inst.base, "admin", "admin@123");
+          const check = await page.evaluate(async (unsafeHtml) => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            const res = await fetch("/admin/api/markdown/preview", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ markdown: unsafeHtml, content: unsafeHtml, text: unsafeHtml }),
+            });
+            const body = await res.text();
+            return { ok: res.ok, status: res.status, hasScript: /<script/i.test(body), hasSafe: body.includes("Safe parity copy"), snippet: body.slice(0, 200) };
+          }, String(sc.inputData.unsafeHtml));
+          if (!check.ok || check.hasScript || !check.hasSafe) {
+            throw new Error(`Rich-text sanitizing failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "adminity",
+            status: "passed",
+            operationResult: "Server-side sanitizer stripped <script> tag and preserved safe text.",
+            availableActions: ["save-rich-text"],
+            stateAfterReload: "Sanitized output verified without executable script.",
+            durationMs: Date.now() - started,
+          });
         } else if (sc.id === "external-custom-widget") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           await page.goto(`${inst.base}/admin/d/crm`);

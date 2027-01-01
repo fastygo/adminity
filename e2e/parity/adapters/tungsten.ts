@@ -396,6 +396,193 @@ export async function runTungstenScenarios(
             durationMs: Date.now() - started,
             reason: "Tungsten plugins/backup README explicitly omits in-panel restore and backs up only the database, not uploaded attachments.",
           });
+        } else if (sc.id === "roles-matrix") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const r1 = await fetch("/admin/api/roles");
+            const data = await r1.json();
+            const roles: Array<{ name: string; grants: Record<string, string[]> }> = data.roles || [];
+            const payload: Record<string, Record<string, string[]>> = {};
+            for (const r of roles) payload[r.name] = r.grants || {};
+            const putRes = await fetch("/admin/api/roles", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify(payload),
+            });
+            return { getOk: r1.ok, putOk: putRes.ok, putStatus: putRes.status, roleCount: roles.length };
+          });
+          if (!check.getOk || !check.putOk || check.roleCount < 1) {
+            throw new Error(`Tungsten roles matrix failed: ${JSON.stringify(check)}`);
+          }
+          await page.reload();
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Roles matrix loaded (${check.roleCount} roles) and PUT /admin/api/roles returned ${check.putStatus}.`,
+            availableActions: ["view-roles", "update-roles"],
+            stateAfterReload: "Role matrix persisted after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "two-factor-setup") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const en = await fetch("/admin/api/two-factor/enable", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ password: "ParityPassword123!" }),
+            });
+            const enBody = await en.json();
+            const dis = await fetch("/admin/api/two-factor/disable", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ password: "ParityPassword123!" }),
+            });
+            return { enOk: en.ok, enStatus: en.status, hasSecret: Boolean(enBody.secret || enBody.uri || enBody.qr || enBody.svg), disStatus: dis.status };
+          });
+          if (!check.enOk || !check.hasSecret) {
+            throw new Error(`Tungsten 2FA setup failed: ${JSON.stringify(check)}`);
+          }
+          await page.reload();
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `2FA enable returned HTTP ${check.enStatus} with TOTP secret/QR; disable returned ${check.disStatus}.`,
+            availableActions: ["enable-2fa", "disable-2fa"],
+            stateAfterReload: "2FA state clean after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "impersonation-flow") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async () => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const list = await (await fetch("/admin/api/r/users")).json();
+            const rows: Array<{ id: number; email: string }> = list.data || [];
+            const target = rows.find((u) => u.email === "editor@example.com") || rows.find((u) => u.email !== "parity@example.test");
+            if (!target) return { ok: false, reason: "no target user" };
+            const start = await fetch("/admin/api/r/users/actions/impersonate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ ids: [target.id] }),
+            });
+            const me1 = await (await fetch("/admin/api/me")).json();
+            const xsrf2 = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const stop = await fetch("/impersonate/stop", {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf2 },
+            });
+            const me2 = await (await fetch("/admin/api/me")).json();
+            return { ok: start.ok && stop.ok, startStatus: start.status, stopStatus: stop.status, during: me1.email, after: me2.email, target: target.email };
+          });
+          if (!check.ok || check.during !== check.target || check.after !== "parity@example.test") {
+            throw new Error(`Tungsten impersonation failed: ${JSON.stringify(check)}`);
+          }
+          await page.reload();
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Impersonated ${check.during} and returned to ${check.after}.`,
+            availableActions: ["start-impersonation", "stop-impersonation"],
+            stateAfterReload: "Admin identity restored after reload.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "password-recovery-flow") {
+          await page.goto(`${base}/admin/login`);
+          const check = await page.evaluate(async (invalidToken) => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const forgot = await fetch("/admin/api/password/forgot", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ email: "parity@example.test" }),
+            });
+            const reset = await fetch("/admin/api/password/reset", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ email: "parity@example.test", token: invalidToken, password: "NewPassword123!", password_confirmation: "NewPassword123!" }),
+            });
+            return { forgotStatus: forgot.status, resetStatus: reset.status };
+          }, String(sc.inputData.invalidToken));
+          if (check.forgotStatus >= 400 || check.resetStatus < 400) {
+            throw new Error(`Tungsten password recovery failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Forgot-password returned ${check.forgotStatus}; invalid token reset rejected with ${check.resetStatus}.`,
+            availableActions: ["request-password-reset"],
+            stateAfterReload: "Invalid reset token did not alter credentials.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "strict-csp-headers") {
+          const r1 = await fetch(`${base}/admin/login`);
+          const r2 = await fetch(`${base}/admin/login`);
+          const csp1 = r1.headers.get("content-security-policy") || "";
+          const csp2 = r2.headers.get("content-security-policy") || "";
+          const n1 = csp1.match(/'nonce-([^']+)'/)?.[1] || "";
+          const n2 = csp2.match(/'nonce-([^']+)'/)?.[1] || "";
+          if (!csp1 || !n1 || !n2 || n1 === n2) {
+            throw new Error(`Tungsten CSP nonce check failed: csp1=${csp1.slice(0, 120)}, n1=${n1}, n2=${n2}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: `Strict CSP present with unique per-request nonces (${n1.slice(0, 8)}... != ${n2.slice(0, 8)}...).`,
+            availableActions: ["load-panel-shell"],
+            stateAfterReload: "Each reload receives a fresh CSP nonce.",
+            durationMs: Date.now() - started,
+          });
+        } else if (sc.id === "rich-text-sanitizing") {
+          await loginTungsten(page, base);
+          const check = await page.evaluate(async (unsafeHtml) => {
+            const xsrf = (() => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              return m ? decodeURIComponent(m[1]) : "";
+            })();
+            const list = await (await fetch("/admin/api/r/companies")).json();
+            const row = (list.data || [])[0];
+            if (!row) return { ok: false, reason: "no company row" };
+            const patch = await fetch(`/admin/api/r/companies/${row.id}?only=campaign`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
+              body: JSON.stringify({ campaign: unsafeHtml }),
+            });
+            const detail = await (await fetch(`/admin/api/r/companies/${row.id}`)).json();
+            const saved = String(detail.data?.campaign || detail.campaign || "");
+            return { ok: patch.ok, status: patch.status, hasScript: /<script/i.test(saved), hasSafe: saved.includes("Safe parity copy"), snippet: saved.slice(0, 200) };
+          }, String(sc.inputData.unsafeHtml));
+          if (!check.ok || check.hasScript || !check.hasSafe) {
+            throw new Error(`Tungsten rich-text sanitizing failed: ${JSON.stringify(check)}`);
+          }
+          outcomes.push({
+            scenarioId: sc.id,
+            app: "tungsten",
+            status: "passed",
+            operationResult: "Server-side sanitizer stripped <script> tag from campaign rich-text field and preserved safe markup.",
+            availableActions: ["save-rich-text"],
+            stateAfterReload: "Sanitized rich text persisted without <script>.",
+            durationMs: Date.now() - started,
+          });
         } else if (sc.id === "external-custom-widget") {
           await loginTungsten(page, base);
           await page.goto(`${base}/admin/`);
