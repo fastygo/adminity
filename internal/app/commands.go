@@ -154,10 +154,12 @@ func (backup) Run(ctx context.Context, c *console.Console) error {
 		return err
 	}
 	defer rt.Close()
-	b, err := rt.Panel.CreateBackup(ctx, "scheduled")
+	backups, err := rt.Panel.CreateTenantBackups(ctx, "scheduled")
 	if err != nil {
 		return err
 	}
-	c.Successf("Wrote %s (%d bytes).", b.Name, b.Size)
+	for _, b := range backups {
+		c.Successf("Wrote %s (tenant=%s, %d bytes).", b.Name, b.TenantID, b.Size)
+	}
 	return nil
 }

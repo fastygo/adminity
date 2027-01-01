@@ -87,6 +87,12 @@ func DevMode() bool {
 // DataDir is where databases, uploads and backups live.
 func DataDir() string { return env("ADMINITY_DATA", "data") }
 
+// CoreDSN returns the core database DSN. ADMINITY_DSN overrides it;
+// otherwise SQLite uses <data>/adminity.db.
+func CoreDSN(dataDir string) string {
+	return env("ADMINITY_DSN", "sqlite://"+filepath.Join(dataDir, "adminity.db"))
+}
+
 // MetaDSN is the panel metadata DSN. ADMINITY_META_DSN overrides it. Otherwise PostgreSQL core databases
 // hold metadata in the same database (panel_ tables; legacy adminity_panel_ tables are renamed on open), and SQLite keeps <data>/panel.db.
 func MetaDSN(dataDir string) string {
@@ -211,6 +217,9 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		cfg.Tenancy = &panel.Tenancy{
 			Label:        "Workspace",
 			TenantScoped: profileTenantScoped(),
+			All: func(_ context.Context) []panel.Tenant {
+				return profileTenants()
+			},
 			Of: func(_ context.Context, _ meta.Session) []panel.Tenant {
 				return profileTenants()
 			},

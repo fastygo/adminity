@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -82,6 +83,24 @@ func PruneBackups(ctx context.Context, m *meta.Store, dataDir, tenantID string, 
 	return removed, nil
 }
 
+// PruneAllTenantBackups applies retention independently to every tenant in tenantIDs.
+// When tenantIDs is empty, retention applies to meta.DefaultTenant.
+func PruneAllTenantBackups(ctx context.Context, m *meta.Store, dataDir string, tenantIDs []string, now time.Time, retentionDays, retentionCount int) (int, error) {
+	if len(tenantIDs) == 0 {
+		tenantIDs = []string{meta.DefaultTenant}
+	}
+	total := 0
+	var errs []error
+	for _, tid := range tenantIDs {
+		n, err := PruneBackups(ctx, m, dataDir, tid, now, retentionDays, retentionCount)
+		total += n
+		if err != nil {
+			errs = append(errs, fmt.Errorf("tenant %s: %w", tid, err))
+		}
+	}
+	return total, errors.Join(errs...)
+}
+
 func backupSchedulerJob() appkit.Job {
 	return appkit.Job{
 		Name: "adminity.backup_scheduler",
@@ -111,7 +130,12 @@ func backupSchedulerJob() appkit.Job {
 					case <-ctx.Done():
 						return
 					case now := <-t.C:
-						if n, err := PruneBackups(ctx, rt.Meta, rt.DataDir, meta.DefaultTenant, now.UTC(), cfg.RetentionDays, cfg.RetentionCount); err != nil && ctx.Err() == nil {
+						tenants := rt.Panel.AllTenants(ctx)
+						ids := make([]string, 0, len(tenants))
+						for _, tn := range tenants {
+							ids = append(ids, tn.ID)
+						}
+						if n, err := PruneAllTenantBackups(ctx, rt.Meta, rt.DataDir, ids, now.UTC(), cfg.RetentionDays, cfg.RetentionCount); err != nil && ctx.Err() == nil {
 							slog.Error("backup retention prune failed", "error", err)
 						} else if n > 0 {
 							slog.Info("pruned expired backups", "count", n)

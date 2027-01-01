@@ -221,19 +221,19 @@ For production delivery, configure SMTP through 12-factor environment variables:
 
 Adminity supports both in-process scheduled tenant backups and external cron execution:
 
-- **In-process scheduler:** set `ADMINITY_BACKUP_SCHEDULE="03:00"` (daily UTC `HH:MM`).
-- **Retention pruning:** set `ADMINITY_BACKUP_RETENTION_DAYS="14"` and/or `ADMINITY_BACKUP_RETENTION_COUNT="30"` to automatically prune expired or excess tenant backups.
-- **External CLI cron:** run `./adminity adminity:backup` from systemd timers or cron.
+- **In-process scheduler:** set `ADMINITY_BACKUP_SCHEDULE="03:00"` (daily UTC `HH:MM`). When multi-tenancy is configured via `tenants.json`, the scheduler creates one isolated JSON backup **per tenant** in that tenant's context.
+- **Retention pruning:** set `ADMINITY_BACKUP_RETENTION_DAYS="14"` and/or `ADMINITY_BACKUP_RETENTION_COUNT="30"` to automatically prune expired or excess backups **independently per tenant**.
+- **External CLI cron:** run `./adminity adminity:backup` from systemd timers or cron (creates one backup per configured tenant, or `default` when tenancy is disabled).
 
 ## Installation disaster backup vs tenant export
 
-Tenant backups (`adminity:backup` and the panel Backups UI) export one tenant's datasets, metadata, and media as a portable JSON file. They do **not** include the authentication database (`auth.db`) or the application key (`.app_key`).
+Tenant backups (`adminity:backup`, the scheduler, and the panel Backups UI) export **one tenant's** datasets, panel metadata (roles, users, settings, views, notifications, activity), and uploaded media blobs as a portable JSON file. They do **not** include the authentication database (`auth.db`), installation configuration (`tenants.json`, `auth.config.json`), or the application key (`.app_key`).
 
-For full server disaster recovery on SQLite, use the dedicated installation commands:
+For full server disaster recovery on **SQLite**, use the dedicated installation commands. They derive the required databases (`core`, `meta`, `auth`) from the active configuration (`ADMINITY_DSN`, `ADMINITY_META_DSN`, `ADMINITY_AUTH_DSN`), deduplicate identical paths, include `tenants.json` and `auth.config.json` when present, record source-to-destination mappings in `manifest.json`, and fail clearly if a required database is missing or an unsupported engine (such as PostgreSQL) is configured:
 
 ```sh
 # Create a consistent online snapshot (VACUUM INTO + PRAGMA integrity_check + SHA-256 manifest)
-# of adminity.db, panel.db, and auth.db. By default .app_key is NOT embedded.
+# of all configured SQLite databases and installation config. By default .app_key is NOT embedded.
 ./adminity adminity:disaster-backup --output /backups/adminity-disaster.tar.gz
 
 # Back up .app_key (mode 0600) or APP_KEY separately in a restricted secret store.
@@ -243,4 +243,13 @@ For full server disaster recovery on SQLite, use the dedicated installation comm
   --input /backups/adminity-disaster.tar.gz \
   --target /var/lib/adminity \
   --key-file /secrets/adminity.app_key
+
+# To restore a custom external SQLite DSN layout onto a specific target path:
+./adminity adminity:disaster-restore \
+  --input /backups/adminity-disaster.tar.gz \
+  --target /var/lib/adminity/data \
+  --dsn sqlite:///var/lib/adminity/storage/crm-company.db \
+  --key-file /secrets/adminity.app_key
 ```
+
+For **PostgreSQL** disaster recovery (`pg_dump` / `pg_restore`), see [docs/disaster-recovery-postgres.md](docs/disaster-recovery-postgres.md) and [ADR-0014](docs/adr/ADR-0014-backup-and-disaster-recovery.md).

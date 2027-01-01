@@ -128,6 +128,9 @@ func (c *TenantsConfig) panelTenancy() *panel.Tenancy {
 		Label:        c.Label,
 		Column:       col,
 		TenantScoped: profileTenantScoped(),
+		All: func(_ context.Context) []panel.Tenant {
+			return append([]panel.Tenant(nil), all...)
+		},
 		Of: func(_ context.Context, s meta.Session) []panel.Tenant {
 			ids := members[strings.ToLower(strings.TrimSpace(s.Username))]
 			if len(ids) == 0 && s.Email != "" {

@@ -80,8 +80,8 @@ try {
   });
   if (arch.exitCode !== 0) throw new Error(`git archive ${prevRef} failed`);
 
-  runSync(["go", "build", "-o", prevBin, "./cmd/adminity"], prevSrc, baseEnv);
-  runSync(["go", "build", "-o", currBin, "./cmd/adminity"], root, baseEnv);
+  runSync(["go", "build", "-buildvcs=false", "-o", prevBin, "./cmd/adminity"], prevSrc, baseEnv);
+  runSync(["go", "build", "-buildvcs=false", "-o", currBin, "./cmd/adminity"], root, baseEnv);
 
   // 2. Install & seed data using the PREVIOUS binary.
   const port1 = await freePort();

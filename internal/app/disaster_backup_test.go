@@ -255,3 +255,234 @@ func TestDisasterBackupAcceptanceAndAtomicRestore(t *testing.T) {
 		t.Fatalf("restored roles check failed: status=%d body=%s", rolesRec.Code, rolesRec.Body.String())
 	}
 }
+
+func TestDisasterBackupCustomDSNAndTenantsConfig(t *testing.T) {
+	srcRoot := t.TempDir()
+	srcData := filepath.Join(srcRoot, "data")
+	srcCoreDB := filepath.Join(srcRoot, "crm-company.db")
+	if err := os.MkdirAll(srcData, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	tenantsJSON := []byte(`{"label":"Organization","tenants":[{"id":"org-a","name":"Org A","datasets":["sales_org_a"]}],"memberships":{"ops":["org-a"]}}`)
+	if err := os.WriteFile(filepath.Join(srcData, "tenants.json"), tenantsJSON, 0o640); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Setenv("ADMINITY_DATA", srcData)
+	t.Setenv("ADMINITY_DSN", "sqlite://"+srcCoreDB)
+	t.Setenv("ADMINITY_ENV", "production")
+	t.Setenv("ADMINITY_DEMO", "0")
+
+	ctx := context.Background()
+	cfg := AppConfig(nil)
+	if err := appkit.Install(ctx, cfg, false); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	rt1, err := appkit.Open(ctx, cfg)
+	if err != nil {
+		t.Fatalf("open source: %v", err)
+	}
+	const (
+		userEmail = "ops@custom.test"
+		userName  = "ops"
+		userPass  = "CustomPass#2027"
+	)
+	if _, err := rt1.Users.UpsertUser(ctx, userEmail, userName, "admin", userPass); err != nil {
+		t.Fatalf("upsert user: %v", err)
+	}
+	if err := rt1.Meta.PutUser(ctx, userName, "Ops Admin", "admin"); err != nil {
+		t.Fatalf("put meta user: %v", err)
+	}
+
+	h1, err := rt1.Handler()
+	if err != nil {
+		t.Fatalf("handler1: %v", err)
+	}
+	cookies1, csrf1 := httpLogin(t, h1, userName, userPass)
+
+	cRec := httpJSON(t, h1, http.MethodPost, "/admin/api/resources/sales_org_a/contacts/records", cookies1, csrf1, map[string]any{
+		"data": map[string]any{"name": "Custom Contact", "email": "c@custom.test"},
+	})
+	if cRec.Code != http.StatusCreated && cRec.Code != http.StatusOK {
+		t.Fatalf("create contact: status=%d body=%s", cRec.Code, cRec.Body.String())
+	}
+	var contact struct{ ID string }
+	_ = json.Unmarshal(cRec.Body.Bytes(), &contact)
+
+	dRec := httpJSON(t, h1, http.MethodPost, "/admin/api/resources/sales_org_a/deals/records", cookies1, csrf1, map[string]any{
+		"data": map[string]any{"title": "Custom DSN Deal", "contactId": contact.ID, "amount": 72000, "currency": "USD", "lastActivityAt": "2027-01-01T12:00:00Z"},
+	})
+	if dRec.Code != http.StatusCreated && dRec.Code != http.StatusOK {
+		t.Fatalf("create deal: status=%d body=%s", dRec.Code, dRec.Body.String())
+	}
+	var deal struct{ ID string }
+	_ = json.Unmarshal(dRec.Body.Bytes(), &deal)
+
+	attachmentBytes := []byte("Custom DSN attachment payload :: verified")
+	var mp bytes.Buffer
+	mw := multipart.NewWriter(&mp)
+	fw, _ := mw.CreateFormFile("file", "custom-doc.txt")
+	_, _ = fw.Write(attachmentBytes)
+	_ = mw.Close()
+	upReq := httptest.NewRequest(http.MethodPost, "/admin/api/uploads", &mp)
+	for _, c := range cookies1 {
+		upReq.AddCookie(c)
+	}
+	upReq.Header.Set("X-CSRF-Token", csrf1)
+	upReq.Header.Set("Content-Type", mw.FormDataContentType())
+	upRec := httptest.NewRecorder()
+	h1.ServeHTTP(upRec, upReq)
+	if upRec.Code != http.StatusOK && upRec.Code != http.StatusCreated {
+		t.Fatalf("upload failed: status=%d body=%s", upRec.Code, upRec.Body.String())
+	}
+	var upResp struct{ URL string }
+	_ = json.Unmarshal(upRec.Body.Bytes(), &upResp)
+
+	archivePath := filepath.Join(t.TempDir(), "custom-disaster.tar.gz")
+	manifest, err := CreateDisasterBackup(ctx, DisasterBackupOptions{
+		DataDir:       srcData,
+		OutputPath:    archivePath,
+		IncludeAppKey: false,
+	})
+	if err != nil {
+		t.Fatalf("CreateDisasterBackup custom: %v", err)
+	}
+	if len(manifest.Files) != 4 {
+		t.Fatalf("expected 4 files (3 DBs + tenants.json), got %d: %+v", len(manifest.Files), manifest.Files)
+	}
+	var sawCoreOutside, sawTenants bool
+	for _, f := range manifest.Files {
+		for _, r := range f.Roles {
+			if r == "core" && f.OutsideDataDir && f.Name == "crm-company.db" {
+				sawCoreOutside = true
+			}
+			if r == "tenants" && f.Name == "tenants.json" {
+				sawTenants = true
+			}
+		}
+	}
+	if !sawCoreOutside || !sawTenants {
+		t.Fatalf("manifest missing expected custom core or tenants.json entries: %+v", manifest.Files)
+	}
+
+	separateKey := filepath.Join(t.TempDir(), "custom.app_key")
+	keyBytes, err := os.ReadFile(filepath.Join(srcData, ".app_key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(separateKey, keyBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_ = rt1.Close()
+
+	// Restore onto a brand-new "machine" layout with a different external core DB path.
+	dstRoot := t.TempDir()
+	dstData := filepath.Join(dstRoot, "restored-data")
+	dstCoreDB := filepath.Join(dstRoot, "storage", "crm-restored.db")
+	if err := RestoreDisasterBackup(ctx, DisasterRestoreOptions{
+		InputPath: archivePath,
+		TargetDir: dstData,
+		CoreDSN:   "sqlite://" + dstCoreDB,
+		KeyFile:   separateKey,
+	}); err != nil {
+		t.Fatalf("RestoreDisasterBackup custom: %v", err)
+	}
+	if _, err := os.Stat(dstCoreDB); err != nil {
+		t.Fatalf("expected restored core DB at %s: %v", dstCoreDB, err)
+	}
+	restoredTenants, err := os.ReadFile(filepath.Join(dstData, "tenants.json"))
+	if err != nil || !bytes.Equal(restoredTenants, tenantsJSON) {
+		t.Fatalf("restored tenants.json mismatch: err=%v got=%q", err, string(restoredTenants))
+	}
+
+	// Start app against restored custom-DSN layout and read deal + attachment bytes.
+	t.Setenv("ADMINITY_DATA", dstData)
+	t.Setenv("ADMINITY_DSN", "sqlite://"+dstCoreDB)
+	rt2, err := appkit.Open(ctx, AppConfig(nil))
+	if err != nil {
+		t.Fatalf("open restored custom: %v", err)
+	}
+	defer rt2.Close()
+	h2, err := rt2.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cookies2, _ := httpLogin(t, h2, userName, userPass)
+
+	getDeal := httpJSON(t, h2, http.MethodGet, "/admin/api/resources/sales_org_a/deals/records/"+deal.ID, cookies2, "", nil)
+	if getDeal.Code != http.StatusOK || !strings.Contains(getDeal.Body.String(), "Custom DSN Deal") {
+		t.Fatalf("restored custom deal check failed: status=%d body=%s", getDeal.Code, getDeal.Body.String())
+	}
+
+	dlReq := httptest.NewRequest(http.MethodGet, upResp.URL, nil)
+	for _, c := range cookies2 {
+		dlReq.AddCookie(c)
+	}
+	dlRec := httptest.NewRecorder()
+	h2.ServeHTTP(dlRec, dlReq)
+	if dlRec.Code != http.StatusOK || !bytes.Equal(dlRec.Body.Bytes(), attachmentBytes) {
+		t.Fatalf("restored custom attachment mismatch: status=%d body=%q", dlRec.Code, dlRec.Body.String())
+	}
+}
+
+func TestDisasterBackupIdenticalPathsAndUnsupportedConfigs(t *testing.T) {
+	ctx := context.Background()
+
+	// 1. PostgreSQL DSN must fail clearly.
+	pgDir := t.TempDir()
+	_, err := CreateDisasterBackup(ctx, DisasterBackupOptions{
+		DataDir:    pgDir,
+		OutputPath: filepath.Join(t.TempDir(), "pg.tar.gz"),
+		CoreDSN:    "postgres://postgres:postgres@127.0.0.1:5432/adminity?sslmode=disable",
+	})
+	if err == nil || !strings.Contains(err.Error(), "PostgreSQL") {
+		t.Fatalf("expected clear PostgreSQL error, got: %v", err)
+	}
+
+	// 2. Missing required DB must fail (never silently skip).
+	missingDir := t.TempDir()
+	_, err = CreateDisasterBackup(ctx, DisasterBackupOptions{
+		DataDir:    missingDir,
+		OutputPath: filepath.Join(t.TempDir(), "missing.tar.gz"),
+		CoreDSN:    "sqlite://" + filepath.Join(missingDir, "does-not-exist.db"),
+	})
+	if err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("expected missing required DB error, got: %v", err)
+	}
+
+	// 3. Identical paths across core, meta, and auth deduplicate cleanly into one snapshot with all 3 roles.
+	sharedDir := t.TempDir()
+	sharedDB := filepath.Join(sharedDir, "unified.db")
+	t.Setenv("ADMINITY_DATA", sharedDir)
+	t.Setenv("ADMINITY_DSN", "sqlite://"+sharedDB)
+	t.Setenv("ADMINITY_META_DSN", "sqlite://"+sharedDB)
+	t.Setenv("ADMINITY_AUTH_DSN", "sqlite://"+sharedDB)
+	t.Setenv("ADMINITY_ENV", "production")
+	t.Setenv("ADMINITY_DEMO", "0")
+
+	if err := appkit.Install(ctx, AppConfig(nil), false); err != nil {
+		t.Fatalf("install shared DB: %v", err)
+	}
+	archivePath := filepath.Join(t.TempDir(), "shared.tar.gz")
+	m, err := CreateDisasterBackup(ctx, DisasterBackupOptions{
+		DataDir:    sharedDir,
+		OutputPath: archivePath,
+	})
+	if err != nil {
+		t.Fatalf("CreateDisasterBackup shared: %v", err)
+	}
+	if len(m.Files) != 1 || len(m.Files[0].Roles) != 3 {
+		t.Fatalf("expected 1 deduplicated DB entry with 3 roles, got: %+v", m.Files)
+	}
+	dstDir := t.TempDir()
+	if err := RestoreDisasterBackup(ctx, DisasterRestoreOptions{
+		InputPath:   archivePath,
+		TargetDir:   dstDir,
+		AllowNewKey: true,
+	}); err != nil {
+		t.Fatalf("RestoreDisasterBackup shared: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dstDir, "unified.db")); err != nil {
+		t.Fatalf("expected unified.db restored: %v", err)
+	}
+}

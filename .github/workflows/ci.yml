@@ -122,6 +122,48 @@ jobs:
           if [ "${{ matrix.database }}" = "postgres" ]; then
             test ! -e "$ADMINITY_DATA/panel.db"
           fi
+      - name: PostgreSQL disaster backup and restore (pg_dump / pg_restore)
+        if: matrix.database == 'postgres'
+        env:
+          ADMINITY_DATA: ${{ runner.temp }}/adminity-data
+          ADMINITY_ENV: production
+          ADMINITY_DSN: postgres://postgres:postgres@127.0.0.1:5432/adminity?sslmode=disable
+          RESTORE_DSN: postgres://postgres:postgres@127.0.0.1:5432/adminity_restored?sslmode=disable
+          RESTORE_DATA: ${{ runner.temp }}/adminity-pg-restored
+          SERVER_PORT: "18081"
+        run: |
+          # Verify SQLite disaster-backup rejects PostgreSQL DSNs clearly.
+          if ./adminity adminity:disaster-backup --output "${{ runner.temp }}/should-fail.tar.gz" 2>pg-err.log; then
+            echo "Expected disaster-backup to fail on PostgreSQL DSN" >&2
+            exit 1
+          fi
+          grep -qi "PostgreSQL" pg-err.log
+
+          # Run pg_dump / pg_restore using the same postgres:17 image as the service container.
+          mkdir -p "${{ runner.temp }}/pg-backup" "$RESTORE_DATA"
+          docker run --rm --network host -v "${{ runner.temp }}/pg-backup:/backup" postgres:17 \
+            pg_dump --format=custom --no-owner --no-privileges --file=/backup/adminity.dump "$ADMINITY_DSN"
+          docker run --rm --network host postgres:17 \
+            psql "$ADMINITY_DSN" -c "DROP DATABASE IF EXISTS adminity_restored;"
+          docker run --rm --network host postgres:17 \
+            psql "$ADMINITY_DSN" -c "CREATE DATABASE adminity_restored;"
+          docker run --rm --network host -v "${{ runner.temp }}/pg-backup:/backup" postgres:17 \
+            pg_restore --clean --if-exists --no-owner --no-privileges --exit-on-error \
+            --dbname="$RESTORE_DSN" /backup/adminity.dump
+          if [ -f "$ADMINITY_DATA/.app_key" ]; then
+            install -m 0600 "$ADMINITY_DATA/.app_key" "$RESTORE_DATA/.app_key"
+          fi
+
+          ADMINITY_DATA="$RESTORE_DATA" ADMINITY_DSN="$RESTORE_DSN" ./adminity serve > pg-restore-server.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:18081/admin/; then break; fi
+            sleep 1
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:18081/admin/)
+          kill $pid
+          cat pg-restore-server.log
+          test "$code" = "200"
 
   browser:
     name: browser smoke
@@ -144,6 +186,17 @@ jobs:
       - run: bun run test:browser:cabinet
       - run: bun run test:browser:tasks
       - run: bun run test:browser:auth-embed
+
+  backups:
+    name: backup and restore checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+      - name: Run backup and scheduler checks
+        run: bash scripts/check-backups.sh
 
   audit-probe:
     name: audit probe (production)
