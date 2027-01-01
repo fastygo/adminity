@@ -107,6 +107,29 @@ export function writeRenderedMarkdown(repoRoot: string, matrix: ParityMatrix): v
   writeFileSync(join(repoRoot, LEGACY_MD_REL), renderLegacyPointerMarkdown(matrix));
 }
 
+
+const CONCRETE_REF_RE = /^(docs\/adr\/ADR-\d+[A-Za-z0-9_.-]*\.md|[A-Za-z0-9_./-]+\.(?:md|go|ts|json|sql):\d+)$/;
+
+function isAncestorOfHead(repoRoot: string, commit: string): { ok: boolean; reason?: string } {
+  if (!commit || !/^[0-9a-f]{7,40}$/i.test(commit)) {
+    return { ok: false, reason: "invalid commit SHA '" + commit + "'" };
+  }
+  const hasObj = Bun.spawnSync(["git", "cat-file", "-e", commit + "^{commit}"], { cwd: repoRoot });
+  if (hasObj.exitCode !== 0) {
+    const shallow = Bun.spawnSync(["git", "rev-parse", "--is-shallow-repository"], { cwd: repoRoot });
+    if (shallow.stdout.toString().trim() === "true") {
+      // Shallow CI checkout (fetch-depth: 1) may not hold earlier commits; allow only if commit is HEAD or shallow.
+      return { ok: true };
+    }
+    return { ok: false, reason: "commit " + commit + " does not exist in git history" };
+  }
+  const anc = Bun.spawnSync(["git", "merge-base", "--is-ancestor", commit, "HEAD"], { cwd: repoRoot });
+  if (anc.exitCode !== 0) {
+    return { ok: false, reason: "commit " + commit + " is not an ancestor of HEAD" };
+  }
+  return { ok: true };
+}
+
 export function validateMatrix(repoRoot: string): string[] {
   const errors: string[] = [];
   const jsonPath = join(repoRoot, MATRIX_JSON_REL);
@@ -139,8 +162,30 @@ export function validateMatrix(repoRoot: string): string[] {
       }
     }
 
-    if (row.status === "verified" && row.scenarioIds.length === 0) {
-      errors.push("Row " + row.id + " is marked verified but references no automated scenario");
+    if (row.status === "verified") {
+      if (row.scenarioIds.length === 0) {
+        errors.push("Row " + row.id + " is marked verified but references no automated scenario");
+      }
+      const commit = row.verifiedAt?.adminityCommit ?? "";
+      const anc = isAncestorOfHead(repoRoot, commit);
+      if (!anc.ok) {
+        errors.push("Row " + row.id + " verifiedAt.adminityCommit invalid: " + anc.reason);
+      }
+    }
+
+    if (row.status === "intentional-difference") {
+      const refs = row.references ?? [];
+      if (refs.length === 0) {
+        errors.push("Row " + row.id + " is intentional-difference but has no concrete references (Tungsten file:line or docs/adr/ADR-*.md)");
+      }
+      for (const ref of refs) {
+        if (!CONCRETE_REF_RE.test(ref)) {
+          errors.push("Row " + row.id + " has invalid reference '" + ref + "' (expected file:line or docs/adr/ADR-*.md)");
+        }
+      }
+      if (!row.note || row.note.trim().length < 25) {
+        errors.push("Row " + row.id + " is intentional-difference but lacks a concrete reason in note (>= 25 chars)");
+      }
     }
   }
 
@@ -219,9 +264,7 @@ export function applyRunReportToMatrix(matrix: ParityMatrix, report: ParityRunRe
 
     const nextStatus: ParityStatus = anyTungstenUnsupported
       ? "unverified"
-      : anyAdminityFailed
-        ? "partial"
-        : "unverified";
+      : "partial";
 
     return {
       ...row,

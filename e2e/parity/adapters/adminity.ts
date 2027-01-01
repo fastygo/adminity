@@ -1,4 +1,5 @@
-import { mkdtempSync, mkdirSync, copyFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { totpCode } from "../totp.ts";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -540,10 +541,11 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "two-factor-setup") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
+          const setup = await page.evaluate(async () => {
             const me = await (await fetch("/admin/api/auth/me")).json();
-            await fetch("/admin/api/auth/confirm", {
+            const conf = await fetch("/admin/api/auth/confirm", {
               method: "POST",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
               body: JSON.stringify({ password: "admin@123" }),
@@ -554,25 +556,112 @@ export async function runAdminityScenarios(
               body: "{}",
             });
             const enBody = await en.json();
+            const initialCodes: string[] = enBody.recoveryCodes || enBody.recovery_codes || enBody.codes || [];
+            return { confOk: conf.ok, enOk: en.ok, secret: String(enBody.secret || ""), initialCode: initialCodes[0] || "", csrf: String(me.csrf || "") };
+          });
+          if (!setup.confOk || !setup.enOk || !setup.secret) {
+            throw new Error(`AdminitY 2FA enable failed: ${JSON.stringify(setup)}`);
+          }
+          const code1 = totpCode(setup.secret, -30);
+          const confirmed = await page.evaluate(async ({ csrf, code, initialCode }) => {
+            const c = await fetch("/admin/api/profile/two-factor/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+              body: JSON.stringify({ code }),
+            });
+            const me2 = await (await fetch("/admin/api/auth/me")).json();
+            const csrf2 = me2.csrf || csrf;
+            await fetch("/admin/api/auth/confirm", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf2 }, body: JSON.stringify({ password: "admin@123" }) });
+            const rc = await fetch("/admin/api/profile/two-factor/recovery-codes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf2 },
+              body: "{}",
+            });
+            const rcBody = await rc.json().catch(() => ({}));
+            const codes: string[] = rcBody.codes || rcBody.recoveryCodes || rcBody.recovery_codes || [];
+            await fetch("/admin/api/auth/logout", { method: "POST", headers: { "X-CSRF-Token": csrf2 } });
+            return { confirmStatus: c.status, rcStatus: rc.status, recoveryCode: codes[0] || initialCode || "" };
+          }, { csrf: setup.csrf, code: code1, initialCode: setup.initialCode });
+          if (confirmed.confirmStatus !== 200 || !confirmed.recoveryCode) {
+            throw new Error(`AdminitY 2FA confirm/recovery codes failed: ${JSON.stringify(confirmed)}`);
+          }
+          // Login with password -> must require 2FA challenge (me=401), reject 000000, accept real TOTP
+          const code2 = totpCode(setup.secret, 0);
+          const totpLogin = await page.evaluate(async ({ validCode }) => {
+            const loginRes = await fetch("/admin/api/auth/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username: "admin", password: "admin@123" }),
+            });
+            const meBefore = await fetch("/admin/api/auth/me");
+            const bad = await fetch("/admin/api/auth/two-factor-challenge", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code: "000000" }),
+            });
+            const good = await fetch("/admin/api/auth/two-factor-challenge", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code: validCode }),
+            });
+            const meAfter = await fetch("/admin/api/auth/me");
+            const meJson = meAfter.ok ? await meAfter.json() : {};
+            if (meJson.csrf) {
+              await fetch("/admin/api/auth/logout", { method: "POST", headers: { "X-CSRF-Token": meJson.csrf } });
+            }
+            return { loginStatus: loginRes.status, meBefore: meBefore.status, badStatus: bad.status, goodStatus: good.status, meAfter: meAfter.status };
+          }, { validCode: code2 });
+          if (totpLogin.meBefore !== 401 || totpLogin.badStatus < 400 || totpLogin.goodStatus !== 200 || totpLogin.meAfter !== 200) {
+            throw new Error(`AdminitY 2FA TOTP login failed: ${JSON.stringify(totpLogin)}`);
+          }
+          // Login again with recovery code, then disable 2FA and verify after reload
+          const recLogin = await page.evaluate(async ({ recoveryCode }) => {
+            await fetch("/admin/api/auth/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username: "admin", password: "admin@123" }),
+            });
+            let recRes = await fetch("/admin/api/auth/two-factor-challenge", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ recoveryCode }),
+            });
+            if (!recRes.ok) {
+              recRes = await fetch("/admin/api/auth/two-factor-challenge", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: recoveryCode }),
+              });
+            }
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            await fetch("/admin/api/auth/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ password: "admin@123" }),
+            });
             const dis = await fetch("/admin/api/profile/two-factor/disable", {
               method: "POST",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
               body: "{}",
             });
-            return { enOk: en.ok, enStatus: en.status, hasSecret: Boolean(enBody.secret || enBody.otpauth || enBody.qr || enBody.svg), disStatus: dis.status };
-          });
-          if (!check.enOk || !check.hasSecret) {
-            throw new Error(`2FA setup failed: ${JSON.stringify(check)}`);
+            return { recStatus: recRes.status, disStatus: dis.status };
+          }, { recoveryCode: confirmed.recoveryCode });
+          if (recLogin.recStatus !== 200 || recLogin.disStatus !== 200) {
+            throw new Error(`AdminitY 2FA recovery/disable failed: ${JSON.stringify(recLogin)}`);
           }
           await page.reload();
-          await page.waitForSelector(".content");
+          await page.waitForSelector(".content", { timeout: 15000 });
+          const meFinal = await page.evaluate(async () => await (await fetch("/admin/api/auth/me")).json());
+          if (meFinal.twoFactorEnabled) {
+            throw new Error(`AdminitY 2FA still enabled after disable + reload: ${JSON.stringify(meFinal)}`);
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `2FA enable returned HTTP ${check.enStatus} with TOTP secret/QR; disable returned ${check.disStatus}.`,
-            availableActions: ["enable-2fa", "disable-2fa"],
-            stateAfterReload: "Session and 2FA state clean after reload.",
+            operationResult: "Enabled 2FA, confirmed TOTP, rejected bad code, signed in with TOTP, signed in with recovery code, and disabled 2FA.",
+            availableActions: ["enable-2fa", "totp-login", "recovery-code-login", "disable-2fa"],
+            stateAfterReload: "twoFactorEnabled=false verified after reload.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "impersonation-flow") {
@@ -625,30 +714,64 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "password-recovery-flow") {
+
+          const resetUser = "resetparity";
+          const resetEmail = "resetparity@example.test";
+          const newPass = "ResetParity!987";
+          const mk = Bun.spawnSync(
+            [inst.bin, "adminity:make-user", "--username", resetUser, "--email", resetEmail, "--password", "OldPass!123", "--role", "admin"],
+            { cwd: repoRoot, env: inst.env, stdout: "pipe", stderr: "pipe" },
+          );
+          if (mk.exitCode !== 0) {
+            throw new Error(`make-user failed: ${mk.stderr.toString()}`);
+          }
           await page.goto(`${inst.base}/admin/`);
-          const check = await page.evaluate(async (invalidToken) => {
+          const step1 = await page.evaluate(async ({ email, invalidToken }) => {
             const forgot = await fetch("/admin/api/auth/forgot-password", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: "admin@example.com" }),
+              body: JSON.stringify({ email }),
             });
-            const reset = await fetch("/admin/api/auth/reset-password", {
+            const badReset = await fetch("/admin/api/auth/reset-password", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: "admin@example.com", token: invalidToken, password: "NewPassword123!" }),
+              body: JSON.stringify({ email, token: invalidToken, password: "BadReset!123", passwordConfirmation: "BadReset!123" }),
             });
-            return { forgotStatus: forgot.status, resetStatus: reset.status };
-          }, String(sc.inputData.invalidToken));
-          if (check.forgotStatus >= 400 || check.resetStatus < 400) {
-            throw new Error(`Password recovery check failed: ${JSON.stringify(check)}`);
+            return { forgotStatus: forgot.status, badStatus: badReset.status };
+          }, { email: resetEmail, invalidToken: String(sc.inputData.invalidToken) });
+          if (step1.forgotStatus !== 200 || (step1.badStatus !== 400 && step1.badStatus !== 422)) {
+            throw new Error(`AdminitY forgot/bad-reset unexpected statuses: ${JSON.stringify(step1)}`);
+          }
+          const mailLogPath = join(inst.dataDir, "mail.log");
+          const mailLog = existsSync(mailLogPath) ? readFileSync(mailLogPath, "utf8") : "";
+          const tokenMatch = mailLog.match(/reset-password\/([A-Za-z0-9._-]+)/) || mailLog.match(/token=([A-Za-z0-9._-]+)/);
+          if (!tokenMatch?.[1]) {
+            throw new Error(`No reset token found in ${mailLogPath} (len=${mailLog.length})`);
+          }
+          const realToken = tokenMatch[1];
+          const resetRes = await fetch(`${inst.base}/admin/api/auth/reset-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: resetEmail, token: realToken, password: newPass, passwordConfirmation: newPass }),
+          });
+          if (resetRes.status !== 200) {
+            throw new Error(`AdminitY reset-password failed with HTTP ${resetRes.status}`);
+          }
+          const loginRes = await fetch(`${inst.base}/admin/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: resetUser, password: newPass }),
+          });
+          if (loginRes.status !== 200) {
+            throw new Error(`AdminitY login with new password failed: HTTP ${loginRes.status}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Forgot-password returned ${check.forgotStatus}; invalid token reset rejected with ${check.resetStatus}.`,
-            availableActions: ["request-password-reset"],
-            stateAfterReload: "Invalid reset token did not alter credentials.",
+            operationResult: `Rejected invalid token (${step1.badStatus}), completed reset from mail.log token, and signed in with new password.`,
+            availableActions: ["request-password-reset", "complete-password-reset", "login-with-new-password"],
+            stateAfterReload: "New password authenticated cleanly.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "strict-csp-headers") {
@@ -695,42 +818,71 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "resource-list-schema-crud") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
+          const recordName = String(sc.inputData.recordName);
           const check = await page.evaluate(async (name) => {
             const me = await (await fetch("/admin/api/auth/me")).json();
-            const c = await (await fetch("/admin/api/contract")).json();
+            const listInit = await (await fetch("/admin/api/resources/sales/contacts/records?limit=1")).json();
+            const fieldNames: string[] = (listInit.resource?.fields || []).map((f: { name: string }) => f.name);
             const cr = await fetch("/admin/api/resources/sales/contacts/records", {
               method: "POST",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-              body: JSON.stringify({ data: { name, email: "schema-crud@example.test" } }),
+              body: JSON.stringify({ data: { name, email: "schema-crud@example.test", company: "ParityCorp" } }),
             });
             const created = await cr.json();
             const id = created.id || created.record?.id;
-            const got = await (await fetch(`/admin/api/resources/sales/contacts/records/${id}`)).json();
-            const version = got.version ?? created.version ?? 1;
+            const got1 = await (await fetch(`/admin/api/resources/sales/contacts/records/${id}`)).json();
+            const rec1 = got1.record || got1;
             const up = await fetch(`/admin/api/resources/sales/contacts/records/${id}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-              body: JSON.stringify({ version, data: { name: name + " Updated" } }),
+              body: JSON.stringify({ version: rec1.version ?? 1, data: { name: name + " Updated", company: "ParityCorp2" } }),
             });
+            const got2 = await (await fetch(`/admin/api/resources/sales/contacts/records/${id}`)).json();
+            const rec2 = got2.record || got2;
             const del = await fetch(`/admin/api/resources/sales/contacts/records/${id}`, {
               method: "DELETE",
               headers: { "X-CSRF-Token": me.csrf },
             });
-            return { resources: (c.resources || []).length, crOk: cr.ok, id, upOk: up.ok, delOk: del.ok };
-          }, String(sc.inputData.recordName));
-          if (check.resources < 1 || !check.crOk || !check.upOk || !check.delOk) {
-            throw new Error(`CRUD check failed: ${JSON.stringify(check)}`);
+            const afterDel = await fetch(`/admin/api/resources/sales/contacts/records/${id}`);
+            return {
+              fieldNames,
+              crStatus: cr.status,
+              stored1: rec1.data,
+              upStatus: up.status,
+              stored2: rec2.data,
+              delStatus: del.status,
+              afterDelStatus: afterDel.status,
+            };
+          }, recordName);
+          const hasCols = ["name", "email", "company"].every((c) => check.fieldNames.includes(c));
+          if (
+            !hasCols ||
+            check.crStatus >= 300 ||
+            check.stored1?.name !== recordName ||
+            check.stored1?.company !== "ParityCorp" ||
+            check.upStatus >= 300 ||
+            check.stored2?.name !== recordName + " Updated" ||
+            check.stored2?.company !== "ParityCorp2" ||
+            check.delStatus >= 300 ||
+            check.afterDelStatus !== 404
+          ) {
+            throw new Error(`AdminitY CRUD assertions failed: ${JSON.stringify(check)}`);
           }
           await page.goto(`${inst.base}/admin/r/sales/contacts`);
-          await page.waitForSelector(".content");
+          await page.waitForSelector("table.data tbody tr", { timeout: 15000 });
+          const tableText = await page.locator("table.data tbody").innerText();
+          if (tableText.includes(recordName)) {
+            throw new Error(`Deleted contact '${recordName}' still visible in table after reload`);
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Contract declared ${check.resources} resources; CRUD create/read/update/delete succeeded.`,
+            operationResult: "Verified schema columns (name, email, company), stored create/update values, and 404 after delete.",
             availableActions: ["create-record", "update-record", "delete-record"],
-            stateAfterReload: "Resource list rendered cleanly after CRUD cycle.",
+            stateAfterReload: "Deleted record absent from /admin/r/sales/contacts table.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "list-search") {
@@ -810,47 +962,78 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "list-tabs") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/resources/sales/deals/records");
-            const data = await res.json();
-            const tabs = data.tabs || [];
-            const tabKey = tabs[0]?.key || tabs[0]?.id || "";
-            const tRes = tabKey ? await fetch(`/admin/api/resources/sales/deals/records?tab=${encodeURIComponent(tabKey)}`) : res;
-            return { ok: res.ok && tRes.ok, tabCount: tabs.length, tabKey };
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            const allRes = await fetch("/admin/api/resources/sales/deals/records?limit=100");
+            const allData = await allRes.json();
+            const allRows: Array<{ id?: string; data?: Record<string, unknown> }> = allData.records || [];
+            const firstId = allRows[0]?.id;
+            if (firstId) {
+              await fetch("/admin/api/modules/crm/sales/stage-transition", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+                body: JSON.stringify({ recordId: firstId, toStage: "lost" }),
+              });
+            }
+            const tabs: Array<{ value?: string; key?: string; count?: number }> = allData.tabs || [];
+            const nonEmptyTab = tabs.find((t) => Boolean(t.value || t.key));
+            const tabVal = String(nonEmptyTab?.value || nonEmptyTab?.key || "");
+            if (!tabVal) return { ok: false, reason: "no non-empty tab found", tabs };
+            const tabRes = await fetch(`/admin/api/resources/sales/deals/records?limit=100&tab=${encodeURIComponent(tabVal)}`);
+            const tabData = await tabRes.json();
+            const tabRows: Array<{ data?: Record<string, unknown> }> = tabData.records || [];
+            const allMatch = tabRows.every((r) => r.data?.stage === tabVal || r.data?.status === tabVal);
+            return {
+              ok: allRes.ok && tabRes.ok && allMatch && tabRows.length <= allRows.length && tabRows.length < allRows.length,
+              tabVal,
+              allCount: allRows.length,
+              tabCount: tabRows.length,
+              allMatch,
+            };
           });
-          if (!check.ok || check.tabCount < 1) {
-            throw new Error(`List tabs failed: ${JSON.stringify(check)}`);
+          if (!check.ok) {
+            throw new Error(`AdminitY list tabs filter verification failed: ${JSON.stringify(check)}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Deals list exposed ${check.tabCount} tabs; tab '${check.tabKey}' returned HTTP 200.`,
+            operationResult: `Tab '${check.tabVal}' filtered deals from ${check.allCount} to ${check.tabCount} matching records.`,
             availableActions: ["switch-tab"],
-            stateAfterReload: "Tabs verified.",
+            stateAfterReload: "Tab filter predicate verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "column-visibility") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
           await page.goto(`${inst.base}/admin/r/sales/contacts`);
-          await page.waitForSelector(".content");
+          await page.waitForSelector("table.data thead th", { timeout: 15000 });
           const check = await page.evaluate(async () => {
-            const exp = await fetch("/admin/api/resources/sales/contacts/export.csv?columns=name");
-            const csv = await exp.text();
-            const header = (csv.split("\n")[0] || "").trim();
-            return { ok: exp.ok, header, hasColsBtn: document.body.innerText.includes("Columns") || document.querySelectorAll("th").length > 0 };
+            const exp1 = await fetch("/admin/api/resources/sales/contacts/export.csv?columns=name");
+            const csv1 = await exp1.text();
+            const cols1 = (csv1.split("\n")[0] || "").split(",").map((c) => c.trim().replace(/^"|"$/g, "").toLowerCase());
+            const exp2 = await fetch("/admin/api/resources/sales/contacts/export.csv?columns=name,company");
+            const csv2 = await exp2.text();
+            const cols2 = (csv2.split("\n")[0] || "").split(",").map((c) => c.trim().replace(/^"|"$/g, "").toLowerCase());
+            return {
+              ok: exp1.ok && exp2.ok,
+              cols1,
+              cols2,
+              omitsHidden: cols1.includes("name") && !cols1.includes("email") && !cols1.includes("company") && cols2.includes("company") && !cols2.includes("email"),
+            };
           });
-          if (!check.ok || !check.hasColsBtn) {
-            throw new Error(`Column visibility failed: ${JSON.stringify(check)}`);
+          if (!check.ok || !check.omitsHidden) {
+            throw new Error(`AdminitY column visibility export check failed: ${JSON.stringify(check)}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Table rendered schema columns and ?columns=name selected '${check.header}'.`,
-            availableActions: ["toggle-columns"],
-            stateAfterReload: "Column visibility verified.",
+            operationResult: `Export with ?columns=name emitted [${check.cols1.join(", ")}] (omitted hidden email/company); ?columns=name,company emitted [${check.cols2.join(", ")}].`,
+            availableActions: ["toggle-columns", "export-visible-columns"],
+            stateAfterReload: "Hidden columns omitted from CSV export.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "trash-soft-delete-restore") {
@@ -1123,31 +1306,72 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "rich-field-types") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
             const me = await (await fetch("/admin/api/auth/me")).json();
             const existing = await (await fetch("/admin/api/resources/sales/deals/records")).json();
             const first = (existing.records || existing.items || [])[0];
             if (!first) return { ok: false, reason: "no deals" };
+            const targetDate = "2027-01-15T10:30:00Z";
             const up = await fetch(`/admin/api/resources/sales/deals/records/${first.id}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-              body: JSON.stringify({ version: first.version, data: { amount: 12500, currency: "USD" } }),
+              body: JSON.stringify({ version: first.version, data: { amount: 12500, currency: "USD", lastActivityAt: targetDate } }),
             });
             const got = await (await fetch(`/admin/api/resources/sales/deals/records/${first.id}`)).json();
-            const amount = got?.data?.amount ?? got?.record?.data?.amount;
-            return { ok: up.ok, amount, currency: got?.data?.currency ?? got?.record?.data?.currency };
+            const rec = got?.record || got;
+            // Also test rich-text / markdown + date on activities collection
+            const actCreate = await fetch("/admin/api/resources/sales/activities/records", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({
+                data: {
+                  dealId: first.id,
+                  kind: "note",
+                  body: "**Rich text** <script>alert(1)</script>",
+                  occurredAt: targetDate,
+                },
+              }),
+            });
+            const actJson = await actCreate.json();
+            const actId = actJson.id || actJson.record?.id;
+            const actGot = actId ? await (await fetch(`/admin/api/resources/sales/activities/records/${actId}`)).json() : null;
+            const actRec = actGot?.record || actGot;
+            if (actId) {
+              await fetch(`/admin/api/resources/sales/activities/records/${actId}`, {
+                method: "DELETE",
+                headers: { "X-CSRF-Token": me.csrf },
+              });
+            }
+            return {
+              ok: up.ok && actCreate.ok,
+              amount: rec?.data?.amount,
+              currency: rec?.data?.currency,
+              lastActivityAt: String(rec?.data?.lastActivityAt || ""),
+              stage: String(rec?.data?.stage || ""),
+              actDate: String(actRec?.data?.occurredAt || ""),
+              actBody: String(actRec?.data?.body || ""),
+            };
           });
-          if (!check.ok || Number(check.amount) !== 12500 || check.currency !== "USD") {
-            throw new Error(`Rich field types failed: ${JSON.stringify(check)}`);
+          if (
+            !check.ok ||
+            Number(check.amount) !== 12500 ||
+            check.currency !== "USD" ||
+            !check.lastActivityAt.startsWith("2027-01-15") ||
+            !check.actDate.startsWith("2027-01-15") ||
+            !check.actBody.includes("**Rich text**") ||
+            !check.stage
+          ) {
+            throw new Error(`AdminitY rich field types failed: ${JSON.stringify(check)}`);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: "Deal with money (amount=12500, USD) and enum/select (stage=new) persisted accurately.",
+            operationResult: `Persisted money (12500 USD), datetime (2027-01-15), enum (stage=${check.stage}), and rich-text/markdown activity note.`,
             availableActions: ["edit-rich-fields"],
-            stateAfterReload: "Rich field values verified.",
+            stateAfterReload: "All rich field values round-tripped and verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "record-history-audit") {
@@ -1180,24 +1404,35 @@ export async function runAdminityScenarios(
           });
         } else if (sc.id === "form-structured-layout") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const m = await (await fetch("/admin/api/meta")).json();
-            const raw = JSON.stringify(m);
-            const hasStructured = raw.includes("section") || raw.includes("tab") || raw.includes("wizard") || raw.includes("repeater") || raw.includes("visibleWhen");
-            return { ok: Boolean(m.resources?.length), hasStructured };
-          });
-          if (!check.ok || !check.hasStructured) {
-            throw new Error(`Structured form layout check failed: ${JSON.stringify(check)}`);
+          await page.goto(`${inst.base}/admin/r/sales/deals/new`);
+          await page.waitForSelector("form", { timeout: 15000 });
+          const counts = await page.evaluate(() => ({
+            sections: document.querySelectorAll("form fieldset, form [data-form-section], form .form-section").length,
+            tabs: document.querySelectorAll("form [role='tab']").length,
+            repeaters: document.querySelectorAll("form [data-repeater]").length,
+          }));
+          if (counts.sections === 0 && counts.tabs === 0 && counts.repeaters === 0) {
+            outcomes.push({
+              scenarioId: sc.id,
+              app: "adminity",
+              status: "failed",
+              operationResult: "CRM deal form rendered without sections, tabs, or repeaters in DOM.",
+              availableActions: ["render-flat-form"],
+              stateAfterReload: "No structured form layout rendered on /admin/r/sales/deals/new.",
+              durationMs: Date.now() - started,
+              reason: "Core Form.svelte supports sections/tabs/repeaters, but AdminitY CRM resources do not declare formSections/tabs/repeaters yet.",
+            });
+          } else {
+            outcomes.push({
+              scenarioId: sc.id,
+              app: "adminity",
+              status: "passed",
+              operationResult: `Rendered structured form controls: ${JSON.stringify(counts)}.`,
+              availableActions: ["render-structured-form"],
+              stateAfterReload: "Structured form rendered in DOM.",
+              durationMs: Date.now() - started,
+            });
           }
-          outcomes.push({
-            scenarioId: sc.id,
-            app: "adminity",
-            status: "passed",
-            operationResult: "Panel metadata exposes structured form layout directives (sections/tabs/conditional).",
-            availableActions: ["render-structured-form"],
-            stateAfterReload: "Structured form metadata verified.",
-            durationMs: Date.now() - started,
-          });
         } else if (sc.id === "media-upload-and-list") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async (b64) => {
@@ -1511,18 +1746,32 @@ export async function runAdminityScenarios(
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
             const res = await fetch("/admin/api/plugins/queue");
-            return { ok: res.ok, status: res.status };
+            const data = await res.json().catch(() => ({}));
+            const jobs = data.jobs || data.failed || data.items || [];
+            return { ok: res.ok, count: Array.isArray(jobs) ? jobs.length : 0 };
           });
-          if (!check.ok) throw new Error(`Queue monitor failed: HTTP ${check.status}`);
-          outcomes.push({
-            scenarioId: sc.id,
-            app: "adminity",
-            status: "passed",
-            operationResult: `GET /admin/api/plugins/queue returned HTTP ${check.status}.`,
-            availableActions: ["view-queue"],
-            stateAfterReload: "Queue monitor verified.",
-            durationMs: Date.now() - started,
-          });
+          if (!check.ok || check.count < 1) {
+            outcomes.push({
+              scenarioId: sc.id,
+              app: "adminity",
+              status: "failed",
+              operationResult: `Queue monitor returned ${check.count} jobs; no failed job present to verify retry.`,
+              availableActions: ["view-queue"],
+              stateAfterReload: "No queue job available in clean demo install.",
+              durationMs: Date.now() - started,
+              reason: "Clean demo install has 0 failed queue jobs; real job appearance and retry not exercised.",
+            });
+          } else {
+            outcomes.push({
+              scenarioId: sc.id,
+              app: "adminity",
+              status: "passed",
+              operationResult: `Queue monitor listed ${check.count} jobs.`,
+              availableActions: ["view-queue", "retry-job"],
+              stateAfterReload: "Queue jobs verified.",
+              durationMs: Date.now() - started,
+            });
+          }
         } else if (sc.id === "plugin-system-health") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
           const check = await page.evaluate(async () => {
@@ -1541,85 +1790,176 @@ export async function runAdminityScenarios(
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "plugin-log-viewer") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
+          await page.goto(`${inst.base}/admin/p/logs`);
+          await page.waitForSelector(".content", { timeout: 15000 });
           const check = await page.evaluate(async () => {
             const res = await fetch("/admin/api/plugins/logs");
-            return { ok: res.ok, status: res.status };
+            const data = await res.json();
+            const entries = data.entries || data.logs || data.items || data.lines || [];
+            return { ok: res.ok, count: Array.isArray(entries) ? entries.length : 0, keys: Object.keys(data || {}) };
           });
-          if (!check.ok) throw new Error(`Log viewer failed: HTTP ${check.status}`);
+          const pageText = await page.locator(".content").innerText();
+          if (!check.ok || check.count < 1 || pageText.trim().length < 20) {
+            throw new Error(`AdminitY log viewer returned no real log entries: ${JSON.stringify(check)}`);
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `GET /admin/api/plugins/logs returned HTTP ${check.status}.`,
+            operationResult: `Log viewer API returned ${check.count} real log entries and rendered in /admin/p/logs.`,
             availableActions: ["view-logs"],
-            stateAfterReload: "Log viewer verified.",
+            stateAfterReload: "Log lines visible.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "plugin-calendar") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
+          await page.goto(`${inst.base}/admin/p/calendar`);
+          await page.waitForSelector(".content", { timeout: 15000 });
           const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/plugins/calendar");
-            return { ok: res.ok, status: res.status };
+            const now = new Date();
+            const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+            const res = await fetch(`/admin/api/plugins/calendar?month=${month}`);
+            const data = await res.json();
+            const items = data.events || data.items || data.records || [];
+            return { ok: res.ok, month, count: Array.isArray(items) ? items.length : 0, keys: Object.keys(data || {}) };
           });
-          if (!check.ok) throw new Error(`Calendar plugin failed: HTTP ${check.status}`);
+          if (!check.ok || check.count < 1) {
+            throw new Error(`AdminitY calendar returned no events for ${check.month}: ${JSON.stringify(check)}`);
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `GET /admin/api/plugins/calendar returned HTTP ${check.status}.`,
+            operationResult: `Calendar plugin returned ${check.count} events for ${check.month} and rendered /admin/p/calendar.`,
             availableActions: ["view-calendar"],
-            stateAfterReload: "Calendar plugin verified.",
+            stateAfterReload: "Calendar events verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "plugin-mcp-endpoint") {
-          await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/plugins/mcp");
-            return { ok: res.ok, status: res.status };
+
+          const unauth = await fetch(`${inst.base}/mcp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
           });
-          if (!check.ok) throw new Error(`MCP plugin failed: HTTP ${check.status}`);
+          if (unauth.status !== 401) {
+            throw new Error(`Expected 401 on unauthenticated POST /mcp, got ${unauth.status}`);
+          }
+          await loginAdminity(page, inst.base, "admin", "admin@123");
+          const keyOut = await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            await fetch("/admin/api/auth/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ password: "admin@123" }),
+            });
+            const cr = await fetch("/admin/api/plugins/mcp/keys", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ name: "parity-mcp-endpoint-key" }),
+            });
+            const body = await cr.json();
+            return { status: cr.status, token: String(body.token || body.key || ""), id: String(body.key?.id || body.id || body.record?.id || ""), csrf: me.csrf };
+          });
+          if (!keyOut.token) throw new Error(`Failed to create MCP key: ${JSON.stringify(keyOut)}`);
+          const rpcRes = await fetch(`${inst.base}/mcp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${keyOut.token}` },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+          });
+          const rpcJson = await rpcRes.json().catch(() => ({}));
+          const tools = rpcJson?.result?.tools || [];
+          // Revoke key and verify 401
+          await page.evaluate(async ({ id, csrf }) => {
+            await fetch(`/admin/api/plugins/mcp/keys/${id}`, { method: "DELETE", headers: { "X-CSRF-Token": csrf } });
+          }, { id: keyOut.id, csrf: keyOut.csrf });
+          const afterRevoke = await fetch(`${inst.base}/mcp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${keyOut.token}` },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+          });
+          if (!rpcRes.ok || tools.length < 1 || afterRevoke.status !== 401) {
+            throw new Error(`AdminitY MCP tools/list check failed: status=${rpcRes.status}, tools=${tools.length}, afterRevoke=${afterRevoke.status}`);
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `GET /admin/api/plugins/mcp returned HTTP ${check.status}.`,
-            availableActions: ["use-mcp"],
-            stateAfterReload: "MCP plugin verified.",
+            operationResult: `Unauthenticated /mcp returned 401; Bearer key tools/list returned ${tools.length} tools; revoked key returned 401.`,
+            availableActions: ["use-mcp", "revoke-mcp-key"],
+            stateAfterReload: "MCP endpoint auth and tool discovery verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "plugin-mcp-keys") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/plugins/mcp/keys");
-            return { ok: res.ok, status: res.status };
+          const created = await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            await fetch("/admin/api/auth/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ password: "admin@123" }),
+            });
+            const cr = await fetch("/admin/api/plugins/mcp/keys", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ name: "parity-key-lifecycle" }),
+            });
+            const body = await cr.json();
+            const list = await (await fetch("/admin/api/plugins/mcp/keys")).json();
+            const keys = list.keys || list.items || [];
+            const found = keys.some((k: { name?: string }) => k.name === "parity-key-lifecycle");
+            return { status: cr.status, token: String(body.token || body.key || ""), id: String(body.key?.id || body.id || body.record?.id || ""), found, csrf: me.csrf };
           });
-          if (!check.ok) throw new Error(`MCP keys failed: HTTP ${check.status}`);
+          if (!created.token || !created.found) {
+            throw new Error(`AdminitY MCP key create/list failed: ${JSON.stringify(created)}`);
+          }
+          const okCall = await fetch(`${inst.base}/mcp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${created.token}` },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+          });
+          await page.evaluate(async ({ id, csrf }) => {
+            await fetch(`/admin/api/plugins/mcp/keys/${id}`, { method: "DELETE", headers: { "X-CSRF-Token": csrf } });
+          }, { id: created.id, csrf: created.csrf });
+          const revokedCall = await fetch(`${inst.base}/mcp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${created.token}` },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+          });
+          if (!okCall.ok || revokedCall.status !== 401) {
+            throw new Error(`AdminitY MCP key auth lifecycle failed: okCall=${okCall.status}, revokedCall=${revokedCall.status}`);
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `GET /admin/api/plugins/mcp/keys returned HTTP ${check.status}.`,
-            availableActions: ["manage-mcp-keys"],
-            stateAfterReload: "MCP API keys verified.",
+            operationResult: "Created MCP key, verified in key list, authenticated tools/list (200), revoked key, and confirmed 401 rejection.",
+            availableActions: ["create-mcp-key", "list-mcp-keys", "revoke-mcp-key"],
+            stateAfterReload: "Revoked MCP key rejected cleanly.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "plugin-registry") {
+
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const check = await page.evaluate(async () => {
-            const m = await (await fetch("/admin/api/meta")).json();
-            const plugins = m.plugins || [];
-            const pages = m.pages || [];
-            return { ok: plugins.length > 0 || pages.length > 0, plugins: plugins.length, pages: pages.length };
-          });
-          if (!check.ok) throw new Error(`Plugin registry empty: ${JSON.stringify(check)}`);
+          for (const path of ["/admin/p/calendar", "/admin/p/mcp"]) {
+            await page.goto(`${inst.base}${path}`);
+            await page.waitForSelector(".content", { timeout: 15000 });
+            const txt = (await page.locator(".content").innerText()).trim();
+            if (txt.length < 20 || /Not found/i.test(txt)) {
+              throw new Error(`Plugin page ${path} failed to render: ${txt.slice(0, 120)}`);
+            }
+          }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Panel metadata exposes ${check.plugins} plugins and ${check.pages} pages.`,
+            operationResult: "Mounted plugin views (/admin/p/calendar, /admin/p/mcp) rendered cleanly in browser.",
             availableActions: ["view-plugins"],
-            stateAfterReload: "Plugin registry verified.",
+            stateAfterReload: "Plugin views verified.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "single-binary-embedded-panel") {

@@ -22,6 +22,7 @@ export interface ParityMatrixRow {
   status: ParityStatus;
   scenarioIds: string[];
   verifiedAt: VerifiedAt;
+  references?: string[];
   note: string;
 }
 
