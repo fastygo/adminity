@@ -130,6 +130,57 @@ try {
   // Visit cabinet dashboard.
   await page.goto(`${baseUrl}/admin/d/cabinet`, { waitUntil: "networkidle" });
   console.log("ok /admin/d/cabinet");
+  // Support UI isolation: create a client user, post public & internal messages, log in as client and assert internal note is never rendered.
+  runSync([bin, "cabinet:make-user", "--email", "alice@acme.test", "--username", "alice", "--password", "AlicePass!1", "--role", "client"], env);
+  const msgSetup = await page.evaluate(async () => {
+    const me = await (await fetch("/admin/api/auth/me")).json();
+    const post = (path: string, data: unknown) =>
+      fetch("/admin/api" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+        body: JSON.stringify({ data }),
+      }).then((r) => r.json());
+    await post("/resources/cabinet/messages/records", {
+      ticketId: "tkt-ui-1",
+      author: "admin",
+      body: "VISIBLE_PUBLIC_OPERATOR_REPLY",
+      ownerUser: "alice",
+      group: "north",
+      internal: false,
+    });
+    await post("/resources/cabinet/messages/records", {
+      ticketId: "tkt-ui-1",
+      author: "admin",
+      body: "HIDDEN_INTERNAL_OPERATOR_NOTE",
+      ownerUser: "alice",
+      group: "north",
+      internal: true,
+    });
+    await fetch("/admin/api/auth/logout", { method: "POST", headers: { "X-CSRF-Token": me.csrf } });
+    return true;
+  });
+  if (!msgSetup) throw new Error("failed to set up messages");
+
+  const clientContext = await browser.newContext();
+  const clientPage = await clientContext.newPage();
+  clientPage.on("pageerror", (e) => pageErrors.push(e.message));
+  await clientPage.goto(`${baseUrl}/admin/`, { waitUntil: "networkidle" });
+  await clientPage.fill('input[name="username"], input[type="text"]', "alice");
+  await clientPage.fill('input[type="password"]', "AlicePass!1");
+  await clientPage.click('button[type="submit"]');
+  await clientPage.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 10000 });
+  await clientPage.goto(`${baseUrl}/admin/r/cabinet/messages`, { waitUntil: "networkidle" });
+  await clientPage.waitForTimeout(400);
+  const clientBody = (await clientPage.textContent("body")) || "";
+  if (!clientBody.includes("VISIBLE_PUBLIC_OPERATOR_REPLY")) {
+    throw new Error("client UI did not render public operator reply");
+  }
+  if (clientBody.includes("HIDDEN_INTERNAL_OPERATOR_NOTE")) {
+    throw new Error("client UI leaked internal operator note");
+  }
+  await clientContext.close();
+  console.log("ok cabinet UI hides internal operator notes from client");
+
 
   if (pageErrors.length > 0) {
     throw new Error("page errors: " + pageErrors.join("; "));

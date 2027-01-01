@@ -36,6 +36,30 @@
       ]
     },
     {
+      "name": "members",
+      "fields": [
+        {
+          "name": "projectId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "timezone",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "tasks",
       "fields": [
         {

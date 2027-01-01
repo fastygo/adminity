@@ -28,6 +28,10 @@
         {
           "name": "ownerUser",
           "type": "string"
+        },
+        {
+          "name": "group",
+          "type": "string"
         }
       ]
     },
@@ -64,6 +68,14 @@
         {
           "name": "ownerUser",
           "type": "string"
+        },
+        {
+          "name": "group",
+          "type": "string"
+        },
+        {
+          "name": "attachment",
+          "type": "string"
         }
       ]
     },
@@ -87,6 +99,10 @@
         },
         {
           "name": "ownerUser",
+          "type": "string"
+        },
+        {
+          "name": "group",
           "type": "string"
         },
         {
