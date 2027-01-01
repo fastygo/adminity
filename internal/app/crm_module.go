@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"time"
 
+	laravel "go.laravel.com"
+
 	"github.com/fastygo/core/appkit"
 	"github.com/fastygo/core/meta"
 	"github.com/fastygo/core/panel"
@@ -84,6 +86,7 @@ func CRMModule() appkit.Module {
 			},
 		},
 		Jobs: []appkit.Job{
+			backupSchedulerJob(),
 			{
 				Name: "crm.intake_retention",
 				Start: func(_ context.Context, rt *appkit.Runtime) (func(), error) {
@@ -191,5 +194,9 @@ func AppConfig(ui fs.FS) appkit.Config {
 		DataDir: DataDir(),
 		UI:      ui,
 		Modules: Modules(),
+		ExtraCommands: []laravel.Command{
+			&disasterBackupCmd{},
+			&disasterRestoreCmd{},
+		},
 	}
 }

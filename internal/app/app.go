@@ -330,7 +330,9 @@ func seedCRMDemo(ctx context.Context, svc *service.CoreService) error {
 
 // Options returns the Laravel Go application options built via fastygo/core/appkit.
 func Options(ui fs.FS) laravel.Options {
-	return appkit.Options(AppConfig(ui))
+	opts := appkit.Options(AppConfig(ui))
+	configureMail(&opts, DataDir())
+	return opts
 }
 
 // CRMFieldPolicies keeps the CRM workflow fields and the audit log read-only in the panel,

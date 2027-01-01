@@ -198,3 +198,49 @@ Generated screens (`web/generated/`) are created at build time and gitignored. C
 - [Tungsten](https://github.com/tungstengo/tungsten) (MIT) for the admin panel this project matches in capabilities and user experience.
 - [Iconoir](https://iconoir.com/) (MIT) for the solid icon set.
 - [UI8Kit](https://github.com/ui8kit) for the component primitives and codegen engine.
+
+
+## Mail transport (SMTP)
+
+In development, Adminity uses the `log` transport and writes outgoing emails to `<ADMINITY_DATA>/mail.log` (or `ADMINITY_MAIL_LOG`).
+
+For production delivery, configure SMTP through 12-factor environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `MAIL_MAILER` | `log` (or `smtp` when `MAIL_HOST` is set) | Mail transport (`smtp` or `log`) |
+| `MAIL_HOST` | — | SMTP server hostname |
+| `MAIL_PORT` | `587` | SMTP server port (`465` implicit TLS, `587` STARTTLS, `25`/`1025` plain) |
+| `MAIL_USERNAME` | — | Optional SMTP AUTH PLAIN username |
+| `MAIL_PASSWORD` | — | Optional SMTP AUTH PLAIN password |
+| `MAIL_ENCRYPTION` | auto by port | `starttls`, `tls`, or `none` |
+| `MAIL_FROM_ADDRESS` | `noreply@localhost` | Default sender address |
+| `MAIL_FROM_NAME` | `Adminity` | Default sender display name |
+
+## Automatic backups and retention
+
+Adminity supports both in-process scheduled tenant backups and external cron execution:
+
+- **In-process scheduler:** set `ADMINITY_BACKUP_SCHEDULE="03:00"` (daily UTC `HH:MM`).
+- **Retention pruning:** set `ADMINITY_BACKUP_RETENTION_DAYS="14"` and/or `ADMINITY_BACKUP_RETENTION_COUNT="30"` to automatically prune expired or excess tenant backups.
+- **External CLI cron:** run `./adminity adminity:backup` from systemd timers or cron.
+
+## Installation disaster backup vs tenant export
+
+Tenant backups (`adminity:backup` and the panel Backups UI) export one tenant's datasets, metadata, and media as a portable JSON file. They do **not** include the authentication database (`auth.db`) or the application key (`.app_key`).
+
+For full server disaster recovery on SQLite, use the dedicated installation commands:
+
+```sh
+# Create a consistent online snapshot (VACUUM INTO + PRAGMA integrity_check + SHA-256 manifest)
+# of adminity.db, panel.db, and auth.db. By default .app_key is NOT embedded.
+./adminity adminity:disaster-backup --output /backups/adminity-disaster.tar.gz
+
+# Back up .app_key (mode 0600) or APP_KEY separately in a restricted secret store.
+
+# Verify checksums and integrity, then atomically restore onto an empty data directory:
+./adminity adminity:disaster-restore \
+  --input /backups/adminity-disaster.tar.gz \
+  --target /var/lib/adminity \
+  --key-file /secrets/adminity.app_key
+```
