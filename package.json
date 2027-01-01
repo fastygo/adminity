@@ -11,6 +11,7 @@
     "test:browser:starter": "bun scripts/browser-starter.ts",
     "test:browser:cabinet": "bun scripts/browser-cabinet.ts",
     "test:browser:tasks": "bun scripts/browser-tasks.ts",
+    "test:browser:locales": "bun scripts/browser-locales.ts",
     "bundle:check": "bun scripts/check-bundle-size.ts",
     "check:ui": "bun scripts/build-ui.ts check",
     "test:ui": "bun scripts/build-ui.ts test",
@@ -27,7 +28,7 @@
     "test:upgrade": "bun scripts/test-upgrade.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#be175361e646bd929df65677aef5b8d05465f591",
+    "@fastygo/core-workspace": "github:fastygo/core#e800786aa90651e99bfae7fe0636f829aa2b93e2",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",

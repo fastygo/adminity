@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"runtime"
 	"testing"
 	"time"
@@ -241,42 +242,145 @@ func TestDashboardScaleBenchmark(t *testing.T) {
 			repCookies, _ := httpLogin(t, h, "rep-a", "RepPass!1")
 
 			measure := func(roleName string, cookies []*http.Cookie, wantCount int) {
-				widgets := []string{"deals", "amount", "by-stage", "created", "recent"}
-				runtime.GC()
-				var before, after runtime.MemStats
-				runtime.ReadMemStats(&before)
-				start := time.Now()
-				gotDealsCount := -1
-				for _, wid := range widgets {
-					req := httptest.NewRequest(http.MethodGet, "/admin/api/dashboards/crm/widgets/"+wid, nil)
-					for _, c := range cookies {
-						req.AddCookie(c)
-					}
-					rec := httptest.NewRecorder()
-					h.ServeHTTP(rec, req)
-					if rec.Code != http.StatusOK {
-						t.Fatalf("role=%s widget=%s status=%d body=%s", roleName, wid, rec.Code, rec.Body.String())
-					}
-					if wid == "deals" {
-						var out struct {
-							Result struct {
-								Count int `json:"count"`
-							} `json:"result"`
+					widgets := []string{"deals", "amount", "by-stage", "created", "recent"}
+					runtime.GC()
+					var before, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					start := time.Now()
+					timings := make([]string, 0, len(widgets))
+					bodies := map[string][]byte{}
+					for _, wid := range widgets {
+						req := httptest.NewRequest(http.MethodGet, "/admin/api/dashboards/crm/widgets/"+wid, nil)
+						for _, c := range cookies {
+							req.AddCookie(c)
 						}
-						_ = json.Unmarshal(rec.Body.Bytes(), &out)
-						gotDealsCount = out.Result.Count
+						rec := httptest.NewRecorder()
+						wStart := time.Now()
+						h.ServeHTTP(rec, req)
+						timings = append(timings, fmt.Sprintf("%s=%v", wid, time.Since(wStart).Round(time.Millisecond)))
+						if rec.Code != http.StatusOK {
+							t.Fatalf("role=%s widget=%s status=%d body=%s", roleName, wid, rec.Code, rec.Body.String())
+						}
+						bodies[wid] = append([]byte(nil), rec.Body.Bytes()...)
 					}
+					elapsed := time.Since(start)
+					runtime.ReadMemStats(&after)
+					allocMB := float64(after.TotalAlloc-before.TotalAlloc) / (1024 * 1024)
+					heapMB := float64(after.HeapAlloc) / (1024 * 1024)
+					checkDashboardWidgets(t, roleName, n, wantCount, bodies)
+					t.Logf("BENCH n=%d role=%s widgets=5 elapsed=%v totalAlloc=%.1fMB heap=%.1fMB per-widget[%s] deals-count=%d (allowed=%d, exactMatch=true)",
+						n, roleName, elapsed.Round(time.Millisecond), allocMB, heapMB, strings.Join(timings, " "), wantCount, wantCount)
 				}
-				elapsed := time.Since(start)
-				runtime.ReadMemStats(&after)
-				allocMB := float64(after.TotalAlloc-before.TotalAlloc) / (1024 * 1024)
-				heapMB := float64(after.HeapAlloc) / (1024 * 1024)
-				t.Logf("BENCH n=%d role=%s widgets=5 elapsed=%v totalAlloc=%.1fMB heap=%.1fMB deals-count=%d (allowed=%d, exactMatch=%v)",
-					n, roleName, elapsed.Round(time.Millisecond), allocMB, heapMB, gotDealsCount, wantCount, gotDealsCount == wantCount)
-			}
 
-			measure("admin", adminCookies, n)
+				measure("admin", adminCookies, n)
 			measure("rep-a", repCookies, n/2)
 		})
+	}
+}
+
+// expectedDealStats recomputes the seeded deals visible to a role straight from the seed rules in
+// seedDealsBulkSQL: dl-000000 belongs to rep-a, and dl-i belongs to rep-b when i is odd.
+func expectedDealStats(n int, rep bool) (count int, byStage map[string]int, amountByCurrency map[string]float64) {
+	stages := []string{"new", "qualified", "proposal", "won", "lost"}
+	byStage = map[string]int{}
+	amountByCurrency = map[string]float64{}
+	for i := 0; i < n; i++ {
+		owner := "rep-a"
+		if i > 0 && i%2 == 1 {
+			owner = "rep-b"
+		}
+		if rep && owner != "rep-a" {
+			continue
+		}
+		count++
+		amount := 1000.0
+		stage := "new" // the seeded template deal has the default stage
+		if i > 0 {
+			amount = float64(1000 + (i % 5000))
+			stage = stages[i%len(stages)]
+		}
+		byStage[stage]++
+		amountByCurrency["USD"] += amount
+	}
+	return count, byStage, amountByCurrency
+}
+
+type benchBucket struct {
+	Key   string  `json:"key"`
+	Value float64 `json:"value"`
+}
+
+// checkDashboardWidgets fails the benchmark when a widget disagrees with the seeded data visible to the role.
+func checkDashboardWidgets(t *testing.T, roleName string, n, wantCount int, bodies map[string][]byte) {
+	t.Helper()
+	count, byStage, amountByCurrency := expectedDealStats(n, roleName != "admin")
+	if count != wantCount {
+		t.Fatalf("role=%s seed rules give %d visible deals, test expects %d", roleName, count, wantCount)
+	}
+	var stat struct {
+		Result struct {
+			Count int `json:"count"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(bodies["deals"], &stat); err != nil {
+		t.Fatalf("role=%s deals widget: %v", roleName, err)
+	}
+	if stat.Result.Count != wantCount {
+		t.Errorf("role=%s deals count=%d, want %d", roleName, stat.Result.Count, wantCount)
+	}
+	buckets := func(wid string) []benchBucket {
+		var out struct {
+			Result struct {
+				Buckets []benchBucket `json:"buckets"`
+			} `json:"result"`
+		}
+		if err := json.Unmarshal(bodies[wid], &out); err != nil {
+			t.Fatalf("role=%s %s widget: %v", roleName, wid, err)
+		}
+		return out.Result.Buckets
+	}
+	gotStage := map[string]int{}
+	for _, b := range buckets("by-stage") {
+		gotStage[b.Key] += int(b.Value)
+	}
+	if fmt.Sprint(gotStage) != fmt.Sprint(byStage) {
+		t.Errorf("role=%s deals by stage=%v, want %v", roleName, gotStage, byStage)
+	}
+	gotAmount := map[string]float64{}
+	for _, b := range buckets("amount") {
+		gotAmount[b.Key] += b.Value
+	}
+	for k, want := range amountByCurrency {
+		if got := gotAmount[k]; got != want && got != want/100 {
+			t.Errorf("role=%s pipeline amount %s=%v, want %v", roleName, k, got, want)
+		}
+	}
+	if len(gotAmount) != len(amountByCurrency) {
+		t.Errorf("role=%s pipeline amount buckets=%v, want currencies %v", roleName, gotAmount, amountByCurrency)
+	}
+	created := 0
+	for _, b := range buckets("created") {
+		created += int(b.Value)
+	}
+	if created != wantCount {
+		t.Errorf("role=%s created-by-day total=%d, want %d", roleName, created, wantCount)
+	}
+	var table struct {
+		Rows []struct {
+			Data map[string]any `json:"data"`
+		} `json:"rows"`
+	}
+	if err := json.Unmarshal(bodies["recent"], &table); err != nil {
+		t.Fatalf("role=%s recent widget: %v", roleName, err)
+	}
+	if len(table.Rows) == 0 || len(table.Rows) > 5 {
+		t.Errorf("role=%s recent deals rows=%d, want 1..5", roleName, len(table.Rows))
+	}
+	if roleName != "admin" {
+		for _, row := range table.Rows {
+			if c, _ := row.Data["contactId"].(string); c != "rep-a" {
+				t.Errorf("role=%s recent deals include a deal of %q", roleName, c)
+			}
+		}
 	}
 }

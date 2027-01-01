@@ -67,6 +67,19 @@ function ensureTungstenCheckout(ref: string, existingDir?: string): { dir: strin
   return { dir, commit: rev.stdout.toString().trim() || ref, owned: true };
 }
 
+async function waitForPersistedTungstenTenant(page: Page, target: string, timeoutMs = 10000): Promise<string> {
+  const deadline = Date.now() + timeoutMs;
+  let stable = 0;
+  let last = "";
+  while (Date.now() < deadline) {
+    last = await page.evaluate(async () => (await (await fetch("/admin/api/schema", { cache: "no-store" })).json()).tenant?.id || "");
+    stable = last === target ? stable + 1 : 0;
+    if (stable >= 2) return last;
+    await page.waitForTimeout(150);
+  }
+  throw new Error(`Tungsten tenant ${target} was not persisted: last read ${last}`);
+}
+
 async function loginTungsten(page: Page, base: string, email = "parity@example.test", password = "ParityPassword123!"): Promise<void> {
   await page.goto(`${base}/admin/login?next=/admin/r/amenities`);
   await page.fill('input[type="email"], input[name="email"]', email);
@@ -248,11 +261,46 @@ export async function runTungstenScenarios(
           }
           await page.reload();
 
+          // Idle handling: Tungsten's idle timeout is configured in whole minutes (ADMIN_IDLE_MINUTES),
+          // so a second demo server runs on the same database with a 1 minute timeout. After signing in,
+          // the browser stays idle past that minute, and the session must end.
+          const idlePort = await findFreePort();
+          const idleBase = `http://127.0.0.1:${idlePort}`;
+          const idleProc = Bun.spawn([bin, "serve"], {
+            cwd: workDir,
+            env: { ...(process.env as Record<string, string>), SERVER_PORT: String(idlePort), APP_URL: idleBase, ADMIN_IDLE_MINUTES: "1" },
+            stdout: "ignore",
+            stderr: "ignore",
+          });
+          let idleResult: { before: number; activeBefore: number; after: number; url: string };
+          try {
+            await waitForReady(`${idleBase}/up`);
+            const idleContext = await page.context().browser()!.newContext({ viewport: { width: 1280, height: 900 } });
+            const idlePage = await idleContext.newPage();
+            try {
+              await loginTungsten(idlePage, idleBase);
+              const before = await idlePage.evaluate(async () => (await fetch("/admin/api/me", { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } })).status);
+              // Stay idle for more than one minute without using the panel.
+              await idlePage.waitForTimeout(65_000);
+              const after = await idlePage.evaluate(async () => (await fetch("/admin/api/me", { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } })).status);
+              await idlePage.goto(`${idleBase}/admin/r/companies`);
+              idleResult = { before, activeBefore: before, after, url: idlePage.url() };
+            } finally {
+              await idleContext.close();
+            }
+          } finally {
+            idleProc.kill();
+          }
+          if (idleResult.before !== 200) throw new Error(`Tungsten session not active before idle wait: ${idleResult.before}`);
+          if (idleResult.after !== 401 || !idleResult.url.includes("/login")) {
+            throw new Error(`Tungsten session did not end after idle: me=${idleResult.after}, url=${idleResult.url}`);
+          }
+
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Wrong password returned ${check.bad}; valid password returned ${check.good}.`,
+            operationResult: `Wrong password returned ${check.bad}; valid password returned ${check.good}. With ADMIN_IDLE_MINUTES=1 the session ended after idle (api/me ${idleResult.after}).`,
             availableActions: ["confirm-password"],
             stateAfterReload: "Session active after password check and reload.",
             durationMs: Date.now() - started,
@@ -376,11 +424,11 @@ export async function runTungstenScenarios(
           if (!sw.ok || sw.after !== sw.target) {
             throw new Error(`Tungsten tenant switch failed: ${JSON.stringify(sw)}`);
           }
+          // Wait until the switch is persisted: two consecutive fresh reads must report the target.
+          // A read that still shows the previous tenant means the session write has not landed yet.
+          await waitForPersistedTungstenTenant(page, sw.target);
           await page.reload();
-          const afterReload = await page.evaluate(async () => (await (await fetch("/admin/api/schema")).json()).tenant?.id || "");
-          if (afterReload !== sw.target) {
-            throw new Error(`Tungsten tenant did not persist after reload: expected ${sw.target}, got ${afterReload}`);
-          }
+          const afterReload = await waitForPersistedTungstenTenant(page, sw.target);
 
           outcomes.push({
             scenarioId: sc.id,
@@ -1401,25 +1449,88 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "dashboard-charts") {
           await loginTungsten(page, base);
+          // Expected series are computed from the seeded SQLite rows visible in the active tenant
+          // (DEMO_TENANCY makes the city the workspace), and compared with the rendered chart tables.
+          const currentTenant = async () =>
+            await page.evaluate(async () => {
+              const s = await (await fetch("/admin/api/schema", { cache: "no-store" })).json();
+              return { current: s.tenant?.id || "", tenants: (s.tenants || []).map((t: any) => t.id) };
+            });
+          const expectedSeries = (tenant: string) => {
+            const db = new Database(join(workDir, "database.sqlite"), { readonly: true });
+            try {
+              const where = tenant ? " AND c.city = ?" : "";
+              const args = tenant ? [tenant] : [];
+              const cat = db.query(`SELECT k.name AS label, COUNT(*) AS n FROM companies c JOIN categories k ON k.id = c.category_id WHERE c.deleted_at IS NULL${where} GROUP BY k.name ORDER BY n DESC, label`).all(...args) as Array<{ label: string; n: number }>;
+              const total = (db.query(`SELECT COUNT(*) AS n FROM companies c WHERE c.deleted_at IS NULL${where}`).get(...args) as { n: number }).n;
+              return { byCategory: Object.fromEntries(cat.map((r) => [r.label, r.n])), total };
+            } finally {
+              db.close();
+            }
+          };
+          const renderedSeries = async () => {
+            await page.goto(`${base}/admin/`);
+            const table = page.locator("table.adm-table", { has: page.locator("caption", { hasText: "Companies by category" }) });
+            await table.waitFor({ state: "attached", timeout: 15000 });
+            return await page.evaluate(() => {
+              const tables = [...document.querySelectorAll("table.adm-table")];
+              const t = tables.find((x) => x.querySelector("caption")?.textContent?.trim() === "Companies by category");
+              const rows = [...(t?.querySelectorAll("tbody tr") ?? [])].map((tr) => [tr.querySelector("th")?.textContent?.trim() ?? "", tr.querySelector("td")?.textContent?.trim() ?? ""]);
+              const section = t?.closest("section");
+              const bars = section?.querySelectorAll("svg path").length ?? 0;
+              const stats = [...document.querySelectorAll("section.adm-card")].filter((s) => s.querySelector("h2")?.textContent?.trim() === "Companies").map((s) => s.querySelector("p")?.textContent?.trim() ?? "");
+              return { rows, bars, stat: stats[0] ?? "" };
+            });
+          };
+          const num = (s: string) => Number(s.replace(/[^0-9.-]/g, ""));
+          const compare = (label: string, exp: ReturnType<typeof expectedSeries>, got: Awaited<ReturnType<typeof renderedSeries>>) => {
+            const rendered: Record<string, number> = {};
+            for (const [k, v] of got.rows) rendered[k] = num(v);
+            const problems: string[] = [];
+            const ka = Object.keys(rendered).sort(), kb = Object.keys(exp.byCategory).sort();
+            if (JSON.stringify(ka) !== JSON.stringify(kb) || !ka.every((k) => rendered[k] === exp.byCategory[k])) {
+              problems.push(`companies by category rendered ${JSON.stringify(rendered)} expected ${JSON.stringify(exp.byCategory)}`);
+            }
+            if (got.bars < kb.length) problems.push(`chart drew ${got.bars} bars for ${kb.length} categories`);
+            if (num(got.stat) !== exp.total) problems.push(`companies stat ${got.stat} expected ${exp.total}`);
+            if (problems.length) throw new Error(`Tungsten dashboard charts ${label}: ${problems.join("; ")}`);
+            return rendered;
+          };
           await page.goto(`${base}/admin/`);
-          await page.waitForTimeout(500);
-          const check = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/dashboard", { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } });
-            const ct = res.headers.get("content-type") || "";
-            const svgCount = document.querySelectorAll("svg").length;
-            return { ok: res.ok, status: res.status, ct, svgCount };
-          });
-          if (!check.ok && check.svgCount < 1) {
-            throw new Error(`Tungsten dashboard failed: ${JSON.stringify(check)}`);
+          const t1 = await currentTenant();
+          const exp1 = expectedSeries(t1.current);
+          if (exp1.total < 1) throw new Error(`No seeded companies in tenant ${t1.current}`);
+          const s1 = compare(`tenant ${t1.current}`, exp1, await renderedSeries());
+
+          const other = t1.tenants.find((t: string) => t !== t1.current);
+          if (!other) throw new Error(`Need a second tenant to filter the dashboard: ${JSON.stringify(t1.tenants)}`);
+          const switchTenant = async (id: string) =>
+            await page.evaluate(async (id) => {
+              const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+              const res = await fetch("/admin/api/tenant", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": m ? decodeURIComponent(m[1]) : "" }, body: JSON.stringify({ id }) });
+              const after = (await (await fetch("/admin/api/schema", { cache: "no-store" })).json()).tenant?.id || "";
+              return { ok: res.ok, after };
+            }, id);
+          const sw = await switchTenant(other);
+          if (!sw.ok || sw.after !== other) throw new Error(`Tungsten tenant switch for chart filter failed: ${JSON.stringify(sw)}`);
+          const exp2 = expectedSeries(other);
+          const s2 = compare(`tenant ${other}`, exp2, await renderedSeries());
+          if (exp2.total === exp1.total && JSON.stringify(exp2.byCategory) === JSON.stringify(exp1.byCategory)) {
+            throw new Error(`Tenant filter did not change the seeded data: ${exp1.total} vs ${exp2.total}`);
           }
           await page.reload();
+          const afterReload = await currentTenant();
+          if (afterReload.current !== other) throw new Error(`Tenant ${other} did not persist after reload: ${afterReload.current}`);
+          compare(`tenant ${other} after reload`, exp2, await renderedSeries());
+          const back = await switchTenant(t1.current);
+          if (!back.ok || back.after !== t1.current) throw new Error(`Could not switch back to ${t1.current}`);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Dashboard rendered with ${check.svgCount} SVG charts/widgets (API HTTP ${check.status}).`,
-            availableActions: ["view-dashboard"],
-            stateAfterReload: "Dashboard rendered cleanly after reload.",
+            operationResult: `Rendered chart series matched seeded companies: tenant ${t1.current} ${exp1.total} companies ${JSON.stringify(s1)}; after tenant filter ${other} ${exp2.total} companies ${JSON.stringify(s2)}.`,
+            availableActions: ["view-dashboard", "switch-tenant"],
+            stateAfterReload: "Chart series still matched the filtered seeded data after reload.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "user-dashboards-crud") {

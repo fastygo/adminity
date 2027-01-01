@@ -3,6 +3,7 @@ name: CI
 on:
   schedule:
     - cron: "0 3 * * *"
+    - cron: "0 4 * * 1"
   workflow_dispatch:
     inputs:
       tungsten_ref:
@@ -11,6 +12,7 @@ on:
         type: string
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -185,6 +187,7 @@ jobs:
       - run: bun run test:browser:starter
       - run: bun run test:browser:cabinet
       - run: bun run test:browser:tasks
+      - run: bun run test:browser:locales
       - run: bun run test:browser:auth-embed
 
   backups:
@@ -235,8 +238,8 @@ jobs:
         run: bun run parity -- --app adminity
 
   parity-both:
-    name: parity (both apps)
-    if: github.event_name == 'workflow_dispatch'
+    name: parity (both apps, pinned Tungsten)
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -259,3 +262,35 @@ jobs:
         with:
           name: parity-report
           path: parity-report.json
+
+  # Tracks the newest Tungsten admin tag without blocking CI: a failure here is reported, not fatal.
+  parity-tungsten-latest:
+    name: parity (latest Tungsten tag, non-blocking)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - name: Resolve the latest Tungsten admin tag
+        id: latest
+        run: |
+          tag="$(git ls-remote --tags --refs https://github.com/tungstengo/tungsten 'admin/v*' | awk -F/ '{print $3}' | sort -V | tail -1)"
+          echo "Latest Tungsten admin tag: $tag (pinned: $(cat e2e/parity/tungsten.ref))"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Run parity against the latest Tungsten tag
+        env:
+          LATEST_TAG: ${{ steps.latest.outputs.tag }}
+        run: bun run parity -- --app both --tungsten-ref "$LATEST_TAG" --output parity-latest-report.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: parity-latest-report
+          path: parity-latest-report.json

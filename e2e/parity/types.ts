@@ -34,6 +34,16 @@ export interface ParityMatrix {
   adminityCommit: string;
   updatedAt: string;
   rows: ParityMatrixRow[];
+  /** AdminitY features that have no Tungsten counterpart and are not parity rows. */
+  extensions?: ParityExtension[];
+}
+
+export interface ParityExtension {
+  id: string;
+  feature: string;
+  behavior: string;
+  note: string;
+  references?: string[];
 }
 
 export interface ScenarioSpec {

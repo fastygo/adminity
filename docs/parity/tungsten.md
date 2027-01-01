@@ -5,7 +5,7 @@
 - **Tungsten reference:** `admin/v0.1.0-alpha.57` (commit `cbf0bf0`, pinned in `e2e/parity/tungsten.ref`)
 - **AdminitY commit:** `ea6df11`
 - **Updated:** 2027-01-01
-- **Summary (61 rows):** 54 verified, 0 partial, 7 intentional-difference, 0 unverified
+- **Summary (60 rows):** 54 verified, 0 partial, 6 intentional-difference, 0 unverified
 
 Status definitions:
 - `verified`: behavior confirmed by an automated Playwright parity scenario passing in BOTH AdminitY and Tungsten.
@@ -23,7 +23,7 @@ Status definitions:
 | `list-tabs` | lists | List tabs | **verified** | `list-tabs` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via list-tabs. |
 | `inline-toggles` | lists | Inline toggles | **verified** | `inline-cell-save` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via inline-cell-save. |
 | `column-visibility` | lists | Column visibility | **verified** | `column-visibility` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via column-visibility. |
-| `pagination` | lists | Pagination | **intentional-difference** | — | — | Deliberate UX/API difference: Tungsten uses offset pagination with last-page jump; AdminitY uses cursor/keyset pagination (First/Prev/Next) over Entity v3. |
+| `pagination` | lists | Pagination | **intentional-difference** | — | — | Both panels lack a last-page button. Tungsten shows "Page N of M" with Previous/Next (admin/ui/src/ResourceList.tsx). AdminitY uses cursors and shows the record count, "Page N of M" when the total is known, and First/Prev/Next. The difference is cursor versus offset paging, not a missing last page. |
 | `forms-with-validation` | forms | Forms with validation | **verified** | `form-validation-roundtrip` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via form-validation-roundtrip. |
 | `detail-pages` | forms | Detail pages | **verified** | `detail-page-view` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via detail-page-view. |
 | `relation-fields-belongs-to-many-to-many` | forms | Relation fields (belongs to, many to many) | **verified** | `relation-options-and-links` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via relation-options-and-links. |
@@ -38,14 +38,14 @@ Status definitions:
 | `roles-and-permissions` | security | Roles and permissions | **verified** | `roles-matrix` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via roles-matrix. |
 | `sign-in` | auth | Sign-in | **verified** | `auth-sign-in`, `auth-sign-out` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via auth-sign-in, auth-sign-out. |
 | `two-factor-sign-in` | auth | Two-factor sign-in | **verified** | `two-factor-setup` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via two-factor-setup. |
-| `social-sign-in-and-connected-accounts` | auth | Social sign-in and connected accounts | **intentional-difference** | — | — | AdminitY ships built-in per-tenant social sign-in and connected accounts (tested via browser-social.ts and browser-social-tenants.ts); Tungsten demo-app delegates social auth to host app middleware without panel OAuth routes. |
+| `social-sign-in-and-connected-accounts` | auth | Social sign-in and connected accounts | **intentional-difference** | — | — | AdminitY ships built-in per-tenant social sign-in and connected accounts with a two-factor challenge (browser-social.ts, browser-social-tenants.ts). Tungsten leaves social sign-in to the host application, but the Tungsten panel has its own two-factor authentication. |
 | `impersonation` | auth | Impersonation | **verified** | `impersonation-flow` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via impersonation-flow. |
 | `dashboards-with-charts` | dashboards | Dashboards with charts | **verified** | `dashboard-charts` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via dashboard-charts. |
 | `global-search-ctrl-k` | ui | Global search (Ctrl+K) | **verified** | `global-search` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via global-search. |
 | `dark-theme` | ui | Dark theme | **verified** | `dark-theme-toggle` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via dark-theme-toggle. |
 | `skins` | ui | Skins | **verified** | `theme-skins-density` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via theme-skins-density. |
 | `mobile-layout-and-menu` | ui | Mobile layout and menu | **verified** | `mobile-responsive-layout` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via mobile-responsive-layout. |
-| `i18n-en-ru` | ui | i18n (en, ru) | **intentional-difference** | — | — | Deliberate owner decision: AdminitY ships English and Russian only (never Arabic), while Tungsten ships additional locales. |
+| `i18n-en-ru` | ui | i18n (en, ru) | **intentional-difference** | — | — | Owner decision: AdminitY ships English and Russian only. Tungsten ships seven built-in languages and does not include Russian. |
 | `strict-csp` | security | Strict CSP | **verified** | `strict-csp-headers` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via strict-csp-headers. |
 | `server-side-rich-text-sanitizing` | security | Server-side rich text sanitizing | **verified** | `rich-text-sanitizing` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via rich-text-sanitizing. |
 | `upload-content-checks` | media | Upload content checks | **verified** | `upload-content-validation` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via upload-content-validation. |
@@ -53,7 +53,7 @@ Status definitions:
 | `queue-monitor-plugin` | plugins | Queue monitor plugin | **verified** | `plugin-queue-monitor` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via plugin-queue-monitor. |
 | `system-health-plugin` | plugins | System health plugin | **verified** | `plugin-system-health` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via plugin-system-health. |
 | `log-viewer-plugin` | plugins | Log viewer plugin | **verified** | `plugin-log-viewer` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via plugin-log-viewer. |
-| `backups-plugin` | plugins | Backups plugin | **intentional-difference** | `restore-attachment` | ea6df11 / admin/v0.1.0-alpha.57 | AdminitY passes full self-describing backup + media attachment restore on fresh install (restore-attachment); Tungsten plugins/backup intentionally omits in-panel restore and backs up only the SQLite database. |
+| `backups-plugin` | plugins | Backups plugin | **intentional-difference** | `restore-attachment` | ea6df11 / admin/v0.1.0-alpha.57 | AdminitY restores a full organization backup including media attachments on a fresh install (restore-attachment). The Tungsten backup plugin supports SQLite, PostgreSQL and MySQL databases, but it has no in-panel restore and does not restore media. |
 | `calendar-plugin` | plugins | Calendar plugin | **verified** | `plugin-calendar` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via plugin-calendar. |
 | `ai-assistants-over-mcp` | plugins | AI assistants over MCP | **verified** | `plugin-mcp-endpoint` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via plugin-mcp-endpoint. |
 | `plugin-mechanism` | plugins | Plugin mechanism | **verified** | `plugin-registry` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via plugin-registry. |
@@ -61,7 +61,7 @@ Status definitions:
 | `profile-and-settings` | ui | Profile and settings | **verified** | `profile-update` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via profile-update. |
 | `tenancy` | tenancy | Tenancy | **verified** | `switch-organization` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via switch-organization. |
 | `demo-app` | core | Demo app | **verified** | `demo-app-seeded` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via demo-app-seeded. |
-| `benchmark` | core | Benchmark | **intentional-difference** | — | — | Go testing.B microbenchmarks live in fastygo/core/panel and tungsten/bench respectively rather than in browser E2E scenarios. |
+| `benchmark` | core | Benchmark | **intentional-difference** | — | — | AdminitY measures dashboards with Go tests (internal/app/dashboard_bench_test.go, which fails on a value mismatch). Tungsten measures in the browser with bench/measure.mjs and under load with the k6 script bench/load.js; it has no Go benchmarks. The methods differ, so no shared browser scenario compares them. |
 | `password-recovery` | auth | Password recovery | **verified** | `password-recovery-flow` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via password-recovery-flow. |
 | `password-confirmation-and-idle-handling` | auth | Password confirmation and idle handling | **verified** | `auth-password-confirmation` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via auth-password-confirmation. |
 | `user-dashboards` | dashboards | User dashboards | **verified** | `user-dashboards-crud` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via user-dashboards-crud. |
@@ -72,7 +72,12 @@ Status definitions:
 | `custom-row-and-header-actions` | lists | Custom row and header actions | **verified** | `custom-row-header-actions` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via custom-row-header-actions. |
 | `markdown-fields-and-columns` | lists | Markdown fields and columns | **verified** | `markdown-field-render` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via markdown-field-render. |
 | `media-galleries-and-private-files` | media | Media galleries and private files | **verified** | `media-gallery-private-access` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via media-gallery-private-access. |
-| `translated-content-rtl-and-additional-languages` | ui | Translated content, RTL and additional languages | **intentional-difference** | — | — | Deliberate owner decision: AdminitY ships en/ru only by default and supports extra locales via Panel.AddLocale. |
+| `translated-content-rtl-and-additional-languages` | ui | Translated content, RTL and additional languages | **intentional-difference** | — | — | Owner decision: shipped content locales are en and ru, and RTL layout is supported. Extra interface languages can be registered with Panel.AddLocale; the UI locale list, profile, appearance and translatable fields follow the server list (scripts/browser-locales.ts registers the RTL test locale he). Tungsten has seven built-in languages and translated content. |
 | `application-settings` | ui | Application settings | **verified** | `app-settings-update` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via app-settings-update. |
-| `auth-constructor-temporary` | auth | Auth constructor (temporary) | **intentional-difference** | — | — | AdminitY-specific temporary fastygo/auth config/export section; not a Tungsten feature. |
 | `custom-external-widget` | extensibility | Runtime external custom field/column/widget registration | **verified** | `external-custom-widget` | ea6df11 / admin/v0.1.0-alpha.57 | Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via external-custom-widget. |
+
+## AdminitY extensions (not parity rows)
+
+| ID | Feature | Note |
+| --- | --- | --- |
+| `auth-constructor-temporary` | Auth constructor (temporary) | AdminitY extension for fastygo/auth configuration and export. Tungsten has no equivalent, so this is not a parity row. Its independent browser test is scripts/browser-auth.ts. |

@@ -22,11 +22,15 @@
           document.documentElement.dataset.skin = localStorage.getItem("adminity.skin") || "sky";
           document.documentElement.dataset.density = localStorage.getItem("adminity.density") || "comfortable";
           var l = localStorage.getItem("adminity.locale");
-          if (l) document.documentElement.lang = l;
+          if (l) {
+            document.documentElement.lang = l;
+            // Right-to-left languages; the server list refines this once /api/meta is loaded.
+            if (/^(he|fa|ur|yi|ps|dv)(-|$)/.test(l.toLowerCase())) document.documentElement.dir = "rtl";
+          }
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-B0IAoUSb.js"></script>
+    <script type="module" crossorigin src="./assets/index-psRcb8aO.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-C8haVlQN.css">
   </head>
   <body>

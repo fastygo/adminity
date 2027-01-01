@@ -4,7 +4,7 @@ Continuous functional parity harness comparing **AdminitY** against **Tungsten**
 
 ## Files
 
-- `e2e/parity/tungsten.ref` — single-line pin for the Tungsten tag or commit ref (currently `admin/v0.1.0-alpha.57`, commit `cbf0bf0`).
+- `e2e/parity/tungsten.ref` — single-line pin for the Tungsten tag or commit ref (currently `admin/v0.1.0-alpha.58`, commit `b5616e2`).
 - `e2e/parity/scenarios.ts` — shared business scenarios (role, input data, steps, expected operation result, available actions, state after reload).
 - `e2e/parity/adapters/adminity.ts` — builds and runs AdminitY on SQLite in temp directories with synthetic data and `tenants.json`.
 - `e2e/parity/adapters/tungsten.ts` — clones (or reuses `--tungsten-dir`) Tungsten at the pinned ref, builds `demo-app`, migrates and seeds SQLite in a temp directory with `DEMO_TENANCY=1`, and runs the same scenarios.
@@ -34,7 +34,7 @@ bun run parity -- --app both --tungsten-ref $(cat e2e/parity/tungsten.ref)
 Run a single scenario or reuse a local Tungsten checkout:
 
 ```bash
-bun run parity -- --app both --tungsten-ref admin/v0.1.0-alpha.57 --tungsten-dir /path/to/tungsten --scenario import-with-error
+bun run parity -- --app both --tungsten-ref admin/v0.1.0-alpha.58 --tungsten-dir /path/to/tungsten --scenario import-with-error
 ```
 
 ## Updating Statuses

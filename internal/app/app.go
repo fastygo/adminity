@@ -233,6 +233,10 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		return nil, err
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
+	if err := registerExtraLocales(rt.Panel); err != nil {
+		rt.Close()
+		return nil, err
+	}
 	rt.Panel.AddErasureHook(profileErasureHook(rt))
 	rt.Panel.AddRestoreHook(func(ctx context.Context) error {
 		return rt.scrubIntake(ctx, time.Now().UTC())

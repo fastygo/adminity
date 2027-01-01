@@ -53,7 +53,7 @@ interface AdminityInstance {
 async function startAdminityInstance(
   repoRoot: string,
   bin: string,
-  opts: { withTenants?: boolean; demo?: boolean; password?: string; email?: string; username?: string },
+  opts: { withTenants?: boolean; demo?: boolean; password?: string; email?: string; username?: string; extraEnv?: Record<string, string> },
 ): Promise<AdminityInstance> {
   const port = await findFreePort();
   const base = `http://127.0.0.1:${port}`;
@@ -85,6 +85,7 @@ async function startAdminityInstance(
     SERVER_HOST: "127.0.0.1",
     SERVER_PORT: String(port),
     APP_URL: base,
+    ...(opts.extraEnv ?? {}),
   };
 
   const install = Bun.spawnSync([bin, "adminity:install"], { cwd: dataDir, env, stdout: "pipe", stderr: "pipe" });
@@ -252,13 +253,48 @@ export async function runAdminityScenarios(
           await page.reload();
           await page.waitForSelector(".content");
 
+          // Idle handling: a separate instance with a 6 s idle timeout. After signing in, the browser
+          // stays idle past the timeout, and the session must end (the idle guard signs out, and the
+          // server rejects the session).
+          const idleSeconds = 6;
+          const idleInst = await startAdminityInstance(repoRoot, bin, {
+            withTenants: true,
+            demo: true,
+            extraEnv: { ADMINITY_IDLE_TIMEOUT: `${idleSeconds}s` },
+          });
+          let idleResult: { reported: number; before: number; after: number; loginVisible: boolean };
+          try {
+            const idleContext = await page.context().browser()!.newContext({ viewport: { width: 1280, height: 900 } });
+            const idlePage = await idleContext.newPage();
+            try {
+              await loginAdminity(idlePage, idleInst.base, "admin", "admin@123");
+              const reported = await idlePage.evaluate(async () => (await (await fetch("/admin/api/meta")).json()).idleTimeoutSeconds);
+              const before = await idlePage.evaluate(async () => (await fetch("/admin/api/auth/me")).status);
+              // Stay idle: no pointer or keyboard activity for longer than the timeout.
+              await idlePage.waitForTimeout((idleSeconds + 4) * 1000);
+              const after = await idlePage.evaluate(async () => (await fetch("/admin/api/auth/me")).status);
+              await idlePage.reload();
+              const loginVisible = await idlePage.locator('input[type="password"]').first().isVisible().catch(() => false);
+              idleResult = { reported, before, after, loginVisible };
+            } finally {
+              await idleContext.close();
+            }
+          } finally {
+            idleInst.stop();
+          }
+          if (idleResult.reported !== idleSeconds) throw new Error(`Idle timeout not applied: meta reports ${idleResult.reported}s, expected ${idleSeconds}s`);
+          if (idleResult.before !== 200) throw new Error(`Session not active before idle wait: ${idleResult.before}`);
+          if (idleResult.after !== 401 || !idleResult.loginVisible) {
+            throw new Error(`Session did not end after ${idleSeconds}s idle: me=${idleResult.after}, login form visible=${idleResult.loginVisible}`);
+          }
+
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: `Wrong password returned ${check.bad}; valid password returned ${check.good}.`,
+            operationResult: `Wrong password returned ${check.bad}; valid password returned ${check.good}. With a ${idleSeconds}s idle timeout the session ended after idle (auth/me ${idleResult.after}).`,
             availableActions: ["confirm-password"],
-            stateAfterReload: "Session active and confirmed after reload.",
+            stateAfterReload: "Session active and confirmed after reload; after idle expiry the sign-in form is shown.",
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "import-with-error") {
@@ -1525,25 +1561,110 @@ export async function runAdminityScenarios(
           });
         } else if (sc.id === "dashboard-charts") {
           await loginAdminity(page, inst.base, "admin", "admin@123");
-          const dCheck = await page.evaluate(async () => {
-            const res = await fetch("/admin/api/dashboard");
-            const data = await res.json();
-            return { ok: res.ok, hasContent: Object.keys(data || {}).length > 0 };
+          // Expected series come from the deals the API lists for the active tenant (the seeded data,
+          // narrowed by the tenant filter), so the rendered chart is compared with known data.
+          const expectedSeries = async () =>
+            await page.evaluate(async () => {
+              const me = await (await fetch("/admin/api/auth/me")).json();
+              const deals: any[] = [];
+              let cursor = "";
+              for (let i = 0; i < 50; i++) {
+                const out = await (await fetch(`/admin/api/resources/sales/deals/records?limit=96${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`)).json();
+                deals.push(...(out.records ?? []));
+                if (!out.hasMore || !out.nextCursor) break;
+                cursor = out.nextCursor;
+              }
+              const byStage: Record<string, number> = {};
+              const byCurrency: Record<string, number> = {};
+              for (const d of deals) {
+                const stage = String(d.data?.stage ?? "");
+                byStage[stage] = (byStage[stage] ?? 0) + 1;
+                const cur = String(d.data?.currency ?? "");
+                byCurrency[cur] = (byCurrency[cur] ?? 0) + Number(d.data?.amount ?? 0);
+              }
+              return { tenant: me.tenancy?.current?.id || "", count: deals.length, byStage, byCurrency, tenants: (me.tenancy?.tenants ?? []).map((t: any) => t.id) };
+            });
+          const renderedSeries = async () => {
+            await page.goto(`${inst.base}/admin/d/crm`);
+            await page.waitForSelector('figure.spec-chart[aria-label="Deals by stage"] .chart-legend .legend-item', { timeout: 15000 });
+            await page.waitForSelector('figure.spec-chart[aria-label="Pipeline amount by currency"] .chart-legend .legend-item', { timeout: 15000 });
+            return await page.evaluate(() => {
+              const read = (id: string) => {
+                const card = document.querySelector(`figure.spec-chart[aria-label="${id === "by-stage" ? "Deals by stage" : "Pipeline amount by currency"}"]`);
+                const items = [...(card?.querySelectorAll(".chart-legend .legend-item") ?? [])].map((el) => (el.textContent ?? "").trim());
+                return { items, bars: card?.querySelectorAll("svg rect").length ?? 0 };
+              };
+              const stat = [...document.querySelectorAll(".spec-kpi-tile")].find((el) => el.querySelector("span")?.textContent?.trim() === "Deals")?.querySelector(".spec-tabular")?.textContent?.trim() ?? "";
+              return { stage: read("by-stage"), amount: read("amount"), stat };
+            });
+          };
+          const num = (s: string) => Number(s.replace(/[^0-9.-]/g, ""));
+          const compare = (label: string, exp: Awaited<ReturnType<typeof expectedSeries>>, got: Awaited<ReturnType<typeof renderedSeries>>) => {
+            const stage: Record<string, number> = {};
+            for (const item of got.stage.items) {
+              const i = item.lastIndexOf(":");
+              stage[item.slice(0, i).trim()] = num(item.slice(i + 1));
+            }
+            const currency: Record<string, number> = {};
+            for (const item of got.amount.items) {
+              const i = item.indexOf(":");
+              currency[item.slice(0, i).trim()] = num(item.slice(i + 1));
+            }
+            const same = (a: Record<string, number>, b: Record<string, number>) => {
+              const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+              return JSON.stringify(ka) === JSON.stringify(kb) && ka.every((k) => Math.abs(a[k] - b[k]) < 0.01);
+            };
+            const problems: string[] = [];
+            if (!same(stage, exp.byStage)) problems.push(`by-stage rendered ${JSON.stringify(stage)} expected ${JSON.stringify(exp.byStage)}`);
+            if (!same(currency, exp.byCurrency)) problems.push(`amount rendered ${JSON.stringify(currency)} expected ${JSON.stringify(exp.byCurrency)}`);
+            if (got.stage.bars !== Object.keys(exp.byStage).length) problems.push(`by-stage bars ${got.stage.bars} expected ${Object.keys(exp.byStage).length}`);
+            if (got.amount.bars !== Object.keys(exp.byCurrency).length) problems.push(`amount bars ${got.amount.bars} expected ${Object.keys(exp.byCurrency).length}`);
+            if (num(got.stat) !== exp.count) problems.push(`deals stat ${got.stat} expected ${exp.count}`);
+            if (problems.length) throw new Error(`Dashboard charts ${label}: ${problems.join("; ")}`);
+            return { stage, currency };
+          };
+          const exp1 = await expectedSeries();
+          if (exp1.count < 1) throw new Error("No seeded deals to compare the dashboard with");
+          const got1 = await renderedSeries();
+          const s1 = compare(`tenant ${exp1.tenant}`, exp1, got1);
+
+          // Filter: add one EUR deal through the API, so the currency series must gain a bucket,
+          // and compare the rendered charts with the filtered seeded data again. The deal is removed afterwards.
+          const created = await page.evaluate(async () => {
+            const me = await (await fetch("/admin/api/auth/me")).json();
+            const res = await fetch("/admin/api/resources/sales/deals/records", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
+              body: JSON.stringify({ data: { title: "Parity chart filter deal", amount: 777, currency: "EUR", lastActivityAt: new Date().toISOString() } }),
+            });
+            const out = await res.json().catch(() => ({}));
+            return { ok: res.ok, status: res.status, id: out.id || out.record?.id || "", out };
           });
-          await page.goto(`${inst.base}/admin/d/crm`);
-          await page.waitForSelector(".content", { timeout: 15000 });
-          await page.reload();
-          await page.waitForSelector(".content", { timeout: 15000 });
-          if (!dCheck.ok || !dCheck.hasContent) {
-            throw new Error(`Dashboard charts failed: ${JSON.stringify(dCheck)}`);
+          if (!created.ok || !created.id) throw new Error(`Could not add the chart filter deal: ${JSON.stringify(created)}`);
+          let s2: { stage: Record<string, number>; currency: Record<string, number> };
+          let exp2: Awaited<ReturnType<typeof expectedSeries>>;
+          try {
+            exp2 = await expectedSeries();
+            if ((exp2.byCurrency.EUR ?? 0) !== (exp1.byCurrency.EUR ?? 0) + 777 || exp2.count !== exp1.count + 1) {
+              throw new Error(`Added deal not visible in seeded data: before ${JSON.stringify(exp1.byCurrency)} after ${JSON.stringify(exp2.byCurrency)}`);
+            }
+            s2 = compare("after adding an EUR deal", exp2, await renderedSeries());
+            await page.reload();
+            await page.waitForSelector('figure.spec-chart[aria-label="Deals by stage"] .chart-legend .legend-item', { timeout: 15000 });
+            compare("after adding an EUR deal and reload", exp2, await renderedSeries());
+          } finally {
+            await page.evaluate(async (id) => {
+              const me = await (await fetch("/admin/api/auth/me")).json();
+              await fetch(`/admin/api/resources/sales/deals/records/${encodeURIComponent(id)}`, { method: "DELETE", headers: { "X-CSRF-Token": me.csrf } });
+            }, created.id);
           }
           outcomes.push({
             scenarioId: sc.id,
             app: "adminity",
             status: "passed",
-            operationResult: "Dashboard API returned widget data and /admin/d/crm rendered cleanly.",
+            operationResult: `Rendered chart series matched seeded deals: tenant ${exp1.tenant} ${exp1.count} deals ${JSON.stringify(s1.stage)}; after adding one EUR deal ${exp2.count} deals ${JSON.stringify(s2.stage)}.`,
             availableActions: ["view-dashboard"],
-            stateAfterReload: "Dashboard rendered cleanly after reload.",
+            stateAfterReload: `Chart series still matched the filtered seeded data after reload.`,
             durationMs: Date.now() - started,
           });
         } else if (sc.id === "user-dashboards-crud") {

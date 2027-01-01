@@ -147,17 +147,17 @@
       "area": "lists",
       "feature": "Pagination",
       "tungstenRef": "admin pagination",
-      "tungstenBehavior": "Tungsten admin pagination (Pagination)",
-      "adminityBehavior": "done (cursor/keyset API with First/Prev/Next)",
+      "tungstenBehavior": "Offset pagination showing \"Page N of M\" with Previous and Next only (no last-page button).",
+      "adminityBehavior": "Cursor/keyset pagination showing the record count and \"Page N of M\" (when the total is known), with First, Previous and Next (no last-page button).",
       "status": "intentional-difference",
       "scenarioIds": [],
       "verifiedAt": {
         "adminityCommit": null,
         "tungstenRef": null
       },
-      "note": "Deliberate UX/API difference: Tungsten uses offset pagination with last-page jump; AdminitY uses cursor/keyset pagination (First/Prev/Next) over Entity v3.",
+      "note": "Both panels lack a last-page button. Tungsten shows \"Page N of M\" with Previous/Next (admin/ui/src/ResourceList.tsx). AdminitY uses cursors and shows the record count, \"Page N of M\" when the total is known, and First/Prev/Next. The difference is cursor versus offset paging, not a missing last page.",
       "references": [
-        "tungsten/admin/docs/tables.md:48",
+        "tungsten/admin/ui/src/ResourceList.tsx:442",
         "docs/adr/ADR-0006-schema-driven-resources.md"
       ]
     },
@@ -413,9 +413,10 @@
         "adminityCommit": null,
         "tungstenRef": null
       },
-      "note": "AdminitY ships built-in per-tenant social sign-in and connected accounts (tested via browser-social.ts and browser-social-tenants.ts); Tungsten demo-app delegates social auth to host app middleware without panel OAuth routes.",
+      "note": "AdminitY ships built-in per-tenant social sign-in and connected accounts with a two-factor challenge (browser-social.ts, browser-social-tenants.ts). Tungsten leaves social sign-in to the host application, but the Tungsten panel has its own two-factor authentication.",
       "references": [
-        "tungsten/admin/docs/access.md:1",
+        "tungsten/admin/docs/security.md:11",
+        "tungsten/admin/twofactor.go:1",
         "docs/adr/ADR-0004-auth-port.md"
       ]
     },
@@ -534,9 +535,9 @@
         "adminityCommit": null,
         "tungstenRef": null
       },
-      "note": "Deliberate owner decision: AdminitY ships English and Russian only (never Arabic), while Tungsten ships additional locales.",
+      "note": "Owner decision: AdminitY ships English and Russian only. Tungsten ships seven built-in languages and does not include Russian.",
       "references": [
-        "tungsten/admin/docs/languages.md:3",
+        "tungsten/admin/docs/languages.md:1",
         "docs/adr/ADR-0001-architecture-and-layout.md"
       ]
     },
@@ -674,9 +675,9 @@
         "adminityCommit": "ea6df11",
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
-      "note": "AdminitY passes full self-describing backup + media attachment restore on fresh install (restore-attachment); Tungsten plugins/backup intentionally omits in-panel restore and backs up only the SQLite database.",
+      "note": "AdminitY restores a full organization backup including media attachments on a fresh install (restore-attachment). The Tungsten backup plugin supports SQLite, PostgreSQL and MySQL databases, but it has no in-panel restore and does not restore media.",
       "references": [
-        "tungsten/plugins/backup/README.md:35",
+        "tungsten/plugins/backup/README.md:11",
         "docs/adr/ADR-0007-server-laravel-go.md"
       ]
     },
@@ -812,10 +813,11 @@
         "adminityCommit": null,
         "tungstenRef": null
       },
-      "note": "Go testing.B microbenchmarks live in fastygo/core/panel and tungsten/bench respectively rather than in browser E2E scenarios.",
+      "note": "AdminitY measures dashboards with Go tests (internal/app/dashboard_bench_test.go, which fails on a value mismatch). Tungsten measures in the browser with bench/measure.mjs and under load with the k6 script bench/load.js; it has no Go benchmarks. The methods differ, so no shared browser scenario compares them.",
       "references": [
-        "tungsten/bench/README.md:1",
-        "docs/adr/ADR-0007-server-laravel-go.md"
+        "tungsten/bench/measure.mjs:1",
+        "tungsten/bench/load.js:1",
+        "internal/app/dashboard_bench_test.go:1"
       ]
     },
     {
@@ -1001,10 +1003,10 @@
         "adminityCommit": null,
         "tungstenRef": null
       },
-      "note": "Deliberate owner decision: AdminitY ships en/ru only by default and supports extra locales via Panel.AddLocale.",
+      "note": "Owner decision: shipped content locales are en and ru, and RTL layout is supported. Extra interface languages can be registered with Panel.AddLocale; the UI locale list, profile, appearance and translatable fields follow the server list (scripts/browser-locales.ts registers the RTL test locale he). Tungsten has seven built-in languages and translated content.",
       "references": [
-        "tungsten/admin/docs/languages.md:3",
-        "docs/adr/ADR-0001-architecture-and-layout.md"
+        "tungsten/admin/docs/tags-and-translations.md:1",
+        "scripts/browser-locales.ts:1"
       ]
     },
     {
@@ -1025,24 +1027,6 @@
       "note": "Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via app-settings-update."
     },
     {
-      "id": "auth-constructor-temporary",
-      "area": "auth",
-      "feature": "Auth constructor (temporary)",
-      "tungstenRef": "fastygo/auth config and export",
-      "tungstenBehavior": "Tungsten fastygo/auth config and export (Auth constructor (temporary))",
-      "adminityBehavior": "temporary (admin-only /auth-constructor section from fastygo/core: schema-driven auth.config.json form stored per tenant, validation, export preview with manifest SHA-256 values, and zip download; export bytes match export.Build and config.Marshal. Saving applies the configuration to that tenant's runtime immediately. For a saved config, the export is byte-identical to fastygo-auth export. When no config is saved, the constructor and its exports return the panel's own AdminitY defaults, the same defaults the runtime uses, rather than the fastygo/auth library defaults)",
-      "status": "intentional-difference",
-      "scenarioIds": [],
-      "verifiedAt": {
-        "adminityCommit": null,
-        "tungstenRef": null
-      },
-      "note": "AdminitY-specific temporary fastygo/auth config/export section; not a Tungsten feature.",
-      "references": [
-        "docs/adr/ADR-0004-auth-port.md"
-      ]
-    },
-    {
       "id": "custom-external-widget",
       "area": "extensibility",
       "feature": "Runtime external custom field/column/widget registration",
@@ -1058,6 +1042,18 @@
         "tungstenRef": "admin/v0.1.0-alpha.57"
       },
       "note": "Verified in both AdminitY (ea6df11) and Tungsten (admin/v0.1.0-alpha.57) via external-custom-widget."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "auth-constructor-temporary",
+      "feature": "Auth constructor (temporary)",
+      "behavior": "temporary (admin-only /auth-constructor section from fastygo/core: schema-driven auth.config.json form stored per tenant, validation, export preview with manifest SHA-256 values, and zip download; export bytes match export.Build and config.Marshal. Saving applies the configuration to that tenant's runtime immediately. For a saved config, the export is byte-identical to fastygo-auth export. When no config is saved, the constructor and its exports return the panel's own AdminitY defaults, the same defaults the runtime uses, rather than the fastygo/auth library defaults)",
+      "note": "AdminitY extension for fastygo/auth configuration and export. Tungsten has no equivalent, so this is not a parity row. Its independent browser test is scripts/browser-auth.ts.",
+      "references": [
+        "docs/adr/ADR-0004-auth-port.md",
+        "scripts/browser-auth.ts:1"
+      ]
     }
   ]
 }

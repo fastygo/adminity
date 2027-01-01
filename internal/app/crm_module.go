@@ -144,6 +144,9 @@ func CRMModule() appkit.Module {
 			}
 		},
 		RegisterPanel: func(rt *appkit.Runtime) error {
+			if err := registerExtraLocales(rt.Panel); err != nil {
+				return err
+			}
 			tmp := &Runtime{Svc: rt.Svc, Panel: rt.Panel, sqlStore: rt.SQLStore, crm: mod}
 			registerPIIUnflag(tmp)
 			registerExtensionRoutes(rt.Panel)
@@ -191,9 +194,28 @@ func Modules() []appkit.Module {
 	return []appkit.Module{CRMModule()}
 }
 
+// idleTimeoutFromEnv reads ADMINITY_IDLE_TIMEOUT, a Go duration such as "5s". It lets end-to-end
+// tests wait for idle expiry; unset keeps the default.
+func idleTimeoutFromEnv() (time.Duration, error) {
+	raw := env("ADMINITY_IDLE_TIMEOUT", "")
+	if raw == "" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(raw)
+	if err != nil || d <= 0 {
+		return 0, fmt.Errorf("ADMINITY_IDLE_TIMEOUT must be a positive duration, got %q", raw)
+	}
+	return d, nil
+}
+
 // AppConfig builds the appkit.Config for Adminity.
 func AppConfig(ui fs.FS) appkit.Config {
+	idle, err := idleTimeoutFromEnv()
+	if err != nil {
+		slog.Error(err.Error())
+	}
 	return appkit.Config{
+		IdleTimeout: idle,
 		AppName: "adminity",
 		Brand:   env("ADMINITY_BRAND", "Adminity"),
 		Version: Version,
