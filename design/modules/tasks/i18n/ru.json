@@ -1,0 +1,15 @@
+{
+  "tasks.projects": "Проекты",
+  "tasks.tasks": "Задачи",
+  "tasks.new": "Создать",
+  "tasks.emptyProjects": "Проекты не найдены",
+  "tasks.emptyTasks": "Задачи не найдены",
+  "tasks.field.name": "Название",
+  "tasks.field.key": "Ключ",
+  "tasks.field.status": "Статус",
+  "tasks.field.lead": "Руководитель",
+  "tasks.field.title": "Заголовок",
+  "tasks.field.priority": "Приоритет",
+  "tasks.field.assignee": "Исполнитель",
+  "tasks.field.dueDate": "Срок"
+}

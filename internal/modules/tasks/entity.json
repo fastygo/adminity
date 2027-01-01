@@ -1,0 +1,95 @@
+{
+  "$schema": "urn:smarty-cab:entity:3",
+  "version": 3,
+  "name": "fastygo-tasks",
+  "collections": [
+    {
+      "name": "projects",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "lead",
+          "type": "string"
+        },
+        {
+          "name": "dueDate",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "tasks",
+      "fields": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "projectId",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "assignee",
+          "type": "string"
+        },
+        {
+          "name": "dueDate",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "fields": [
+        {
+          "name": "taskId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "tasks-projects-list",
+  "route": "/r/projects/projects",
+  "title": {
+    "t": "tasks.projects"
+  },
+  "description": "Resource list screen for projects/projects.",
+  "data": {
+    "records": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": "projects",
+        "collection": "projects",
+        "q": {
+          "$": "filters.q"
+        },
+        "sort": {
+          "$": "filters.sort"
+        },
+        "cursor": {
+          "$": "filters.cursor"
+        },
+        "limit": 24
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/projects/projects/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "createRecord": {
+      "type": "navigate",
+      "route": "/r/projects/projects/new"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Text",
+            "text": {
+              "t": "tasks.projects"
+            },
+            "as": "h1"
+          },
+          {
+            "use": "Button",
+            "label": {
+              "t": "tasks.new"
+            },
+            "on": { "click": "createRecord" }
+          }
+        ]
+      },
+      {
+        "use": "Table",
+        "slots": {
+          "header": [
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.name"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.key"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.status"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.lead"
+              }
+            }
+          ],
+          "body": [
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.name"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.key"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.status"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.lead"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

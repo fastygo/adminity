@@ -1,0 +1,15 @@
+{
+  "tasks.projects": "Projects",
+  "tasks.tasks": "Tasks",
+  "tasks.new": "New",
+  "tasks.emptyProjects": "No projects found",
+  "tasks.emptyTasks": "No tasks found",
+  "tasks.field.name": "Name",
+  "tasks.field.key": "Key",
+  "tasks.field.status": "Status",
+  "tasks.field.lead": "Lead",
+  "tasks.field.title": "Title",
+  "tasks.field.priority": "Priority",
+  "tasks.field.assignee": "Assignee",
+  "tasks.field.dueDate": "Due date"
+}

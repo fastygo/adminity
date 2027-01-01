@@ -1,0 +1,139 @@
+{
+  "specVersion": 2,
+  "kind": "screen",
+  "id": "tasks-tasks-list",
+  "route": "/r/projects/tasks",
+  "title": {
+    "t": "tasks.tasks"
+  },
+  "description": "Resource list screen for projects/tasks.",
+  "data": {
+    "records": {
+      "operation": "get_api_resources_dataset_collection_records",
+      "params": {
+        "dataset": "projects",
+        "collection": "tasks",
+        "q": {
+          "$": "filters.q"
+        },
+        "sort": {
+          "$": "filters.sort"
+        },
+        "cursor": {
+          "$": "filters.cursor"
+        },
+        "limit": 24
+      }
+    }
+  },
+  "actions": {
+    "openRecord": {
+      "type": "navigate",
+      "route": "/r/projects/tasks/:id",
+      "params": {
+        "id": {
+          "$": "row.id"
+        }
+      }
+    },
+    "createRecord": {
+      "type": "navigate",
+      "route": "/r/projects/tasks/new"
+    }
+  },
+  "view": {
+    "use": "Box",
+    "as": "section",
+    "children": [
+      {
+        "use": "Box",
+        "as": "header",
+        "children": [
+          {
+            "use": "Text",
+            "text": {
+              "t": "tasks.tasks"
+            },
+            "as": "h1"
+          },
+          {
+            "use": "Button",
+            "label": {
+              "t": "tasks.new"
+            },
+            "on": { "click": "createRecord" }
+          }
+        ]
+      },
+      {
+        "use": "Table",
+        "slots": {
+          "header": [
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.title"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.status"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.priority"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.assignee"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "t": "tasks.field.dueDate"
+              }
+            }
+          ],
+          "body": [
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.title"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.status"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.priority"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.assignee"
+              }
+            },
+            {
+              "use": "Text",
+              "text": {
+                "$": "row.data.dueDate"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://github.com/fastygo/core/packages/specs/schema/module-manifest.schema.json",
+  "manifestVersion": 2,
+  "name": "tasks",
+  "version": "0.1.0",
+  "entities": [
+    {
+      "dataset": "projects",
+      "schema": "design/modules/tasks/entity.json"
+    }
+  ],
+  "screens": [
+    "design/modules/tasks/projects-list.json",
+    "design/modules/tasks/tasks-list.json"
+  ],
+  "i18n": {
+    "en": "design/modules/tasks/i18n/en.json",
+    "ru": "design/modules/tasks/i18n/ru.json"
+  },
+  "fieldPresentations": [
+    {
+      "collection": "projects",
+      "fields": {
+        "status": {
+          "display": "badge",
+          "filterable": true,
+          "filterChoices": [
+            "active",
+            "on_hold",
+            "completed",
+            "archived"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "tasks",
+      "fields": {
+        "status": {
+          "display": "badge",
+          "filterable": true,
+          "filterChoices": [
+            "backlog",
+            "todo",
+            "in_progress",
+            "review",
+            "done"
+          ]
+        },
+        "priority": {
+          "display": "badge",
+          "filterable": true,
+          "filterChoices": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      }
+    }
+  ]
+}
