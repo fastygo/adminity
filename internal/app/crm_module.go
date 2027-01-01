@@ -13,6 +13,7 @@ import (
 	"github.com/fastygo/core/panel"
 	"github.com/fastygo/crm/pkg/crm"
 	"github.com/fastygo/crm/pkg/presets/sales"
+	"github.com/fastygo/server/pkg/domain"
 	"github.com/fastygo/server/pkg/ports"
 	"github.com/fastygo/server/pkg/service"
 )
@@ -142,6 +143,21 @@ func CRMModule() appkit.Module {
 		RegisterPanel: func(rt *appkit.Runtime) error {
 			tmp := &Runtime{Svc: rt.Svc, Panel: rt.Panel, sqlStore: rt.SQLStore, crm: mod}
 			registerPIIUnflag(tmp)
+			rt.Panel.AddAction(panel.CustomAction{
+				Name:       "pipeline_summary",
+				Label:      "Pipeline summary",
+				Scope:      "header",
+				Dataset:    "sales",
+				Collection: "deals",
+				Grant:      "read",
+				Run: func(ctx context.Context, req panel.ActionRequest) (panel.ActionResult, error) {
+					recs, err := rt.Svc.ListRecords(ctx, domain.OfflinePrincipal{}, req.Dataset, req.Collection)
+					if err != nil {
+						return panel.ActionResult{}, err
+					}
+					return panel.ActionResult{Message: fmt.Sprintf("Active deals in pipeline: %d", len(recs))}, nil
+				},
+			})
 			for name, action := range CRMActions {
 				action := action
 				rt.Panel.HandleAPI("crm", "POST /api/modules/crm/{dataset}/"+name, func(w http.ResponseWriter, r *http.Request, s panel.Session) {
