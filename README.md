@@ -1,6 +1,6 @@
 # Adminity
 
-Adminity is a schema-driven admin panel for [fastygo/crm](https://github.com/fastygo/crm), built on [Laravel Go](https://go.laravel.com) v0.7.0 and [fastygo/server](https://github.com/fastygo/server). It aims for the product capabilities of Tungsten, with lists, forms and detail pages generated at runtime from Entity v3 schemas. The UI is Svelte 5 with UI8Kit primitives.
+Adminity is a schema-driven admin panel for [fastygo/crm](https://github.com/fastygo/crm), built on [Laravel Go](https://go.laravel.com) v0.7.0 and [fastygo/server](https://github.com/fastygo/server). It aims for the product capabilities of the reference admin panel, with lists, forms and detail pages generated at runtime from Entity v3 schemas. The UI is Svelte 5 with UI8Kit primitives.
 
 The admin core and the design system live in [fastygo/core](https://github.com/fastygo/core). Adminity is the starter: it depends on a pinned fastygo/core commit, wires the CRM module, and embeds the panel built from core.
 

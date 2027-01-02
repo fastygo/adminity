@@ -31,7 +31,7 @@ Reserved paths, so design files can be dropped in without moving code:
 
 | Deliverable | Path |
 | --- | --- |
-| Base shadcn-style tokens | `fastygo/core:packages/tokens/tokens.css` |
+| Base semantic theme tokens | `fastygo/core:packages/tokens/tokens.css` |
 | Sky skin | `fastygo/core:packages/tokens/skins/sky.css` |
 | Minimal skin | `fastygo/core:packages/tokens/skins/minimal.css` |
 | Grafite skin | `fastygo/core:packages/tokens/skins/grafite.css` |
@@ -42,7 +42,7 @@ Reserved paths, so design files can be dropped in without moving code:
 
 Contract for dropped files:
 
-- Each skin file sets shadcn-style custom properties (`--background`, `--foreground`, `--card`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`, sidebar tokens, chart tokens) under `[data-skin="<name>"]` for light and `.dark[data-skin="<name>"]` or `[data-skin="<name>"].dark` for dark.
+- Each skin file sets semantic theme custom properties (`--background`, `--foreground`, `--card`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`, sidebar tokens, chart tokens) under `[data-skin="<name>"]` for light and `.dark[data-skin="<name>"]` or `[data-skin="<name>"].dark` for dark.
 - `web/src/styles/tokens.css` in fastygo/core only imports the four token files, so replacing a skin file needs no code change.
 - The theme bootstrap in `web/index.html` in fastygo/core sets `data-skin` and the `dark` class before first paint (system, light, dark; no FOUC).
 - Icons are raw SVG. The UI prefers `fastygo/core:packages/icons/solid/<name>.svg`, then `fastygo/core:packages/icons/regular/<name>.svg`, then `database`.
