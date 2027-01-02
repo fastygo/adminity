@@ -1906,6 +1906,11 @@ export async function runAdminityScenarios(
             const entries = data.entries || data.logs || data.items || data.lines || [];
             return { ok: res.ok, count: Array.isArray(entries) ? entries.length : 0, keys: Object.keys(data || {}) };
           });
+          // The logs screen renders after the shell. Wait until its text is present.
+          await page.waitForFunction(() => {
+            const el = document.querySelector(".content");
+            return !!el && (el.textContent || "").trim().length >= 20;
+          }, undefined, { timeout: 15000 }).catch(() => {});
           const pageText = await page.locator(".content").innerText();
           if (!check.ok || check.count < 1 || pageText.trim().length < 20) {
             throw new Error(`AdminitY log viewer returned no real log entries: ${JSON.stringify(check)}`);
