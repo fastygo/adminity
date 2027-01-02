@@ -295,7 +295,15 @@ export async function runAdminityScenarios(
               await idlePage.waitForTimeout((idleSeconds + 4) * 1000);
               const after = await idlePage.evaluate(async () => (await fetch("/admin/api/auth/me")).status);
               await idlePage.reload();
-              const loginVisible = await idlePage.locator('input[type="password"]').first().isVisible().catch(() => false);
+              // The login form is rendered only after the boot request finishes (App.svelte
+              // shows a skeleton until app.ready). reload() resolves on the load event, so
+              // wait for the password field instead of sampling visibility immediately.
+              const loginVisible = await idlePage
+                .locator('input[type="password"]')
+                .first()
+                .waitFor({ state: "visible", timeout: 15000 })
+                .then(() => true)
+                .catch(() => false);
               idleResult = { reported, before, after, loginVisible };
             } finally {
               await idleContext.close();
