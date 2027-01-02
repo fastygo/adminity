@@ -62,8 +62,7 @@ configuration for all axes would put every module and both UIs into every binary
 
 ## Core vs modules
 
-Adminity is a flexible admin constructor for PIM, CRM, CMS, Panel, Dashboard and Metrics. It keeps 1:1 feature parity
-with Tungsten and preserves the UI8Kit and Entity v3 contracts.
+Adminity is a flexible admin constructor for PIM, CRM, CMS, Panel, Dashboard and Metrics. It treats Tungsten as a floor for basic admin UX, not a ceiling, and preserves the UI8Kit and Entity v3 contracts. A divergence in our favor is normal and is marked intentional-difference.
 
 - **Core** is domain-agnostic and carries Tungsten parity: lists, forms, RBAC, tenancy, trash, import/export, media,
   notifications, plugins, MCP, saved views and custom dashboards. The core works with any Entity v3 schema and contains

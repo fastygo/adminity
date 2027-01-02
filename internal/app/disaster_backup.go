@@ -609,7 +609,13 @@ func RestoreDisasterBackup(ctx context.Context, opts DisasterRestoreOptions) err
 	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
 		return fmt.Errorf("invalid manifest.json: %w", err)
 	}
-	if manifest.Version != disasterManifestVersion {
+	if manifest.Version == 1 {
+		migrated, err := migrateDisasterManifestV1(manifest, staging)
+		if err != nil {
+			return err
+		}
+		manifest = migrated
+	} else if manifest.Version != disasterManifestVersion {
 		return fmt.Errorf("unsupported disaster backup version %d (expected %d)", manifest.Version, disasterManifestVersion)
 	}
 	if len(manifest.Files) == 0 {
@@ -674,16 +680,26 @@ func RestoreDisasterBackup(ctx context.Context, opts DisasterRestoreOptions) err
 		isSQLite  bool
 	}
 	plan := make([]restoreItem, 0, len(manifest.Files)+1)
-	seenDst := map[string]bool{}
+	seenDst := map[string]string{}
 	addTarget := func(stagedSrc, dstPath string, mode os.FileMode, isSQLite bool) error {
 		absDst, err := filepath.Abs(filepath.Clean(dstPath))
 		if err != nil {
 			return err
 		}
-		if seenDst[absDst] {
-			return nil
+		if prev, ok := seenDst[absDst]; ok {
+			if prev == stagedSrc {
+				return nil
+			}
+			same, err := sameFileContents(prev, stagedSrc)
+			if err != nil {
+				return err
+			}
+			if same {
+				return nil
+			}
+			return fmt.Errorf("restore maps different source files to the same target path %s; refusing to overwrite one database with another", absDst)
 		}
-		seenDst[absDst] = true
+		seenDst[absDst] = stagedSrc
 		plan = append(plan, restoreItem{
 			stagedSrc: stagedSrc,
 			dstPath:   absDst,

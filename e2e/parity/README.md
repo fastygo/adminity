@@ -1,6 +1,6 @@
 # Tungsten Parity Harness
 
-Continuous functional parity harness comparing **AdminitY** against **Tungsten** (`github.com/tungstengo/tungsten`) using one shared set of Playwright business scenarios and two app adapters.
+Functional parity harness comparing **AdminitY** against **Tungsten** (`github.com/tungstengo/tungsten`) using one shared set of Playwright business scenarios and two app adapters. The goal is no worse than Tungsten. Parity is a floor and a regression net for basic admin UX, not a ceiling. A divergence in our favor is normal and is marked intentional-difference in [DIFFERENCES.md](DIFFERENCES.md).
 
 ## Files
 
@@ -49,11 +49,13 @@ Status rules:
 - `verified`: every linked scenario passed in **both** AdminitY and Tungsten.
 - `partial`: Tungsten passed while AdminitY has a confirmed gap (with reason recorded in `note`).
 - `unverified`: no automated scenario covers the row yet, or Tungsten cannot run the scenario (reason recorded in `note`).
-- `intentional-difference`: deliberate architecture/UX difference; never downgraded automatically by the runner.
+- `intentional-difference`: deliberate architecture/UX difference, including a divergence in our favor; never downgraded automatically by the runner. Each such row must have an entry in [DIFFERENCES.md](DIFFERENCES.md) that records what differs, why our behavior is better, who decided it, and the test in our suite that covers it.
 
-## Daily Release Routine
+## Monthly Parity Routine
 
-On a new Tungsten release:
+The both-app parity jobs run on the monthly schedule `0 5 1 * *` UTC (08:00 MSK on the 1st) and on manual dispatch. They do not run on every Tungsten release.
+
+When reviewing a new Tungsten release:
 1. Update `e2e/parity/tungsten.ref` to the new tag.
 2. Run `bun run parity -- --app both --tungsten-ref <new-tag> --update-matrix`.
 3. Run `bun run parity:validate` and review any status changes in `docs/parity/tungsten.md`.

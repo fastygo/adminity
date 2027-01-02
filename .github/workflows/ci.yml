@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "0 3 * * *"
     - cron: "0 4 * * 1"
+    - cron: "0 5 1 * *"
   workflow_dispatch:
     inputs:
       tungsten_ref:
@@ -239,7 +240,7 @@ jobs:
 
   parity-both:
     name: parity (both apps, pinned Tungsten)
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 5 1 * *')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -266,7 +267,7 @@ jobs:
   # Tracks the newest Tungsten admin tag without blocking CI: a failure here is reported, not fatal.
   parity-tungsten-latest:
     name: parity (latest Tungsten tag, non-blocking)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 5 1 * *')
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:

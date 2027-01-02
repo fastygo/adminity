@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { PARITY_SCENARIOS, SCENARIO_BY_ID } from "./scenarios.ts";
+import { validateDifferenceRegistry } from "./differences.ts";
 import {
   PARITY_STATUSES,
   type ParityMatrix,
@@ -98,7 +99,7 @@ export function renderLegacyPointerMarkdown(matrix: ParityMatrix): string {
     "",
     "<!-- GENERATED FILE — do not edit by hand. Source of truth: docs/parity/tungsten.parity.json -->",
     "",
-    "The parity matrix is now machine-readable and continuously tested against Tungsten.",
+    "The parity matrix is machine-readable and tested against Tungsten. Parity is a floor and a regression net for basic admin UX, not a ceiling. A divergence in our favor is normal and is marked intentional-difference; each such row is recorded in e2e/parity/DIFFERENCES.md.",
     "",
     "- Machine-readable matrix: [docs/parity/tungsten.parity.json](parity/tungsten.parity.json)",
     "- Rendered matrix: [docs/parity/tungsten.md](parity/tungsten.md)",
@@ -216,6 +217,8 @@ export function validateMatrix(repoRoot: string): string[] {
   if (!existsSync(legacyPath) || readFileSync(legacyPath, "utf8") !== expectedLegacy) {
     errors.push(LEGACY_MD_REL + " is out of sync with " + MATRIX_JSON_REL + "; run bun run parity:render");
   }
+
+  errors.push(...validateDifferenceRegistry(repoRoot, matrix));
 
   return errors;
 }

@@ -6,7 +6,7 @@ This document defines the target UI. The existing scaffold may still differ in s
 
 ## Approved parity decisions
 
-- Reproduce Tungsten's sections and behavior 1:1.
+- Treat Tungsten's sections and behavior as a floor, not a ceiling. AdminitY must be no worse than Tungsten; a divergence in our favor is marked intentional-difference.
 - Align all dimensions to the UI8Kit 8+4 grid. Standard controls are **40px** high; compact controls are **32px** high.
 - Use radii from the UI8Kit scale: **0, 4, 8, 12, 16px**, plus fully rounded shapes for pills and circles.
 - Use **Iconoir solid** icons. Where no good solid icon exists, use the corresponding **Iconoir regular** icon from the same family.

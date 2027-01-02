@@ -61,7 +61,7 @@ go build -o tasks ./cmd/tasks
 
 ## Backup and restore
 
-Create a backup from the panel (Plugins → Backups) or via CLI (`./adminity adminity:backup`). Backups are self-describing JSON files written to `<data>/backups/` with a SHA-256 checksum, all active-tenant datasets, panel metadata (roles, users, settings, views, notifications, activity), and uploaded media files.
+Create a backup from the panel (Plugins → Backups) or via CLI (`./adminity adminity:backup`). Backups are self-describing JSON files written to `<data>/backups/` with a SHA-256 checksum that detects file corruption, not tampering (HMAC signing is a follow-up after the tag), all active-tenant datasets, panel metadata (roles, users, settings, views, notifications, activity), and uploaded media files.
 
 To restore on a fresh installation:
 
@@ -212,7 +212,7 @@ Generated screens (`web/generated/`) are created at build time and gitignored. C
 
 ## Acknowledgements
 
-- [Tungsten](https://github.com/tungstengo/tungsten) (MIT) for the admin panel this project matches in capabilities and user experience.
+- [Tungsten](https://github.com/tungstengo/tungsten) (MIT) for the admin panel this project uses as a floor for basic admin UX. Parity is a regression net, not a ceiling: AdminitY may differ in its favor, and those differences are recorded as intentional-difference in e2e/parity/DIFFERENCES.md.
 - [Iconoir](https://iconoir.com/) (MIT) for the solid icon set.
 - [UI8Kit](https://github.com/ui8kit) for the component primitives and codegen engine.
 

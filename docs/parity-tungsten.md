@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE — do not edit by hand. Source of truth: docs/parity/tungsten.parity.json -->
 
-The parity matrix is now machine-readable and continuously tested against Tungsten.
+The parity matrix is machine-readable and tested against Tungsten. Parity is a floor and a regression net for basic admin UX, not a ceiling. A divergence in our favor is normal and is marked intentional-difference; each such row is recorded in e2e/parity/DIFFERENCES.md.
 
 - Machine-readable matrix: [docs/parity/tungsten.parity.json](parity/tungsten.parity.json)
 - Rendered matrix: [docs/parity/tungsten.md](parity/tungsten.md)
