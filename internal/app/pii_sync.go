@@ -110,7 +110,13 @@ func loadPIIAudit(ctx context.Context, st appkit.SQLStore, create bool) (map[pii
 	}
 	db := st.DB()
 	if create {
-		if _, err := db.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS _entity_meta (dataset_id VARCHAR(255) NOT NULL, field VARCHAR(255) NOT NULL, action VARCHAR(64) NOT NULL, actor TEXT NOT NULL, source TEXT NOT NULL, changed_at VARCHAR(64) NOT NULL, applied INTEGER NOT NULL, PRIMARY KEY (dataset_id, field, action))"); err != nil {
+		release, err := appkit.EnterWriteGate(ctx)
+		if err != nil {
+			return nil, err
+		}
+		_, err = db.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS _entity_meta (dataset_id VARCHAR(255) NOT NULL, field VARCHAR(255) NOT NULL, action VARCHAR(64) NOT NULL, actor TEXT NOT NULL, source TEXT NOT NULL, changed_at VARCHAR(64) NOT NULL, applied INTEGER NOT NULL, PRIMARY KEY (dataset_id, field, action))")
+		release()
+		if err != nil {
 			return nil, fmt.Errorf("create _entity_meta: %w", err)
 		}
 	}
@@ -265,6 +271,11 @@ func syncPIIModel(ctx context.Context, svc *service.CoreService, st appkit.SQLSt
 			if _, err := loadPIIAudit(ctx, st, true); err != nil {
 				return err
 			}
+			release, err := appkit.EnterWriteGate(ctx)
+			if err != nil {
+				return err
+			}
+			defer release()
 			tx, err := st.DB().BeginTx(ctx, nil)
 			if err != nil {
 				return err
@@ -294,7 +305,13 @@ func syncPIIModel(ctx context.Context, svc *service.CoreService, st appkit.SQLSt
 			}
 		}
 		for _, k := range fresh {
-			if _, err := st.DB().ExecContext(ctx, q("UPDATE _entity_meta SET applied = 1 WHERE dataset_id = ? AND field = ? AND action = 'pii_unflag'"), k.dataset, k.field); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			release, err := appkit.EnterWriteGate(ctx)
+			if err != nil {
+				return err
+			}
+			_, err = st.DB().ExecContext(ctx, q("UPDATE _entity_meta SET applied = 1 WHERE dataset_id = ? AND field = ? AND action = 'pii_unflag'"), k.dataset, k.field)
+			release()
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
 				return fmt.Errorf("complete PII unflag in _entity_meta: %w", err)
 			}
 		}

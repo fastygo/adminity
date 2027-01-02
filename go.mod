@@ -3,10 +3,9 @@ module github.com/fastygo/adminity
 go 1.27
 
 require (
-	github.com/fastygo/auth v0.0.0-20270101033604-1a932a2e0513
-	github.com/fastygo/core v0.0.0-20270102113525-46495dca1e36
+	github.com/fastygo/core v0.0.0-20270102131121-8749cd3431d6
 	github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592
-	github.com/fastygo/server v0.0.0-20270102055414-b39a5089b7c3
+	github.com/fastygo/server v0.0.0-20270102111453-dca1170cadc2
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
 	modernc.org/sqlite v1.64.0
@@ -16,6 +15,7 @@ require (
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/fastygo/auth v0.0.0-20270102102830-8a0a13da6f8c // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
