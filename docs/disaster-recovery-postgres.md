@@ -19,7 +19,7 @@ BACKUP_DIR="/backups/adminity-$(date -u +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 
 # 1. Dump PostgreSQL in custom compressed format (consistent MVCC snapshot).
-pg_dump --format=custom --no-owner --no-privileges --file="$BACKUP_DIR/adminity.dump" "$ADMINITY_DSN"
+pg_dump --format=custom --no-owner --no-privileges --exclude-table-data=sessions --file="$BACKUP_DIR/adminity.dump" "$ADMINITY_DSN"
 
 # 2. Verify the dump archive is readable and compute checksum.
 pg_restore --list "$BACKUP_DIR/adminity.dump" > "$BACKUP_DIR/adminity.dump.toc"
@@ -48,7 +48,11 @@ mkdir -p "$RESTORE_DATA"
 pg_restore --clean --if-exists --no-owner --no-privileges --exit-on-error \
   --dbname="$RESTORE_DSN" "$BACKUP_DIR/adminity.dump"
 
-# 3. Restore installation configuration files and .app_key from your secret store.
+# 3. Required immediately after pg_restore: clear sessions and remember-me tokens.
+#    The command takes the single-process lock and refuses while serve is running.
+ADMINITY_DATA="$RESTORE_DATA" ADMINITY_DSN="$RESTORE_DSN" ./adminity adminity:auth:reset-sessions
+
+# 4. Restore installation configuration files and .app_key from your secret store.
 for f in tenants.json auth.config.json; do
   if [ -f "$BACKUP_DIR/$f" ]; then
     cp "$BACKUP_DIR/$f" "$RESTORE_DATA/$f"
@@ -56,7 +60,7 @@ for f in tenants.json auth.config.json; do
 done
 install -m 0600 /path/to/secret-store/.app_key "$RESTORE_DATA/.app_key"
 
-# 4. Start AdminitY against the restored database and verify health + data.
+# 5. Start AdminitY against the restored database and verify health + data.
 ADMINITY_ENV=production ADMINITY_DEMO=0 \
   ADMINITY_DATA="$RESTORE_DATA" ADMINITY_DSN="$RESTORE_DSN" \
   ./adminity serve

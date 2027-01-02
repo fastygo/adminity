@@ -145,7 +145,7 @@ jobs:
           # Run pg_dump / pg_restore using the same postgres:17 image as the service container.
           mkdir -p "${{ runner.temp }}/pg-backup" "$RESTORE_DATA"
           docker run --rm --network host -v "${{ runner.temp }}/pg-backup:/backup" postgres:17 \
-            pg_dump --format=custom --no-owner --no-privileges --file=/backup/adminity.dump "$ADMINITY_DSN"
+            pg_dump --format=custom --no-owner --no-privileges --exclude-table-data=sessions --file=/backup/adminity.dump "$ADMINITY_DSN"
           docker run --rm --network host postgres:17 \
             psql "$ADMINITY_DSN" -c "DROP DATABASE IF EXISTS adminity_restored;"
           docker run --rm --network host postgres:17 \
@@ -153,6 +153,7 @@ jobs:
           docker run --rm --network host -v "${{ runner.temp }}/pg-backup:/backup" postgres:17 \
             pg_restore --clean --if-exists --no-owner --no-privileges --exit-on-error \
             --dbname="$RESTORE_DSN" /backup/adminity.dump
+          ADMINITY_DATA="$RESTORE_DATA" ADMINITY_DSN="$RESTORE_DSN" ./adminity adminity:auth:reset-sessions
           if [ -f "$ADMINITY_DATA/.app_key" ]; then
             install -m 0600 "$ADMINITY_DATA/.app_key" "$RESTORE_DATA/.app_key"
           fi
