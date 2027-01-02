@@ -19,7 +19,6 @@ import (
 	"github.com/fastygo/server/pkg/mount"
 	"github.com/fastygo/server/pkg/ports"
 	"github.com/fastygo/server/pkg/service"
-	"github.com/fastygo/server/pkg/store/sqlstore"
 
 	laravel "go.laravel.com"
 
@@ -87,7 +86,7 @@ func openMeta(ctx context.Context, dataDir string) (*meta.Store, error) {
 type Runtime struct {
 	*appkit.Runtime
 	crm           *crm.Module
-	sqlStore      *sqlstore.Store
+	sqlStore      appkit.SQLStore
 	media         ports.MediaStore
 	privacyMu     sync.Mutex
 	stopRetention func()

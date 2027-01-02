@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/fastygo/auth v0.0.0-20270101033604-1a932a2e0513
-	github.com/fastygo/core v0.0.0-20270102112146-8d147e544801
+	github.com/fastygo/core v0.0.0-20270102113525-46495dca1e36
 	github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592
 	github.com/fastygo/server v0.0.0-20270102055414-b39a5089b7c3
 	github.com/jackc/pgx/v5 v5.14.1

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/fastygo/core/appkit"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -102,7 +103,7 @@ type piiMode struct {
 
 type piiAuditKey struct{ dataset, field string }
 
-func loadPIIAudit(ctx context.Context, st *sqlstore.Store, create bool) (map[piiAuditKey]bool, error) {
+func loadPIIAudit(ctx context.Context, st appkit.SQLStore, create bool) (map[piiAuditKey]bool, error) {
 	recorded := map[piiAuditKey]bool{}
 	if st == nil {
 		return recorded, nil
@@ -156,7 +157,7 @@ func modelFields(raw json.RawMessage) map[string]bool {
 	return out
 }
 
-func syncPIIModel(ctx context.Context, svc *service.CoreService, st *sqlstore.Store, model json.RawMessage) error {
+func syncPIIModel(ctx context.Context, svc *service.CoreService, st appkit.SQLStore, model json.RawMessage) error {
 	admin := domain.OfflinePrincipal{}
 	all, err := svc.ListDatasets(ctx, admin)
 	if err != nil {

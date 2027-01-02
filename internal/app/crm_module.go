@@ -90,7 +90,7 @@ func CRMModule() appkit.Module {
 			backupSchedulerJob(),
 			{
 				Name: "crm.intake_retention",
-				Start: func(_ context.Context, rt *appkit.Runtime) (func(), error) {
+				Start: func(ctx context.Context, rt *appkit.Runtime) (func(), error) {
 					if mod == nil {
 						return nil, nil
 					}
@@ -102,7 +102,7 @@ func CRMModule() appkit.Module {
 							slog.Warn("Ignoring invalid ADMINITY_INTAKE_RETENTION_INTERVAL", "value", v)
 						}
 					}
-					ctx, cancel := context.WithCancel(context.Background())
+					ctx, cancel := context.WithCancel(ctx)
 					done := make(chan struct{})
 					tmp := &Runtime{Runtime: rt, crm: mod}
 					go func() {
