@@ -94,9 +94,9 @@ The design system goes with the core: `packages/tokens` (including skins), `pack
 
 ## Databases
 
-Current support in fastygo/server `pkg/store/factory`: memory, SQLite (`modernc.org/sqlite`), PostgreSQL (`pgx`) and
-MariaDB/MySQL. The supported Adminity profiles are SQLite and PostgreSQL. Existing MariaDB/MySQL and memory code is not
-removed by this decision, but those stores are outside the supported matrix. Adminity's core can already use PostgreSQL;
+Current support in fastygo/server `pkg/store/factory`: memory, SQLite (`modernc.org/sqlite`) and PostgreSQL (`pgx`).
+The supported Adminity profiles are SQLite and PostgreSQL. Existing memory code is not removed by this decision, but
+that store is outside the supported matrix. Adminity's core can already use PostgreSQL;
 `internal/meta/meta.go` opens only SQLite.
 
 Both supported stores use the existing `pkg/store/sqlstore` dialect interface: placeholders, DDL, upserts and unique

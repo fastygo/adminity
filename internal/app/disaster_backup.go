@@ -94,7 +94,7 @@ type DisasterRestoreOptions struct {
 }
 
 // resolveSQLitePath validates that dsn points to a local SQLite file and returns its cleaned absolute path.
-// Non-SQLite DSNs (such as PostgreSQL or MySQL) and in-memory SQLite DSNs return a clear error.
+// Non-SQLite DSNs (such as PostgreSQL) and in-memory SQLite DSNs return a clear error.
 func resolveSQLitePath(role, dsn string) (string, error) {
 	raw := strings.TrimSpace(dsn)
 	if raw == "" {
@@ -104,8 +104,6 @@ func resolveSQLitePath(role, dsn string) (string, error) {
 	switch {
 	case strings.HasPrefix(lower, "postgres://"), strings.HasPrefix(lower, "postgresql://"):
 		return "", fmt.Errorf("disaster-backup/restore supports SQLite file databases only; %s DSN uses PostgreSQL (use pg_dump/pg_restore as documented in docs/disaster-recovery-postgres.md)", role)
-	case strings.HasPrefix(lower, "mysql://"), strings.HasPrefix(lower, "mariadb://"):
-		return "", fmt.Errorf("disaster-backup/restore supports SQLite file databases only; %s DSN uses %s", role, strings.SplitN(lower, "://", 2)[0])
 	case strings.HasPrefix(lower, "memory://"), lower == ":memory:", strings.Contains(lower, "mode=memory"), strings.HasPrefix(lower, "file::memory:"):
 		return "", fmt.Errorf("disaster-backup/restore does not support in-memory SQLite for %s database", role)
 	}

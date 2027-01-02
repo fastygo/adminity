@@ -4,23 +4,21 @@ go 1.27
 
 require (
 	github.com/fastygo/auth v0.0.0-20270101033604-1a932a2e0513
-	github.com/fastygo/core v0.0.0-20270102050638-f86d18f67e06
+	github.com/fastygo/core v0.0.0-20270102050746-904426301fe3
 	github.com/fastygo/crm v0.0.0-20261231121313-e2810f5b3592
-	github.com/fastygo/server v0.0.0-20270101205702-4862e332919a
+	github.com/fastygo/server v0.0.0-20270102044832-4d6d47d1ccf1
 	github.com/jackc/pgx/v5 v5.14.1
 	go.laravel.com v0.7.0
 	modernc.org/sqlite v1.64.0
 )
 
 require (
-	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
-	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect

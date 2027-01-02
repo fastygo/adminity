@@ -118,8 +118,6 @@ func loadPIIAudit(ctx context.Context, st *sqlstore.Store, create bool) (map[pii
 	switch st.Dialect().Name() {
 	case "postgres":
 		probe = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = '_entity_meta'"
-	case "mariadb":
-		probe = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '_entity_meta'"
 	}
 	if err := db.QueryRowContext(ctx, probe).Scan(&exists); err != nil {
 		return nil, fmt.Errorf("check _entity_meta: %w", err)

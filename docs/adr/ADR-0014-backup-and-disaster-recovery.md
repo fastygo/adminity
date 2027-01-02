@@ -25,7 +25,7 @@ An independent production audit identified two data-recovery defects:
 - `CreateDisasterBackup` derives the three required database roles (`core`, `meta`, `auth`) from the active configuration (`ADMINITY_DSN`, `ADMINITY_META_DSN`, `ADMINITY_AUTH_DSN`).
 - Identical SQLite paths across roles are deduplicated into a single online `VACUUM INTO` snapshot with all covered roles recorded in `manifest.json`.
 - Missing required SQLite databases fail immediately; no required database is ever silently skipped.
-- Non-SQLite DSNs (PostgreSQL, MySQL/MariaDB) and in-memory SQLite DSNs fail with a clear error pointing PostgreSQL operators to `docs/disaster-recovery-postgres.md`.
+- Non-SQLite DSNs (such as PostgreSQL) and in-memory SQLite DSNs fail with a clear error pointing PostgreSQL operators to `docs/disaster-recovery-postgres.md`.
 - Installation configuration files (`tenants.json`, `auth.config.json`) are included in the archive with `sourcePath` and `targetRel` metadata. `.app_key` remains excluded by default (`--include-key` opts in).
 - `RestoreDisasterBackup` verifies manifest version 2, SHA-256 checksums, SQLite `PRAGMA integrity_check`, and that all three required roles (`core`, `meta`, `auth`) are covered before atomically swapping files to their configured destinations with rollback on any error.
 
