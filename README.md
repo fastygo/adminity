@@ -103,6 +103,17 @@ Memberships match by username or email (case-insensitive). Users without a membe
 | `ADMINITY_MAIL_LOG` | `<data>/mail.log` | Log file path for the default `log` mail transport |
 | `ADMINITY_PATH` | `/admin` | Panel mount path; nested paths such as `/a/b/admin` are supported |
 | `ADMINITY_BRAND` | `Adminity` | Brand name |
+| `ADMINITY_MAX_REQUEST_BYTES` | `1MB` (1 MiB) | Maximum body of panel API, module and MCP requests. Bytes, or a size with a KB, MB or GB suffix. Media uploads keep their own upload limit |
+| `ADMINITY_MAX_SNAPSHOT_BYTES` | `256MB` (256 MiB) | Maximum body of CSV imports |
+| `ADMINITY_MAX_SNAPSHOT_IMPORTS` | `1` | Maximum number of CSV imports running at the same time. Another import is rejected with HTTP 503, `Retry-After: 1` and `snapshot_import_busy` |
+| `ADMINITY_SNAPSHOT_EXPORT_WAIT` | `5s` | How long a snapshot export may wait for a slot in fastygo/server. The panel does not mount that endpoint; startup still rejects a negative or invalid value |
+| `ADMINITY_REQUEST_BODY_IDLE_TIMEOUT` | `10s` | Maximum stall while reading an ordinary request body. Validated at startup; applied by core after fastygo/server exports its progress-deadline helper |
+| `ADMINITY_REQUEST_BODY_WINDOW` | `20s` | Window used to check minimum throughput of an ordinary request body |
+| `ADMINITY_REQUEST_BODY_MIN_BYTES` | `128KB` (128 KiB) | Minimum bytes required in each complete ordinary-body window |
+| `ADMINITY_SNAPSHOT_IMPORT_IDLE_TIMEOUT` | `30s` | Maximum stall while reading a large import body |
+| `ADMINITY_SNAPSHOT_IMPORT_WINDOW` | `40s` | Window used to check minimum throughput of a large import |
+| `ADMINITY_SNAPSHOT_IMPORT_MIN_BYTES` | `256KB` (256 KiB) | Minimum bytes required in each complete large-import window |
+| `GOMEMLIMIT` | unset | Go soft memory limit. When unset on Linux, startup sets it to about 90% of the cgroup v2 memory limit (the Incus container limit) and logs the chosen value; it does nothing when the cgroup has no limit |
 | CRM_INTAKE_RETENTION | 30d | Single retention setting for un-promoted intake, read by the CRM module (7d, 72h, or 0 to disable). Adminity passes the environment through to CRM. The former ADMINITY_INTAKE_RETENTION is removed; startup fails if it is set. Promoted intake and permanently erased contacts are scrubbed immediately, including outbox and idempotency copies |
 | ADMINITY_INTAKE_RETENTION_INTERVAL | 1h | Interval of the intake retention sweep; a sweep also runs at startup |
 | ADMINITY_PII_UNFLAG | empty | Fallback used only when no migration file exists. Comma-separated specific collection.field entries, such as contacts.phone. Each approval is one-time |

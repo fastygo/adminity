@@ -197,9 +197,25 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		rt.Close()
 		return nil, err
 	}
+	limits, err := appkit.ResolveBodyLimits(0, 0, 0)
+	if err != nil {
+		rt.Close()
+		return nil, err
+	}
+	if _, err := appkit.ResolveSnapshotExportWait(0); err != nil {
+		rt.Close()
+		return nil, err
+	}
+	if _, err := appkit.ResolveBodyDeadlines(appkit.BodyDeadlines{}); err != nil {
+		rt.Close()
+		return nil, err
+	}
 	cfg := panel.Config{
-		Social: social,
-		Path:   env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
+		MaxRequestBytes:    limits.MaxRequestBytes,
+		MaxSnapshotBytes:   limits.MaxSnapshotBytes,
+		MaxSnapshotImports: limits.MaxSnapshotImports,
+		Social:             social,
+		Path:               env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
 		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
 		// Upload bytes live in the fastygo/server blob store of the database selected by ADMINITY_DSN.
 		Media:  rt.media,
@@ -233,6 +249,10 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		return nil, err
 	}
 	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
+	if err := rt.Panel.InitError(); err != nil {
+		rt.Close()
+		return nil, err
+	}
 	if err := registerExtraLocales(rt.Panel); err != nil {
 		rt.Close()
 		return nil, err
