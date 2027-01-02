@@ -28,7 +28,7 @@
     "test:upgrade": "bun scripts/test-upgrade.ts"
   },
   "dependencies": {
-    "@fastygo/core-workspace": "github:fastygo/core#31eb99881bd060cde6eafc5a964f53dc1870146b",
+    "@fastygo/core-workspace": "github:fastygo/core#82f6cf5e57ad837ddd947df294076396e9859ef7",
     "prosemirror-model": "^1.25.0",
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.40.0",
