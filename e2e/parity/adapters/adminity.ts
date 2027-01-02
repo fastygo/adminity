@@ -814,10 +814,21 @@ export async function runAdminityScenarios(
             throw new Error(`AdminitY forgot/bad-reset unexpected statuses: ${JSON.stringify(step1)}`);
           }
           const mailLogPath = join(inst.dataDir, "mail.log");
-          const mailLog = existsSync(mailLogPath) ? readFileSync(mailLogPath, "utf8") : "";
-          const tokenMatch = mailLog.match(/reset-password\/([A-Za-z0-9._-]+)/) || mailLog.match(/token=([A-Za-z0-9._-]+)/);
+          // Reset mail is queued, so the log can lag the forgot-password response.
+          // Accept a token only when the link is complete (token followed by ?email=),
+          // so a partially written line cannot yield a truncated token and HTTP 422.
+          const completeLink = /reset-password\/([A-Za-z0-9._-]+)\?email=/;
+          let mailLog = "";
+          let tokenMatch: RegExpMatchArray | null = null;
+          const mailDeadline = Date.now() + 15000;
+          while (Date.now() < mailDeadline) {
+            mailLog = existsSync(mailLogPath) ? readFileSync(mailLogPath, "utf8") : "";
+            tokenMatch = mailLog.match(completeLink);
+            if (tokenMatch?.[1]) break;
+            await page.waitForTimeout(100);
+          }
           if (!tokenMatch?.[1]) {
-            throw new Error(`No reset token found in ${mailLogPath} (len=${mailLog.length})`);
+            throw new Error(`No complete reset link found in ${mailLogPath} (len=${mailLog.length})`);
           }
           const realToken = tokenMatch[1];
           const resetRes = await fetch(`${inst.base}/admin/api/auth/reset-password`, {
@@ -826,7 +837,7 @@ export async function runAdminityScenarios(
             body: JSON.stringify({ email: resetEmail, token: realToken, password: newPass, passwordConfirmation: newPass }),
           });
           if (resetRes.status !== 200) {
-            throw new Error(`AdminitY reset-password failed with HTTP ${resetRes.status}`);
+            throw new Error(`AdminitY reset-password failed with HTTP ${resetRes.status}: ${(await resetRes.text()).slice(0, 300)}`);
           }
           // Browser login in a fresh context: the reset must leave a password the login form accepts.
           const fresh = await context.browser()!.newContext();

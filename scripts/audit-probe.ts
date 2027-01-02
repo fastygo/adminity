@@ -213,10 +213,19 @@ async function runInstall(source?: FirstRunResult): Promise<FirstRunResult | voi
           const el = document.querySelector(".content");
           return !!el && (el.textContent || "").trim().length > 0;
         });
+        if (path === "d/crm") {
+          // Dashboard widgets load after the shell text appears. Wait until the
+          // deals count is rendered before asserting that production has no demo deals.
+          await page.waitForFunction(() => {
+            const el = document.querySelector(".content");
+            const text = el?.textContent || "";
+            return text.includes("Deals") && /\b0\b/.test(text);
+          }, undefined, { timeout: 15000 }).catch(() => {});
+        }
         const text = await page.locator(".content").innerText();
         assert(text.trim().length > 0 && !/Not found/i.test(text), `page /admin/${path} failed to render`);
         if (path === "d/crm") {
-          assert(text.includes("Deals") && text.includes("0"), `expected 0 demo deals in production d/crm, got: ${text.slice(0, 120)}`);
+          assert(text.includes("Deals") && /\b0\b/.test(text), `expected 0 demo deals in production d/crm, got: ${text.slice(0, 120)}`);
         }
       }
       assert(pageErrors.length === 0, `uncaught JS errors on install 1: ${pageErrors.join("; ")}`);

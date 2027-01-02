@@ -422,15 +422,17 @@ export async function runTungstenScenarios(
               headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": xsrf },
               body: JSON.stringify({ id: target.id }),
             });
-            const s2 = await (await fetch("/admin/api/schema", { cache: "no-store" })).json();
-            return { ok: res.ok, status: res.status, before: current1, target: target.id, after: s2.tenant?.id || "", count: tenants.length };
+            return { ok: res.ok, status: res.status, before: current1, target: target.id, count: tenants.length };
           });
-          if (!sw.ok || sw.after !== sw.target) {
+          if (!sw.ok) {
             throw new Error(`Tungsten tenant switch failed: ${JSON.stringify(sw)}`);
           }
-          // Wait until the switch is persisted: two consecutive fresh reads must report the target.
-          // A read that still shows the previous tenant means the session write has not landed yet.
-          await waitForPersistedTungstenTenant(page, sw.target);
+          // The schema read immediately after POST can still show the previous tenant
+          // until the session write lands. Wait for two consecutive reads of the target.
+          const after = await waitForPersistedTungstenTenant(page, sw.target);
+          if (after !== sw.target) {
+            throw new Error(`Tungsten tenant switch failed: ${JSON.stringify({ ...sw, after })}`);
+          }
           await page.reload();
           const afterReload = await waitForPersistedTungstenTenant(page, sw.target);
 
@@ -438,7 +440,7 @@ export async function runTungstenScenarios(
             scenarioId: sc.id,
             app: "tungsten",
             status: "passed",
-            operationResult: `Switched tenant from ${sw.before} to ${sw.after} (${sw.count} tenants).`,
+            operationResult: `Switched tenant from ${sw.before} to ${after} (${sw.count} tenants).`,
             availableActions: ["switch-tenant", "view-scoped-records"],
             stateAfterReload: `Active tenant remained ${afterReload} after reload.`,
             durationMs: Date.now() - started,
@@ -1495,11 +1497,11 @@ export async function runTungstenScenarios(
             await page.evaluate(async (id) => {
               const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
               const res = await fetch("/admin/api/tenant", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": m ? decodeURIComponent(m[1]) : "" }, body: JSON.stringify({ id }) });
-              const after = (await (await fetch("/admin/api/schema", { cache: "no-store" })).json()).tenant?.id || "";
-              return { ok: res.ok, after };
+              return { ok: res.ok };
             }, id);
           const sw = await switchTenant(other);
-          if (!sw.ok || sw.after !== other) throw new Error(`Tungsten tenant switch for chart filter failed: ${JSON.stringify(sw)}`);
+          if (!sw.ok) throw new Error(`Tungsten tenant switch for chart filter failed: ${JSON.stringify(sw)}`);
+          await waitForPersistedTungstenTenant(page, other);
           const exp2 = expectedSeries(other);
           const s2 = compare(`tenant ${other}`, exp2, await renderedSeries());
           if (exp2.total === exp1.total && JSON.stringify(exp2.byCategory) === JSON.stringify(exp1.byCategory)) {
@@ -1510,7 +1512,8 @@ export async function runTungstenScenarios(
           if (afterReload.current !== other) throw new Error(`Tenant ${other} did not persist after reload: ${afterReload.current}`);
           compare(`tenant ${other} after reload`, exp2, await renderedSeries());
           const back = await switchTenant(t1.current);
-          if (!back.ok || back.after !== t1.current) throw new Error(`Could not switch back to ${t1.current}`);
+          if (!back.ok) throw new Error(`Could not switch back to ${t1.current}`);
+          await waitForPersistedTungstenTenant(page, t1.current);
           outcomes.push({
             scenarioId: sc.id,
             app: "tungsten",
