@@ -461,6 +461,9 @@ export async function tungstenListTabs(page: Page, base: string, workDir: string
 export async function tungstenHealth(page: Page, base: string, workDir: string): Promise<string> {
   await sessionReady(page);
   const db = new Database(join(workDir, "database.sqlite"));
+  // The running Tungsten process writes the same SQLite file. Without a busy
+  // timeout this connection fails immediately with "database is locked".
+  db.run("PRAGMA busy_timeout = 10000");
   const previous = db.query("SELECT * FROM health_state WHERE key = 'scheduler'").all() as any[];
   const check = async (scheduler: "ok" | "fail", schedulerDetail: RegExp) => {
     const body = await api(page, "GET", "/pages/health");
