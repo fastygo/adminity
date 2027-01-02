@@ -1094,6 +1094,182 @@
         ]
       }
     },
+    "/admin/api/modules/crm/extensions/scripts/{file}": {
+      "get": {
+        "operationId": "get_api_modules_crm_extensions_scripts_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "crm module route",
+        "tags": [
+          "module:crm"
+        ],
+        "x-module": "crm"
+      }
+    },
+    "/admin/api/modules/crm/extensions/widgets": {
+      "get": {
+        "operationId": "get_api_modules_crm_extensions_widgets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "crm module route",
+        "tags": [
+          "module:crm"
+        ],
+        "x-module": "crm"
+      },
+      "post": {
+        "operationId": "post_api_modules_crm_extensions_widgets",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "crm module route",
+        "tags": [
+          "module:crm"
+        ],
+        "x-module": "crm"
+      }
+    },
+    "/admin/api/modules/crm/extensions/widgets/{name}": {
+      "delete": {
+        "operationId": "delete_api_modules_crm_extensions_widgets_name",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "crm module route",
+        "tags": [
+          "module:crm"
+        ],
+        "x-module": "crm"
+      }
+    },
     "/admin/api/modules/crm/{dataset}/intake-promote": {
       "post": {
         "operationId": "post_api_modules_crm_dataset_intake_promote",

@@ -8,8 +8,6 @@ import (
 	"net/http"
 	"time"
 
-	laravel "go.laravel.com"
-
 	"github.com/fastygo/core/appkit"
 	"github.com/fastygo/core/meta"
 	"github.com/fastygo/core/panel"
@@ -19,6 +17,8 @@ import (
 	"github.com/fastygo/server/pkg/ports"
 	"github.com/fastygo/server/pkg/service"
 )
+
+var crmRuntimeModule *crm.Module
 
 // CRMModule returns the self-contained CRM domain module for appkit.
 func CRMModule() appkit.Module {
@@ -59,6 +59,7 @@ func CRMModule() appkit.Module {
 				return err
 			}
 			mod = m
+			crmRuntimeModule = m
 			return rt.Svc.RegisterModule(m)
 		},
 		Mount: func(ctx context.Context, svc *service.CoreService) error {
@@ -80,7 +81,7 @@ func CRMModule() appkit.Module {
 					if mod == nil {
 						return nil
 					}
-					tmp := &Runtime{Svc: rt.Svc, crm: mod}
+					tmp := &Runtime{Runtime: rt, crm: mod}
 					return tmp.scrubIntake(ctx, time.Now().UTC())
 				},
 			},
@@ -103,7 +104,7 @@ func CRMModule() appkit.Module {
 					}
 					ctx, cancel := context.WithCancel(context.Background())
 					done := make(chan struct{})
-					tmp := &Runtime{Svc: rt.Svc, crm: mod}
+					tmp := &Runtime{Runtime: rt, crm: mod}
 					go func() {
 						defer close(done)
 						t := time.NewTicker(interval)
@@ -139,7 +140,7 @@ func CRMModule() appkit.Module {
 				if mod == nil {
 					return nil
 				}
-				tmp := &Runtime{Svc: rt.Svc, crm: mod}
+				tmp := &Runtime{Runtime: rt, crm: mod}
 				return tmp.scrubIntake(ctx, time.Now().UTC())
 			}
 		},
@@ -147,7 +148,7 @@ func CRMModule() appkit.Module {
 			if err := registerExtraLocales(rt.Panel); err != nil {
 				return err
 			}
-			tmp := &Runtime{Svc: rt.Svc, Panel: rt.Panel, sqlStore: rt.SQLStore, crm: mod}
+			tmp := &Runtime{Runtime: rt, sqlStore: rt.SQLStore, crm: mod}
 			registerPIIUnflag(tmp)
 			registerExtensionRoutes(rt.Panel)
 			rt.Panel.AddPage(panel.CustomPage{
@@ -216,16 +217,12 @@ func AppConfig(ui fs.FS) appkit.Config {
 	}
 	return appkit.Config{
 		IdleTimeout: idle,
-		AppName: "adminity",
-		Brand:   env("ADMINITY_BRAND", "Adminity"),
-		Version: Version,
-		Path:    env("ADMINITY_PATH", "/admin"),
-		DataDir: DataDir(),
-		UI:      ui,
-		Modules: Modules(),
-		ExtraCommands: []laravel.Command{
-			&disasterBackupCmd{},
-			&disasterRestoreCmd{},
-		},
+		AppName:     "adminity",
+		Brand:       env("ADMINITY_BRAND", "Adminity"),
+		Version:     Version,
+		Path:        env("ADMINITY_PATH", "/admin"),
+		DataDir:     DataDir(),
+		UI:          ui,
+		Modules:     Modules(),
 	}
 }

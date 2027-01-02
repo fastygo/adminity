@@ -189,7 +189,7 @@ func TestDisasterBackupAcceptanceAndAtomicRestore(t *testing.T) {
 		InputPath: archivePath,
 		TargetDir: failTarget,
 		KeyFile:   separateKey,
-		beforeCommit: func(_, _ string) error {
+		BeforeCommit: func(_, _ string) error {
 			return errors.New("simulated power loss")
 		},
 	})

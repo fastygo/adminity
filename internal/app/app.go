@@ -7,17 +7,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"log/slog"
-	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
-	"time"
-
-	fgauth "github.com/fastygo/auth"
-	laravel "go.laravel.com"
 
 	"github.com/fastygo/crm/pkg/crm"
 	"github.com/fastygo/crm/pkg/presets/sales"
@@ -25,11 +19,11 @@ import (
 	"github.com/fastygo/server/pkg/mount"
 	"github.com/fastygo/server/pkg/ports"
 	"github.com/fastygo/server/pkg/service"
-	"github.com/fastygo/server/pkg/store/factory"
 	"github.com/fastygo/server/pkg/store/sqlstore"
 
+	laravel "go.laravel.com"
+
 	"github.com/fastygo/core/appkit"
-	"github.com/fastygo/core/storage"
 
 	"github.com/fastygo/core/meta"
 	"github.com/fastygo/core/panel"
@@ -37,38 +31,6 @@ import (
 
 // Version is the Adminity version.
 const Version = "0.1.0-dev"
-
-// Runtime holds the opened core and panel store.
-type Runtime struct {
-	crm           *crm.Module
-	sqlStore      *sqlstore.Store
-	auth          *authStore
-	httpHandler   http.Handler
-	privacyMu     sync.Mutex
-	stopRetention func()
-	Svc           *service.CoreService
-	Meta          *meta.Store
-	Users         *fgauth.Users
-	Tokens        *fgauth.TokenGuard
-	Panel         *panel.Panel
-	media         ports.MediaStore
-	close         []func() error
-}
-
-// Close releases databases.
-func (rt *Runtime) Close() error {
-	rt.privacyMu.Lock()
-	stop := rt.stopRetention
-	rt.stopRetention = nil
-	rt.privacyMu.Unlock()
-	if stop != nil {
-		stop()
-	}
-	for _, c := range rt.close {
-		_ = c()
-	}
-	return nil
-}
 
 func env(key, def string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
@@ -121,159 +83,59 @@ func openMeta(ctx context.Context, dataDir string) (*meta.Store, error) {
 	return m, nil
 }
 
-// OpenStores opens the core store and the panel store and registers the CRM module.
-func OpenStores(ctx context.Context) (*Runtime, error) {
-	dataDir := DataDir()
-	if err := os.MkdirAll(dataDir, 0o750); err != nil {
-		return nil, err
-	}
-	st, err := factory.Open(ctx, env("ADMINITY_DSN", "sqlite://"+filepath.Join(dataDir, "adminity.db")))
-	if err != nil {
-		return nil, err
-	}
-	original := st
-	st = wrapProfileStore(st)
-	svc := service.NewCoreService(st, st, st, st, st)
-	m, err := openMeta(ctx, dataDir)
-	if err != nil {
-		st.Close()
-		return nil, err
-	}
-	authDB, err := openAuthStore(ctx, dataDir, DevMode())
-	if err != nil {
-		m.Close()
-		st.Close()
-		return nil, err
-	}
-	rt := &Runtime{
-		Svc:    svc,
-		Meta:   m,
-		auth:   authDB,
-		Users:  authDB.users,
-		Tokens: authDB.tokens,
-		media:  original,
-		close:  []func() error{st.Close, m.Close, authDB.Close},
-	}
-	profileSQLStore(rt, st)
-	if env("ADMINITY_INTAKE_RETENTION", "") != "" {
-		rt.Close()
-		return nil, fmt.Errorf("intake retention: ADMINITY_INTAKE_RETENTION is no longer supported; set CRM_INTAKE_RETENTION instead")
-	}
-	if err := registerProfileModule(ctx, rt, st); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	return rt, nil
+// Runtime is the Adminity view of the shared appkit runtime.
+type Runtime struct {
+	*appkit.Runtime
+	crm           *crm.Module
+	sqlStore      *sqlstore.Store
+	media         ports.MediaStore
+	privacyMu     sync.Mutex
+	stopRetention func()
 }
 
-// Open opens the stores, seeds the demo datasets in development and builds the panel.
-func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
-	rt, err := OpenStores(ctx)
-	if err != nil {
-		return nil, err
+func wrapRuntime(core *appkit.Runtime) *Runtime {
+	if core == nil {
+		return nil
 	}
-	dev := DevMode()
-	if dev && env("ADMINITY_DEMO", "1") == "1" {
-		if err := seedProfile(ctx, rt.Svc); err != nil {
-			rt.Close()
-			return nil, fmt.Errorf("seed demo: %w", err)
-		}
+	return &Runtime{
+		Runtime:  core,
+		crm:      crmRuntimeModule,
+		sqlStore: core.SQLStore,
+		media:    core.Media,
 	}
-	if err := rt.syncProfilePII(ctx); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	if err := mountProfile(ctx, rt.Svc); err != nil {
-		rt.Close()
-		return nil, fmt.Errorf("mount %s: %w", BuildProfile, err)
-	}
-	if err := mount.CheckMounts(ctx, rt.Svc); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	rt.Svc.RequireMounts()
-	social, err := loadSocialAuth(DataDir())
-	if err != nil {
-		rt.Close()
-		return nil, err
-	}
-	limits, err := appkit.ResolveBodyLimits(0, 0, 0)
-	if err != nil {
-		rt.Close()
-		return nil, err
-	}
-	if _, err := appkit.ResolveSnapshotExportWait(0); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	deadlines, err := appkit.ResolveBodyDeadlines(appkit.BodyDeadlines{})
-	if err != nil {
-		rt.Close()
-		return nil, err
-	}
-	cfg := panel.Config{
-		BodyDeadlines:      deadlines,
-		MaxRequestBytes:    limits.MaxRequestBytes,
-		MaxSnapshotBytes:   limits.MaxSnapshotBytes,
-		MaxSnapshotImports: limits.MaxSnapshotImports,
-		Social:             social,
-		Path:               env("ADMINITY_PATH", "/admin"), Brand: env("ADMINITY_BRAND", "Adminity"),
-		Dev: dev, UI: ui, DataDir: DataDir(), Version: Version,
-		// Upload bytes live in the fastygo/server blob store of the database selected by ADMINITY_DSN.
-		Media:  rt.media,
-		Users:  rt.Users,
-		Tokens: rt.Tokens,
-	}
-	tenantsCfg, err := loadTenantsConfig(DataDir())
-	if err != nil {
-		rt.Close()
-		return nil, err
-	}
-	if tenantsCfg != nil {
-		cfg.Tenancy = tenantsCfg.panelTenancy()
-	} else if dev && env("ADMINITY_DEMO", "1") == "1" {
-		cfg.Tenancy = &panel.Tenancy{
-			Label:        "Workspace",
-			TenantScoped: profileTenantScoped(),
-			All: func(_ context.Context) []panel.Tenant {
-				return profileTenants()
-			},
-			Of: func(_ context.Context, _ meta.Session) []panel.Tenant {
-				return profileTenants()
-			},
-		}
-	}
-	if rt.sqlStore != nil {
-		cfg.IndexLister = rt.sqlStore.ListIndexes
-	}
-	if err := rt.scrubIntake(ctx, time.Now().UTC()); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	rt.Panel = panel.New(rt.Svc, rt.Meta, cfg)
-	if err := rt.Panel.InitError(); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	if err := registerExtraLocales(rt.Panel); err != nil {
-		rt.Close()
-		return nil, err
-	}
-	rt.Panel.AddErasureHook(profileErasureHook(rt))
-	rt.Panel.AddRestoreHook(func(ctx context.Context) error {
-		return rt.scrubIntake(ctx, time.Now().UTC())
-	})
-	registerProfileRoutes(rt)
-	if err := rt.migrateUploads(ctx); err != nil {
-		rt.Close()
-		return nil, err
-	}
+}
 
-	if err := rt.Panel.SeedRoles(ctx); err != nil {
-		rt.Close()
+// Close stops retention and releases the shared runtime.
+func (rt *Runtime) Close() error {
+	rt.privacyMu.Lock()
+	stop := rt.stopRetention
+	rt.stopRetention = nil
+	rt.privacyMu.Unlock()
+	if stop != nil {
+		stop()
+	}
+	if rt.Runtime == nil {
+		return nil
+	}
+	return rt.Runtime.Close()
+}
+
+// OpenStores opens the core store and the panel store through appkit.
+func OpenStores(ctx context.Context) (*Runtime, error) {
+	core, err := appkit.OpenStores(ctx, AppConfig(nil))
+	if err != nil {
 		return nil, err
 	}
-	return rt, nil
+	return wrapRuntime(core), nil
+}
+
+// Open opens the stores, seeds the demo datasets in development and builds the panel through appkit.
+func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
+	core, err := appkit.Open(ctx, AppConfig(ui))
+	if err != nil {
+		return nil, err
+	}
+	return wrapRuntime(core), nil
 }
 
 const productionLoginMessage = "Create a user with adminity:make-user --email <email> --password <password> --role admin to sign in."
@@ -418,25 +280,6 @@ func CRMFieldPresentations() []panel.FieldPresentation {
 		},
 		FilterOrder: []string{"pipeline", "stage", "contactId", "status", "lastActivityAt"},
 	}}
-}
-
-// migrateUploads moves file-based uploads (<data>/uploads/<digest>, indexed in the meta uploads table)
-// into the media store, following core ADR-0002. It is idempotent; the old files and table stay as a backup.
-func (rt *Runtime) migrateUploads(ctx context.Context) error {
-	legacy := storage.Dir{Root: DataDir()}
-	res, err := rt.Panel.MigrateFileUploads(ctx, func(ctx context.Context, digest string) ([]byte, error) {
-		return legacy.Get(ctx, "uploads/"+digest)
-	})
-	if err != nil {
-		return fmt.Errorf("migrate uploads: %w", err)
-	}
-	for _, s := range res.Skipped {
-		slog.Warn("Legacy upload not migrated: file missing or digest mismatch", "upload", s)
-	}
-	if res.Rows > 0 && res.Migrated != res.Rows {
-		slog.Warn("Legacy uploads migrated partially", "rows", res.Rows, "migrated", res.Migrated)
-	}
-	return nil
 }
 
 // CRMDashboards registers the CRM dashboard with stat, trend, chart and table widgets.
