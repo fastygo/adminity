@@ -119,6 +119,12 @@ Memberships match by username or email (case-insensitive). Users without a membe
 | ADMINITY_PII_UNFLAG | empty | Fallback used only when no migration file exists. Comma-separated specific collection.field entries, such as contacts.phone. Each approval is one-time |
 | ADMINITY_PII_UNFLAG_FILE | <data>/pii-unflag.txt | Primary path for one-time approvals to remove pii flags. A migration file with one collection.field entry per line, such as contacts.phone. See Removing PII flags |
 
+## Caddy in front
+
+When Caddy terminates client connections, set `read_header`, `read_body` and `idle` timeouts, and limit request bodies.
+
+Use a moderate global `read_body` timeout and `request_body` `max_size` of 1 MiB. Put snapshot and import endpoints in a separate route block with `max_size` 256 MiB and no hard total read time. Slow clients on those routes are cut by the server progress deadlines, so an honest large import is not cut by a proxy total-read timeout.
+
 ## Social sign-in
 
 Social sign-in is disabled unless `auth.config.json` or a tenant's saved auth constructor configuration configures providers. Copy `auth.config.example.json` to `auth.config.json` in the working directory or in `ADMINITY_DATA`, or set `ADMINITY_AUTH_CONFIG` to the file's path. The working-directory file takes precedence over the data-directory file. Restart the server after changing the configuration.

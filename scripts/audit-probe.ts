@@ -207,7 +207,12 @@ async function runInstall(source?: FirstRunResult): Promise<FirstRunResult | voi
       ]) {
         await page.goto(base + "/admin/" + path);
         await page.waitForSelector(".content");
-        await page.waitForTimeout(300);
+        // The shell's .content exists before a lazy screen chunk renders.
+        // Wait for the screen text instead of a fixed delay.
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".content");
+          return !!el && (el.textContent || "").trim().length > 0;
+        });
         const text = await page.locator(".content").innerText();
         assert(text.trim().length > 0 && !/Not found/i.test(text), `page /admin/${path} failed to render`);
         if (path === "d/crm") {
