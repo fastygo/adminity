@@ -19,7 +19,7 @@ const en = dict("en");
 const ru = dict("ru");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const port: number = await new Promise((done) => {
+let port: number = await new Promise((done) => {
   const s = createServer();
   s.listen(0, "127.0.0.1", () => {
     const a = s.address();
@@ -27,7 +27,7 @@ const port: number = await new Promise((done) => {
     s.close(() => done(p));
   });
 });
-const base = "http://localhost:" + port;
+let base = "http://localhost:" + port;
 
 type Grant = { challenge: string; redirect: string };
 const grants = new Map<string, Grant>();
@@ -120,9 +120,33 @@ async function stop() {
     server = undefined;
   }
 }
+async function freePort(): Promise<number> {
+  return await new Promise((done) => {
+    const s = createServer();
+    s.listen(0, "127.0.0.1", () => {
+      const a = s.address();
+      const p = typeof a === "object" && a ? a.port : 18093;
+      s.close(() => done(p));
+    });
+  });
+}
 async function start(config: string) {
   await stop();
-  server = Bun.spawn([bin, "serve"], { cwd: temp, env: { ...baseEnv, ADMINITY_AUTH_CONFIG: config }, stdout: "pipe", stderr: "pipe" });
+  for (let attempt = 0; attempt < 5; attempt++) {
+    logs = "";
+    server = Bun.spawn([bin, "serve"], { cwd: temp, env: { ...baseEnv, ADMINITY_AUTH_CONFIG: config, SERVER_PORT: String(port), APP_URL: base }, stdout: "pipe", stderr: "pipe" });
+    const started = await waitForServer();
+    if (started) return;
+    await stop();
+    if (!logs.includes("address already in use")) break;
+    port = await freePort();
+    base = "http://localhost:" + port;
+    baseEnv.SERVER_PORT = String(port);
+    baseEnv.APP_URL = base;
+  }
+  throw new Error("server did not start");
+}
+async function waitForServer(): Promise<boolean> {
   for (const stream of [server.stdout, server.stderr]) {
     if (stream && typeof stream !== "number") {
       void (async () => {
@@ -137,10 +161,11 @@ async function start(config: string) {
     }
   }
   for (let i = 0; i < 80; i++) {
-    try { if ((await fetch(base + "/admin/")).ok) return; } catch {}
+    try { if ((await fetch(base + "/admin/")).ok) return true; } catch {}
+    if (logs.includes("address already in use")) return false;
     await sleep(250);
   }
-  throw new Error("server did not start");
+  return false;
 }
 
 function withDB<T>(fn: (db: Database) => T): T {
