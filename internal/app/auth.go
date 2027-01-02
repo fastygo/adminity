@@ -220,6 +220,7 @@ func (rt *Runtime) Handler() (http.Handler, error) {
 		},
 		Middleware: func(m *laravel.Middleware, sessionCfg *config.Config) {
 			m.Remove(middleware.ValidateCSRFToken{}, middleware.TrustHosts{})
+			m.Global = panel.WithStreamingUploads(m.Global)
 			m.Web = panel.WithConcurrentSessions(m.Web, sessionCfg.Session.Encrypt)
 			m.Web = append(m.Web, fgauth.RememberHash{}, lgauth.Session[fgauth.User]{}, fgauth.SessionBridge{})
 		},

@@ -5,12 +5,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strings"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -242,37 +243,37 @@ func TestDashboardScaleBenchmark(t *testing.T) {
 			repCookies, _ := httpLogin(t, h, "rep-a", "RepPass!1")
 
 			measure := func(roleName string, cookies []*http.Cookie, wantCount int) {
-					widgets := []string{"deals", "amount", "by-stage", "created", "recent"}
-					runtime.GC()
-					var before, after runtime.MemStats
-					runtime.ReadMemStats(&before)
-					start := time.Now()
-					timings := make([]string, 0, len(widgets))
-					bodies := map[string][]byte{}
-					for _, wid := range widgets {
-						req := httptest.NewRequest(http.MethodGet, "/admin/api/dashboards/crm/widgets/"+wid, nil)
-						for _, c := range cookies {
-							req.AddCookie(c)
-						}
-						rec := httptest.NewRecorder()
-						wStart := time.Now()
-						h.ServeHTTP(rec, req)
-						timings = append(timings, fmt.Sprintf("%s=%v", wid, time.Since(wStart).Round(time.Millisecond)))
-						if rec.Code != http.StatusOK {
-							t.Fatalf("role=%s widget=%s status=%d body=%s", roleName, wid, rec.Code, rec.Body.String())
-						}
-						bodies[wid] = append([]byte(nil), rec.Body.Bytes()...)
+				widgets := []string{"deals", "amount", "by-stage", "created", "recent"}
+				runtime.GC()
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				start := time.Now()
+				timings := make([]string, 0, len(widgets))
+				bodies := map[string][]byte{}
+				for _, wid := range widgets {
+					req := httptest.NewRequest(http.MethodGet, "/admin/api/dashboards/crm/widgets/"+wid, nil)
+					for _, c := range cookies {
+						req.AddCookie(c)
 					}
-					elapsed := time.Since(start)
-					runtime.ReadMemStats(&after)
-					allocMB := float64(after.TotalAlloc-before.TotalAlloc) / (1024 * 1024)
-					heapMB := float64(after.HeapAlloc) / (1024 * 1024)
-					checkDashboardWidgets(t, roleName, n, wantCount, bodies)
-					t.Logf("BENCH n=%d role=%s widgets=5 elapsed=%v totalAlloc=%.1fMB heap=%.1fMB per-widget[%s] deals-count=%d (allowed=%d, exactMatch=true)",
-						n, roleName, elapsed.Round(time.Millisecond), allocMB, heapMB, strings.Join(timings, " "), wantCount, wantCount)
+					rec := httptest.NewRecorder()
+					wStart := time.Now()
+					testutil.Serve(h, rec, req)
+					timings = append(timings, fmt.Sprintf("%s=%v", wid, time.Since(wStart).Round(time.Millisecond)))
+					if rec.Code != http.StatusOK {
+						t.Fatalf("role=%s widget=%s status=%d body=%s", roleName, wid, rec.Code, rec.Body.String())
+					}
+					bodies[wid] = append([]byte(nil), rec.Body.Bytes()...)
 				}
+				elapsed := time.Since(start)
+				runtime.ReadMemStats(&after)
+				allocMB := float64(after.TotalAlloc-before.TotalAlloc) / (1024 * 1024)
+				heapMB := float64(after.HeapAlloc) / (1024 * 1024)
+				checkDashboardWidgets(t, roleName, n, wantCount, bodies)
+				t.Logf("BENCH n=%d role=%s widgets=5 elapsed=%v totalAlloc=%.1fMB heap=%.1fMB per-widget[%s] deals-count=%d (allowed=%d, exactMatch=true)",
+					n, roleName, elapsed.Round(time.Millisecond), allocMB, heapMB, strings.Join(timings, " "), wantCount, wantCount)
+			}
 
-				measure("admin", adminCookies, n)
+			measure("admin", adminCookies, n)
 			measure("rep-a", repCookies, n/2)
 		})
 	}

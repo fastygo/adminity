@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -31,7 +32,7 @@ func login(t *testing.T, h http.Handler, username, password string) *testClient 
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
+	testutil.Serve(h, w, req)
 	if w.Code != http.StatusOK {
 		t.Fatalf("login %s: %d %s", username, w.Code, w.Body.String())
 	}
@@ -62,7 +63,7 @@ func (c *testClient) do(method, path string, body []byte) (*httptest.ResponseRec
 		req.Header.Set("Content-Type", "application/json")
 	}
 	w := httptest.NewRecorder()
-	c.h.ServeHTTP(w, req)
+	testutil.Serve(c.h, w, req)
 	var out map[string]any
 	_ = json.Unmarshal(w.Body.Bytes(), &out)
 	return w, out
@@ -262,7 +263,7 @@ func TestCabinetManagerGroupSearchExportAttachmentsAggregatesAndSupportFlow(t *t
 		req.Header.Set("X-CSRF-Token", c.csrf)
 		req.Header.Set("Content-Type", "multipart/form-data; boundary="+boundary)
 		w := httptest.NewRecorder()
-		h.ServeHTTP(w, req)
+		testutil.Serve(h, w, req)
 		if w.Code != http.StatusOK && w.Code != http.StatusCreated {
 			t.Fatalf("upload failed: %d %s", w.Code, w.Body.String())
 		}

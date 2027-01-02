@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -46,7 +47,7 @@ func TestStarterAppBootAndEndpoints(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
+	testutil.Serve(h, w, req)
 	if w.Code != http.StatusOK {
 		t.Fatalf("login: %d %s", w.Code, w.Body.String())
 	}
@@ -60,7 +61,7 @@ func TestStarterAppBootAndEndpoints(t *testing.T) {
 		r := httptest.NewRequest(http.MethodGet, path, nil)
 		r.AddCookie(ck)
 		rw := httptest.NewRecorder()
-		h.ServeHTTP(rw, r)
+		testutil.Serve(h, rw, r)
 		if rw.Code != http.StatusOK {
 			t.Fatalf("GET %s: want 200, got %d %s", path, rw.Code, rw.Body.String())
 		}

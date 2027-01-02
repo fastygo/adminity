@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/fastygo/adminity/internal/testutil"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -53,7 +54,7 @@ func TestBackupSchedulerAndRetention(t *testing.T) {
 	loginPost := httptest.NewRequest(http.MethodPost, "/admin/api/auth/login",
 		strings.NewReader(loginBody))
 	loginPost.Header.Set("Content-Type", "application/json")
-	h.ServeHTTP(rec, loginPost)
+	testutil.Serve(h, rec, loginPost)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("login status=%d body=%s", rec.Code, rec.Body.String())
 	}
@@ -64,7 +65,7 @@ func TestBackupSchedulerAndRetention(t *testing.T) {
 		listReq.AddCookie(c)
 	}
 	listRec := httptest.NewRecorder()
-	h.ServeHTTP(listRec, listReq)
+	testutil.Serve(h, listRec, listReq)
 	if listRec.Code != http.StatusOK {
 		t.Fatalf("list backups status=%d body=%s", listRec.Code, listRec.Body.String())
 	}
@@ -173,7 +174,7 @@ func TestMultiTenantBackupSchedulerAndIndependentRestore(t *testing.T) {
 		req.Header.Set("X-CSRF-Token", csrf)
 		req.Header.Set("Content-Type", mw.FormDataContentType())
 		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, req)
+		testutil.Serve(h, rec, req)
 		if rec.Code != http.StatusOK && rec.Code != http.StatusCreated {
 			t.Fatalf("upload %s: %d %s", filename, rec.Code, rec.Body.String())
 		}
@@ -268,7 +269,7 @@ func TestMultiTenantBackupSchedulerAndIndependentRestore(t *testing.T) {
 	for _, c := range cookies {
 		reqA.AddCookie(c)
 	}
-	h.ServeHTTP(dlA, reqA)
+	testutil.Serve(h, dlA, reqA)
 	if dlA.Code != http.StatusOK || !bytes.Equal(dlA.Body.Bytes(), bytesA) {
 		t.Fatalf("org-a attachment mismatch: %d", dlA.Code)
 	}
@@ -284,7 +285,7 @@ func TestMultiTenantBackupSchedulerAndIndependentRestore(t *testing.T) {
 	for _, c := range cookies {
 		reqB.AddCookie(c)
 	}
-	h.ServeHTTP(dlB, reqB)
+	testutil.Serve(h, dlB, reqB)
 	if dlB.Code != http.StatusOK || !bytes.Equal(dlB.Body.Bytes(), bytesB) {
 		t.Fatalf("org-b attachment mismatch: %d", dlB.Code)
 	}

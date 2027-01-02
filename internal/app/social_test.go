@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -38,7 +39,7 @@ func (c *socialTestClient) do(method, path, body string) (*httptest.ResponseReco
 		req.Header.Set("X-CSRF-Token", c.csrf)
 	}
 	w := httptest.NewRecorder()
-	c.h.ServeHTTP(w, req)
+	testutil.Serve(c.h, w, req)
 	for _, ck := range w.Result().Cookies() {
 		if ck.MaxAge < 0 || ck.Value == "" {
 			delete(c.cookies, ck.Name)

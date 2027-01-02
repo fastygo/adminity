@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/fastygo/adminity/internal/testutil"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -26,7 +27,7 @@ func loginAs(t *testing.T, h http.Handler, username, password string) *apiClient
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
+	testutil.Serve(h, w, req)
 	if w.Code != http.StatusOK {
 		t.Fatalf("login %s: %d %s", username, w.Code, w.Body.String())
 	}
@@ -121,7 +122,7 @@ func TestProductionMultiTenancyIsolation(t *testing.T) {
 		req.Header.Set("Content-Type", "application/json")
 		req.RemoteAddr = "127.0.0.1:12345"
 		w := httptest.NewRecorder()
-		h.ServeHTTP(w, req)
+		testutil.Serve(h, w, req)
 		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "no_tenant") {
 			t.Fatalf("outsider login: want 403 no_tenant, got %d %s", w.Code, w.Body.String())
 		}
@@ -153,7 +154,7 @@ func TestProductionMultiTenancyIsolation(t *testing.T) {
 	upReq.AddCookie(alice.cookie)
 	upReq.Header.Set("X-CSRF-Token", alice.csrf)
 	upW := httptest.NewRecorder()
-	h.ServeHTTP(upW, upReq)
+	testutil.Serve(h, upW, upReq)
 	if upW.Code != http.StatusCreated {
 		t.Fatalf("alice upload: %d %s", upW.Code, upW.Body.String())
 	}

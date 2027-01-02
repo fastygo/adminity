@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/fastygo/adminity/internal/testutil"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -23,7 +24,7 @@ func httpLogin(t *testing.T, h http.Handler, username, password string) ([]*http
 	req := httptest.NewRequest(http.MethodPost, "/admin/api/auth/login", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
+	testutil.Serve(h, rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("login %s failed: status=%d body=%s", username, rec.Code, rec.Body.String())
 	}
@@ -34,7 +35,7 @@ func httpLogin(t *testing.T, h http.Handler, username, password string) ([]*http
 		meReq.AddCookie(c)
 	}
 	meRec := httptest.NewRecorder()
-	h.ServeHTTP(meRec, meReq)
+	testutil.Serve(h, meRec, meReq)
 	if meRec.Code != http.StatusOK {
 		t.Fatalf("auth/me failed: status=%d body=%s", meRec.Code, meRec.Body.String())
 	}
@@ -63,7 +64,7 @@ func httpJSON(t *testing.T, h http.Handler, method, path string, cookies []*http
 		req.Header.Set("Content-Type", "application/json")
 	}
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
+	testutil.Serve(h, rec, req)
 	return rec
 }
 
@@ -142,7 +143,7 @@ func TestDisasterBackupAcceptanceAndAtomicRestore(t *testing.T) {
 	upReq.Header.Set("X-CSRF-Token", csrf1)
 	upReq.Header.Set("Content-Type", mw.FormDataContentType())
 	upRec := httptest.NewRecorder()
-	h1.ServeHTTP(upRec, upReq)
+	testutil.Serve(h1, upRec, upReq)
 	if upRec.Code != http.StatusOK && upRec.Code != http.StatusCreated {
 		t.Fatalf("upload failed: status=%d body=%s", upRec.Code, upRec.Body.String())
 	}
@@ -241,7 +242,7 @@ func TestDisasterBackupAcceptanceAndAtomicRestore(t *testing.T) {
 		dlReq.AddCookie(c)
 	}
 	dlRec := httptest.NewRecorder()
-	h2.ServeHTTP(dlRec, dlReq)
+	testutil.Serve(h2, dlRec, dlReq)
 	if dlRec.Code != http.StatusOK {
 		t.Fatalf("download restored attachment: status=%d body=%s", dlRec.Code, dlRec.Body.String())
 	}
@@ -331,7 +332,7 @@ func TestDisasterBackupCustomDSNAndTenantsConfig(t *testing.T) {
 	upReq.Header.Set("X-CSRF-Token", csrf1)
 	upReq.Header.Set("Content-Type", mw.FormDataContentType())
 	upRec := httptest.NewRecorder()
-	h1.ServeHTTP(upRec, upReq)
+	testutil.Serve(h1, upRec, upReq)
 	if upRec.Code != http.StatusOK && upRec.Code != http.StatusCreated {
 		t.Fatalf("upload failed: status=%d body=%s", upRec.Code, upRec.Body.String())
 	}
@@ -419,7 +420,7 @@ func TestDisasterBackupCustomDSNAndTenantsConfig(t *testing.T) {
 		dlReq.AddCookie(c)
 	}
 	dlRec := httptest.NewRecorder()
-	h2.ServeHTTP(dlRec, dlReq)
+	testutil.Serve(h2, dlRec, dlReq)
 	if dlRec.Code != http.StatusOK || !bytes.Equal(dlRec.Body.Bytes(), attachmentBytes) {
 		t.Fatalf("restored custom attachment mismatch: status=%d body=%q", dlRec.Code, dlRec.Body.String())
 	}

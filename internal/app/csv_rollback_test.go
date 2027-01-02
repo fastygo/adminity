@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/fastygo/adminity/internal/testutil"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -12,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/fastygo/core/appkit"
-	"github.com/fastygo/crm/pkg/crm"
 	"github.com/fastygo/core/meta"
+	"github.com/fastygo/crm/pkg/crm"
 	"github.com/fastygo/server/pkg/domain"
 	"github.com/fastygo/server/pkg/ports"
 )
@@ -55,7 +56,7 @@ func postCSV(t *testing.T, ctx context.Context, h http.Handler, cookies []*http.
 	req.Header.Set("X-CSRF-Token", csrf)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
+	testutil.Serve(h, rec, req)
 	return rec
 }
 

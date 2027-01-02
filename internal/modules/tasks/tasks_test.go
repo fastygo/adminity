@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -85,7 +86,7 @@ func TestTasksDemoAndCRUD(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
+	testutil.Serve(h, w, req)
 	if w.Code != http.StatusOK {
 		t.Fatalf("login: %d %s", w.Code, w.Body.String())
 	}
@@ -98,7 +99,7 @@ func TestTasksDemoAndCRUD(t *testing.T) {
 	meReq := httptest.NewRequest(http.MethodGet, "/admin/api/auth/me", nil)
 	meReq.AddCookie(ck)
 	meW := httptest.NewRecorder()
-	h.ServeHTTP(meW, meReq)
+	testutil.Serve(h, meW, meReq)
 	var me map[string]any
 	_ = json.Unmarshal(meW.Body.Bytes(), &me)
 	csrf, _ := me["csrf"].(string)
@@ -109,7 +110,7 @@ func TestTasksDemoAndCRUD(t *testing.T) {
 	pReq.Header.Set("X-CSRF-Token", csrf)
 	pReq.AddCookie(ck)
 	pW := httptest.NewRecorder()
-	h.ServeHTTP(pW, pReq)
+	testutil.Serve(h, pW, pReq)
 	if pW.Code != http.StatusCreated {
 		t.Fatalf("create project: %d %s", pW.Code, pW.Body.String())
 	}
@@ -119,7 +120,7 @@ func TestTasksDemoAndCRUD(t *testing.T) {
 	tReq.Header.Set("X-CSRF-Token", csrf)
 	tReq.AddCookie(ck)
 	tW := httptest.NewRecorder()
-	h.ServeHTTP(tW, tReq)
+	testutil.Serve(h, tW, tReq)
 	if tW.Code != http.StatusCreated {
 		t.Fatalf("create task: %d %s", tW.Code, tW.Body.String())
 	}
@@ -157,7 +158,7 @@ func TestTasksMembersAssignmentStatusesAndTimezones(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/admin/api/auth/login", bytes.NewReader(loginBody))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
+	testutil.Serve(h, w, req)
 	if w.Code != http.StatusOK {
 		t.Fatalf("login failed: %d %s", w.Code, w.Body.String())
 	}
@@ -179,7 +180,7 @@ func TestTasksMembersAssignmentStatusesAndTimezones(t *testing.T) {
 			r.Header.Set("Content-Type", "application/json")
 		}
 		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, r)
+		testutil.Serve(h, rec, r)
 		return rec
 	}
 	meRec := do(http.MethodGet, "/admin/api/auth/me", nil, "")

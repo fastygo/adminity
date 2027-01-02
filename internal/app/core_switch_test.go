@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -37,7 +38,7 @@ func (c *apiClient) login() {
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
-	c.h.ServeHTTP(w, req)
+	testutil.Serve(c.h, w, req)
 	if w.Code != http.StatusOK {
 		c.t.Fatalf("login: %d %s", w.Code, w.Body)
 	}
@@ -60,7 +61,7 @@ func (c *apiClient) do(method, path string, body []byte) (*httptest.ResponseReco
 		req.Header.Set("X-CSRF-Token", c.csrf)
 	}
 	w := httptest.NewRecorder()
-	c.h.ServeHTTP(w, req)
+	testutil.Serve(c.h, w, req)
 	for _, ck := range w.Result().Cookies() {
 		if ck.Name == "laravel_session" && ck.Value != "" {
 			c.cookie = ck

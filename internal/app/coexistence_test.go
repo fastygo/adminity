@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -68,7 +69,7 @@ func TestSalesAndSupportCoexistInOneProcess(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/admin/api/auth/login", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
-		h.ServeHTTP(w, req)
+		testutil.Serve(h, w, req)
 		if w.Code != http.StatusOK {
 			t.Fatalf("login %s: %d %s", user, w.Code, w.Body.String())
 		}
@@ -78,7 +79,7 @@ func TestSalesAndSupportCoexistInOneProcess(t *testing.T) {
 			meReq.AddCookie(c)
 		}
 		meW := httptest.NewRecorder()
-		h.ServeHTTP(meW, meReq)
+		testutil.Serve(h, meW, meReq)
 		var me struct {
 			CSRF string `json:"csrf"`
 		}
@@ -102,7 +103,7 @@ func TestSalesAndSupportCoexistInOneProcess(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 		}
 		w := httptest.NewRecorder()
-		h.ServeHTTP(w, req)
+		testutil.Serve(h, w, req)
 		return w
 	}
 

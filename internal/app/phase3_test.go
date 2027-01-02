@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -23,7 +24,7 @@ func mcpCall(t *testing.T, h http.Handler, c *apiClient, body string) (*httptest
 		req.Header.Set("X-CSRF-Token", c.csrf)
 	}
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
+	testutil.Serve(h, w, req)
 	var out map[string]any
 	_ = json.Unmarshal(w.Body.Bytes(), &out)
 	return w, out

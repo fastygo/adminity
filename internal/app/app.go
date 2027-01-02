@@ -206,11 +206,13 @@ func Open(ctx context.Context, ui fs.FS) (*Runtime, error) {
 		rt.Close()
 		return nil, err
 	}
-	if _, err := appkit.ResolveBodyDeadlines(appkit.BodyDeadlines{}); err != nil {
+	deadlines, err := appkit.ResolveBodyDeadlines(appkit.BodyDeadlines{})
+	if err != nil {
 		rt.Close()
 		return nil, err
 	}
 	cfg := panel.Config{
+		BodyDeadlines:      deadlines,
 		MaxRequestBytes:    limits.MaxRequestBytes,
 		MaxSnapshotBytes:   limits.MaxSnapshotBytes,
 		MaxSnapshotImports: limits.MaxSnapshotImports,

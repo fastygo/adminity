@@ -168,7 +168,7 @@ func Module() appkit.Module {
 					Body     string `json:"body"`
 					Link     string `json:"link"`
 				}
-				if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.EventKey) == "" || strings.TrimSpace(req.User) == "" {
+				if err := panel.DecodeJSON(w, r, &req, false, 0); err != nil || strings.TrimSpace(req.EventKey) == "" || strings.TrimSpace(req.User) == "" {
 					w.WriteHeader(http.StatusBadRequest)
 					return
 				}

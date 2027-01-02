@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"context"
+	"github.com/fastygo/adminity/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -53,7 +54,7 @@ func TestInstallThenStartInProduction(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			req.RemoteAddr = "127.0.0.1:12345"
 			w := httptest.NewRecorder()
-			appHandler(rt).ServeHTTP(w, req)
+			testutil.Serve(appHandler(rt), w, req)
 			if w.Code != http.StatusUnauthorized {
 				t.Errorf("production dev login should be rejected: got %d %s, want 401", w.Code, w.Body.String())
 			}

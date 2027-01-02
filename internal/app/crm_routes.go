@@ -3,7 +3,6 @@ package app
 import (
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 
 	"github.com/fastygo/server/pkg/domain"
@@ -41,7 +40,8 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 func (rt *Runtime) handleCRMAction(w http.ResponseWriter, r *http.Request, s panel.Session, action string) {
 	ctx := r.Context()
 	ds := r.PathValue("dataset")
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	var body json.RawMessage
+	err := panel.DecodeJSON(w, r, &body, true, 1<<20)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": map[string]string{"code": "bad_request", "message": "Could not read the request."}})
 		return

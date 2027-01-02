@@ -107,7 +107,7 @@ Memberships match by username or email (case-insensitive). Users without a membe
 | `ADMINITY_MAX_SNAPSHOT_BYTES` | `256MB` (256 MiB) | Maximum body of CSV imports |
 | `ADMINITY_MAX_SNAPSHOT_IMPORTS` | `1` | Maximum number of CSV imports running at the same time. Another import is rejected with HTTP 503, `Retry-After: 1` and `snapshot_import_busy` |
 | `ADMINITY_SNAPSHOT_EXPORT_WAIT` | `5s` | How long a snapshot export may wait for a slot in fastygo/server. The panel does not mount that endpoint; startup still rejects a negative or invalid value |
-| `ADMINITY_REQUEST_BODY_IDLE_TIMEOUT` | `10s` | Maximum stall while reading an ordinary request body. Validated at startup; applied by core after fastygo/server exports its progress-deadline helper |
+| `ADMINITY_REQUEST_BODY_IDLE_TIMEOUT` | `10s` | Maximum stall while reading an ordinary request body. Applies to streamed request bodies; a stalled body gets HTTP 408 |
 | `ADMINITY_REQUEST_BODY_WINDOW` | `20s` | Window used to check minimum throughput of an ordinary request body |
 | `ADMINITY_REQUEST_BODY_MIN_BYTES` | `128KB` (128 KiB) | Minimum bytes required in each complete ordinary-body window |
 | `ADMINITY_SNAPSHOT_IMPORT_IDLE_TIMEOUT` | `30s` | Maximum stall while reading a large import body |

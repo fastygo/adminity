@@ -86,7 +86,7 @@ func registerExtensionRoutes(p *panel.Panel) {
 			Title string `json:"title"`
 			Code  string `json:"code"`
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10)).Decode(&req); err != nil {
+		if err := panel.DecodeJSON(w, r, &req, false, 128<<10); err != nil {
 			http.Error(w, "invalid json", http.StatusBadRequest)
 			return
 		}
