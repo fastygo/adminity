@@ -406,6 +406,9 @@ export async function runTungstenScenarios(
           });
         } else if (sc.id === "switch-organization") {
           await loginTungsten(page, base);
+          // The panel keeps loading data after login. A response that started before
+          // the tenant switch can write the previous session cookie back and undo it.
+          await page.waitForLoadState("networkidle");
           const sw = await page.evaluate(async () => {
             const s1 = await (await fetch("/admin/api/schema")).json();
             const tenants: Array<{ id: string; name: string }> = s1.tenants || [];
@@ -1499,6 +1502,7 @@ export async function runTungstenScenarios(
               const res = await fetch("/admin/api/tenant", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "X-XSRF-TOKEN": m ? decodeURIComponent(m[1]) : "" }, body: JSON.stringify({ id }) });
               return { ok: res.ok };
             }, id);
+          await page.waitForLoadState("networkidle");
           const sw = await switchTenant(other);
           if (!sw.ok) throw new Error(`Tungsten tenant switch for chart filter failed: ${JSON.stringify(sw)}`);
           await waitForPersistedTungstenTenant(page, other);
@@ -1511,6 +1515,7 @@ export async function runTungstenScenarios(
           const afterReload = await currentTenant();
           if (afterReload.current !== other) throw new Error(`Tenant ${other} did not persist after reload: ${afterReload.current}`);
           compare(`tenant ${other} after reload`, exp2, await renderedSeries());
+          await page.waitForLoadState("networkidle");
           const back = await switchTenant(t1.current);
           if (!back.ok) throw new Error(`Could not switch back to ${t1.current}`);
           await waitForPersistedTungstenTenant(page, t1.current);
